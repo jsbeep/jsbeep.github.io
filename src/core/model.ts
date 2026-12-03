@@ -37,8 +37,10 @@ export type Period = {
 /**
  * project: 프로젝트 (기본값)
  * activity: 교내활동·세미나·워크숍 등. 색이 다르고, 크게 보기가 없어서 주소도 없다 (hover·미리보기까지만)
+ * region: 학교·연구실처럼 다른 노드를 품는 곳. 지도에선 노드가 아니라 땅(고을)으로 그린다.
+ *         구역에서 나가는 緣 = 품은 것 (선으로 안 그림). 미리보기까지만
  */
-export const NODE_KINDS = ['project', 'activity'] as const;
+export const NODE_KINDS = ['project', 'activity', 'region'] as const;
 export type NodeKind = (typeof NODE_KINDS)[number];
 
 export type GraphNode = {
@@ -59,9 +61,9 @@ export type GraphNode = {
   links?: Links;
 };
 
-/** 크게 보기(와 주소)가 있는 노드: 끝낸 프로젝트만. 활동·미완은 hover·미리보기까지 */
+/** 크게 보기(와 주소)가 있는 노드: 끝낸 프로젝트만. 활동·구역·미완은 미리보기까지 */
 export const hasFullView = (n: { kind?: NodeKind; unfinished?: boolean }): boolean =>
-  n.kind !== 'activity' && !n.unfinished;
+  (n.kind ?? 'project') === 'project' && !n.unfinished;
 
 export type GraphEdge = { from: string; to: string };
 export type Graph = { nodes: GraphNode[]; edges: GraphEdge[] };

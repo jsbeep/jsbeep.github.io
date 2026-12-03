@@ -1,16 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { LANGS, SITE_NAME, hasFullView } from '../core/model';
-import { NodeList } from './NodeList';
 import { Panel } from './Panel';
+import { RiverMap } from './RiverMap';
 import { closeOpen, routeUrl, useRoute } from './route';
 import { useSite } from './site';
 import { WORDS } from './words';
 
 /**
- * 0단계 임시 화면 — 데이터가 끝까지 흐르는지 보는 용도.
- * 1단계에서 NodeList 자리를 강 지도로 바꾼다. 패널·주소 흐름은 그대로 간다.
- *
- * hover → 팝업 (NodeList) / 클릭 → 미리보기 패널 (peek, 주소 안 바뀜) / 크게 보기 → 주소 바뀜 (<base>/<id>)
+ * hover → 팝업 (RiverMap) / 클릭 → 미리보기 패널 (peek, 주소 안 바뀜) / 크게 보기 → 주소 바뀜 (<base>/<id>)
  */
 export default function App() {
   const site = useSite();
@@ -83,11 +80,11 @@ export default function App() {
         </a>
       </header>
 
-      <main className="px-6 pb-24 sm:px-10">
+      <main className="pb-24">
         {site.nodes.length ? (
-          <NodeList nodes={site.nodes} lang={route.lang} words={words} selected={shown?.id} onSelect={select} />
+          <RiverMap site={site} lang={route.lang} words={words} selected={shown?.id} onSelect={select} />
         ) : (
-          <p className="text-ink-faint">{words.empty}</p>
+          <p className="px-6 text-ink-faint sm:px-10">{words.empty}</p>
         )}
       </main>
 

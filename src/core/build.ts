@@ -39,6 +39,9 @@ export function build(model: ContentModel): { site: Site; issues: Issue[] } {
   if (cycle) error('graph.json', `緣이 돌고 돎: ${cycle.join(' → ')}`);
 
   const { up, down } = neighbors(edges);
+  for (const n of nodes.values()) {
+    if (n.kind === 'region' && !down.get(n.id)?.length) warn(`node:${n.id}`, '구역인데 품은 노드가 없음 (구역에서 나가는 緣 = 품은 것)');
+  }
   checkTexts(model, nodes, up, warn);
 
   /** 이 언어로 보여 줄 글: 제목이 있으면 그 언어, 없으면 기본 언어로 대신 */
@@ -160,7 +163,7 @@ function checkTexts(
   up: ReadonlyMap<string, string[]>,
   warn: Report,
 ) {
-  const projects = [...nodes.values()].filter((n) => n.kind !== 'activity');
+  const projects = [...nodes.values()].filter((n) => (n.kind ?? 'project') === 'project');
   const noTeam = projects.filter((n) => n.team === undefined).map((n) => n.id);
   if (noTeam.length) warn('graph.json', `인원 안 적음 (화면에 안 보임): ${noTeam.join(', ')}`);
 

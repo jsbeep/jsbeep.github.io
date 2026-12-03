@@ -26,7 +26,7 @@ export function serializeGraph(graph: Graph): string {
     .sort((a, b) => compareText(a.id, b.id))
     .map((n) => ({
       id: n.id,
-      kind: n.kind === 'activity' ? n.kind : undefined,
+      kind: n.kind === 'project' ? undefined : n.kind,
       unfinished: n.unfinished || undefined,
       period: n.period.to ? { from: n.period.from, to: n.period.to } : { from: n.period.from },
       lane: n.lane,

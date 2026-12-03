@@ -1,9 +1,23 @@
-import { DEFAULT_LANG, LINK_KINDS, hasFullView, type ContentModel, type Lang, type LinkKind } from '../core/model';
+import {
+  DEFAULT_LANG,
+  LINK_KINDS,
+  NODE_KINDS,
+  hasFullView,
+  type ContentModel,
+  type Lang,
+  type LinkKind,
+  type NodeKind,
+} from '../core/model';
 import { currentMonth } from '../core/month';
 import { blankText } from '../core/text';
 import { patchNode, patchPeriod, patchText, setLink, setTook, type Update } from './ops';
 import { Field, LangTabs, MonthInput, Section } from './ui';
 
+const KIND_LABELS: Record<NodeKind, string> = {
+  project: '프로젝트',
+  activity: '활동 (미리보기까지만)',
+  region: '구역 (학교·연구실처럼 품는 곳)',
+};
 const LINK_LABELS: Record<LinkKind, string> = { demo: '데모', repo: '코드', paper: '논문', devlog: '작업기 (블로그)' };
 
 type Props = {
@@ -24,7 +38,7 @@ export function NodePanel({ model, id, lang, onLang, update, onRemove }: Props) 
   const titleOf = (nid: string) => model.texts[DEFAULT_LANG][nid]?.title || nid;
   const upstream = model.graph.edges.filter((e) => e.to === id).map((e) => e.from);
   const ongoing = node.period.to === undefined;
-  const activity = node.kind === 'activity';
+  const project = (node.kind ?? 'project') === 'project';
 
   return (
     <div className="space-y-6 p-4">
@@ -40,18 +54,18 @@ export function NodePanel({ model, id, lang, onLang, update, onRemove }: Props) 
 
       <Section title="종류">
         <div className="flex gap-4 text-xs text-ink-soft">
-          {(['project', 'activity'] as const).map((kind) => (
+          {NODE_KINDS.map((kind) => (
             <label key={kind} className="flex items-center gap-1.5">
               <input
                 type="radio"
                 checked={(node.kind ?? 'project') === kind}
                 onChange={() => update((m) => patchNode(m, id, { kind: kind === 'project' ? undefined : kind }))}
               />
-              {kind === 'project' ? '프로젝트' : '활동 (미리보기까지만)'}
+              {KIND_LABELS[kind]}
             </label>
           ))}
         </div>
-        {!activity && (
+        {project && (
           <label className="flex items-center gap-1.5 text-xs text-ink-soft">
             <input
               type="checkbox"
@@ -83,7 +97,7 @@ export function NodePanel({ model, id, lang, onLang, update, onRemove }: Props) 
         </label>
       </Section>
 
-      {!activity && (
+      {project && (
         <Section title="한눈에">
           <div className="flex items-end gap-4">
             <label className="block w-24">
@@ -140,11 +154,11 @@ export function NodePanel({ model, id, lang, onLang, update, onRemove }: Props) 
           onChange={(summary) => update((m) => patchText(m, lang, id, { summary }))}
         />
         <Field
-          label={activity ? '기관' : '자리 — 수업·캡스톤·연구실 등'}
+          label={project ? '자리 — 수업·캡스톤·연구실 등' : '기관'}
           value={text.context}
           onChange={(context) => update((m) => patchText(m, lang, id, { context }))}
         />
-        {!activity && (
+        {project && (
           <Field
             label="맡은 것 — 팀일 때 한 줄"
             rows={2}
