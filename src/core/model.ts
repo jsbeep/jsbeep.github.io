@@ -65,7 +65,21 @@ export type GraphNode = {
 export const hasFullView = (n: { kind?: NodeKind; unfinished?: boolean }): boolean =>
   (n.kind ?? 'project') === 'project' && !n.unfinished;
 
-export type GraphEdge = { from: string; to: string };
+/**
+ * flow: 이어받음 (기본값). 하류가 상류에서 무언가를 가져왔다
+ * spawn: 파생. 하류는 상류를 위해 만든 것 — 상류가 흐르는 중에 갈라져 나온다.
+ *        하류 쪽에서 상류로 돌아오는 flow가 있으면 병합(샛강): 갈라졌다가 다시 합쳐진다.
+ *        그래서 순환 검사는 flow끼리, spawn끼리 따로 한다
+ */
+export const EDGE_KINDS = ['flow', 'spawn'] as const;
+export type EdgeKind = (typeof EDGE_KINDS)[number];
+
+export type GraphEdge = {
+  from: string;
+  to: string;
+  /** 없으면 flow */
+  kind?: EdgeKind;
+};
 export type Graph = { nodes: GraphNode[]; edges: GraphEdge[] };
 
 // ── content/text/<lang>/<id>.md: 번역하는 글 ──

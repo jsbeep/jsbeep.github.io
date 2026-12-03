@@ -1,4 +1,4 @@
-import type { Lang, Links, NodeKind, Period } from './model.ts';
+import type { EdgeKind, Lang, Links, NodeKind, Period } from './model.ts';
 
 /**
  * 화면이 받는 데이터 (빌더 결과). 화면은 이것만 안다 — md·graph.json 형식이 바뀌어도 여기만 지키면 됨.
@@ -44,6 +44,8 @@ export type SiteText = {
 export type SiteEdge = {
   from: string;
   to: string;
-  /** 緣 메모 — 하류가 상류에서 가져온 것 */
+  /** flow = 이어받음, spawn = 파생 (하류는 상류를 위해 만든 것) */
+  kind: EdgeKind;
+  /** 緣 메모 — 하류가 상류에서 가져온 것 (파생이면 만든 까닭) */
   took: Record<Lang, string>;
 };

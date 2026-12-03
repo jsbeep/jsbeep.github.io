@@ -5,7 +5,7 @@
  */
 
 import { z } from 'zod';
-import { ID_PATTERN, LANGS, LINK_KINDS, NODE_KINDS, type Graph, type LinkKind, type NodeText } from './model.ts';
+import { EDGE_KINDS, ID_PATTERN, LANGS, LINK_KINDS, NODE_KINDS, type Graph, type LinkKind, type NodeText } from './model.ts';
 
 const linksShape = z.object(
   Object.fromEntries(LINK_KINDS.map((kind) => [kind, z.string().optional()])) as Record<
@@ -28,7 +28,7 @@ export const graphShape = z.object({
       links: linksShape.optional(),
     }),
   ),
-  edges: z.array(z.object({ from: z.string(), to: z.string() })),
+  edges: z.array(z.object({ from: z.string(), to: z.string(), kind: z.enum(EDGE_KINDS).optional() })),
 }) satisfies z.ZodType<Graph>;
 
 /** md frontmatter. 빈 값(null)은 빈 문자열로 */

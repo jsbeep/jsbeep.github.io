@@ -20,7 +20,7 @@ export function parseGraph(raw: string): { graph: Graph; problems: string[] } {
   return { graph: result.data, problems: [] };
 }
 
-/** diff 읽기 좋게: 노드는 id 순, 緣은 하류(to) 순. 빈 값·기본값(project, false)은 뺀다 */
+/** diff 읽기 좋게: 노드는 id 순, 緣은 하류(to) 순. 빈 값·기본값(project, flow, false)은 뺀다 */
 export function serializeGraph(graph: Graph): string {
   const nodes = [...graph.nodes]
     .sort((a, b) => compareText(a.id, b.id))
@@ -37,7 +37,7 @@ export function serializeGraph(graph: Graph): string {
     }));
   const edges = [...graph.edges]
     .sort((a, b) => compareText(a.to, b.to) || compareText(a.from, b.from))
-    .map((e) => ({ from: e.from, to: e.to }));
+    .map((e) => ({ from: e.from, to: e.to, kind: e.kind === 'flow' ? undefined : e.kind }));
   return `${JSON.stringify({ nodes, edges }, null, 2)}\n`;
 }
 

@@ -65,26 +65,27 @@ export default function App() {
   }, [openId, shrink]);
 
   return (
-    <div className="min-h-dvh">
-      <header className="flex items-baseline justify-between px-6 py-6 sm:px-10">
-        <h1 className="font-serif text-2xl tracking-[0.2em]">{SITE_NAME}</h1>
+    <div className="h-dvh overflow-hidden">
+      {/* 머리글은 지도(화면 전체) 위에 떠 있다. 빈 곳은 지도로 클릭이 지나가게 */}
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-10 flex items-baseline justify-between px-6 py-6 sm:px-10">
+        <h1 className="pointer-events-auto font-serif text-2xl tracking-[0.2em]">{SITE_NAME}</h1>
         <a
           href={routeUrl({ ...route, lang: nextLang })}
           onClick={(e) => {
             e.preventDefault();
             go({ ...route, lang: nextLang }, 'replace');
           }}
-          className="text-sm text-ink-soft hover:text-ink"
+          className="pointer-events-auto text-sm text-ink-soft hover:text-ink"
         >
           {words.otherLang}
         </a>
       </header>
 
-      <main className="pb-24">
+      <main>
         {site.nodes.length ? (
           <RiverMap site={site} lang={route.lang} words={words} selected={shown?.id} onSelect={select} />
         ) : (
-          <p className="px-6 text-ink-faint sm:px-10">{words.empty}</p>
+          <p className="grid h-dvh place-items-center text-ink-faint">{words.empty}</p>
         )}
       </main>
 

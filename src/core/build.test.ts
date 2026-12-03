@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { build } from './build.ts';
-import { emptyTexts, type ContentModel, type GraphNode, type NodeText } from './model.ts';
+import { emptyTexts, type ContentModel, type GraphEdge, type GraphNode, type NodeText } from './model.ts';
 
 const node = (id: string, from = '2026-01', to?: string): GraphNode => ({ id, period: { from, to } });
 const text = (title: string, more: Partial<NodeText> = {}): NodeText => ({
@@ -13,7 +13,7 @@ const text = (title: string, more: Partial<NodeText> = {}): NodeText => ({
   ...more,
 });
 
-function model(nodes: GraphNode[], edges: { from: string; to: string }[] = []): ContentModel {
+function model(nodes: GraphNode[], edges: GraphEdge[] = []): ContentModel {
   const texts = emptyTexts();
   for (const n of nodes) texts.ko[n.id] = text(n.id.toUpperCase());
   return { graph: { nodes, edges }, texts };
@@ -60,14 +60,45 @@ describe('build', () => {
   });
 
   it('경고: 시간 역행·고아 글·끊긴 緣 메모', () => {
-    const m = model([node('old', '2026-05'), node('new', '2026-01')], [{ from: 'old', to: 'new' }]);
+    const m = model([node('old', '2026-05'), node('new', '2026-01', '2026-03')], [{ from: 'old', to: 'new' }]);
     m.texts.ko.gone = text('사라진 노드');
     m.texts.ko.new = text('NEW', { took: { old: 'ok', cut: '끊긴 메모' } });
     const warns = messages(m, 'warn').join('\n');
-    expect(warns).toMatch(/edge:old→new 상류가 하류보다 늦게/);
+    expect(warns).toMatch(/edge:old→new 하류가 끝난 뒤에 상류가 시작함/);
     expect(warns).toMatch(/text\/ko\/gone\.md .*고아/);
     expect(warns).toMatch(/text\/ko\/new\.md took의 "cut"/);
     expect(warns).not.toMatch(/took의 "old"/);
+  });
+
+  it('파생 → … → 돌아옴(병합)은 순환이 아니다. 파생끼리 돌면 오류', () => {
+    const m = model(
+      [node('goal', '2026-06', '2026-09'), node('tool', '2026-07', '2026-07'), node('builder', '2026-07', '2026-08')],
+      [
+        { from: 'goal', to: 'tool', kind: 'spawn' },
+        { from: 'tool', to: 'builder' },
+        { from: 'builder', to: 'goal' },
+      ],
+    );
+    const { site } = build(m);
+    expect(messages(m, 'error')).toEqual([]);
+    expect(messages(m, 'warn').filter((w) => w.startsWith('edge:'))).toEqual([]); // 흐르는 중인 goal로 합류
+    expect(site.edges.map((e) => `${e.from}→${e.to}:${e.kind}`).sort()).toEqual(
+      ['builder→goal:flow', 'goal→tool:spawn', 'tool→builder:flow'],
+    );
+    expect(site.nodes.find((n) => n.id === 'tool')!.upstream).toEqual(['goal']);
+
+    m.graph.edges.push({ from: 'tool', to: 'goal', kind: 'spawn' });
+    expect(messages(m, 'error').join('\n')).toMatch(/파생이 돌고 돎/);
+  });
+
+  it('파생이 상류 기간 밖에서 시작하면 경고', () => {
+    const m = model([node('goal', '2026-03', '2026-04'), node('early', '2026-01'), node('late', '2026-06')], [
+      { from: 'goal', to: 'early', kind: 'spawn' },
+      { from: 'goal', to: 'late', kind: 'spawn' },
+    ]);
+    const warns = messages(m, 'warn').join('\n');
+    expect(warns).toMatch(/edge:goal→early 파생인데 상류보다 먼저/);
+    expect(warns).toMatch(/edge:goal→late 파생인데 상류가 끝난 뒤에/);
   });
 
   it('인원·종류: 형식 오류, 안 적은 프로젝트는 한 줄 경고, 활동의 안 보이는 글은 경고', () => {

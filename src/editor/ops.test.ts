@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { emptyTexts, type ContentModel } from '../core/model';
-import { addNode, connect, removeNode, setTook } from './ops';
+import { addNode, connect, removeNode, setEdgeKind, setTook } from './ops';
 
 const empty = (): ContentModel => ({ graph: { nodes: [], edges: [] }, texts: emptyTexts() });
 
@@ -19,6 +19,19 @@ describe('에디터 변경', () => {
     const m = connect(addNode(addNode(empty(), 'a', '2026-01'), 'b', '2026-02'), 'a', 'b');
     expect(connect(m, 'b', 'a')).toBe(m);
     expect(connect(m, 'a', 'b')).toBe(m);
+  });
+
+  it('파생으로 바꾸면 돌아오는 緣을 이을 수 있다. 되돌리면 순환이라 그대로', () => {
+    let m = ['a', 'b', 'c'].reduce((acc, id, i) => addNode(acc, id, `2026-0${i + 1}`), empty());
+    m = connect(connect(m, 'a', 'b'), 'b', 'c');
+    expect(connect(m, 'c', 'a')).toBe(m);
+    m = connect(setEdgeKind(m, 'a', 'b', 'spawn'), 'c', 'a');
+    expect(m.graph.edges).toEqual([
+      { from: 'a', to: 'b', kind: 'spawn' },
+      { from: 'b', to: 'c' },
+      { from: 'c', to: 'a' },
+    ]);
+    expect(setEdgeKind(m, 'a', 'b', 'flow')).toBe(m);
   });
 
   it('緣 메모는 하류 글에, 그 언어 글이 없으면 새로 만든다', () => {

@@ -6,3 +6,28 @@ body {
   background: var(--color-paper);
   color: var(--color-ink);
 }
+
+/* 가로 스크롤 막대도 종이 위에 얇게 */
+.map-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--color-ink) 22%, transparent) transparent;
+}
+
+/* 지도: 고른 정거장에 붓으로 동그라미 (pathLength=1인 path) */
+@keyframes brush-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.brush-ring {
+  stroke-dasharray: 1;
+  animation: brush-draw 0.45s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .brush-ring {
+    animation: none;
+  }
+}

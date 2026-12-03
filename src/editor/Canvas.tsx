@@ -87,6 +87,8 @@ export function Canvas({ model, selection, onSelect, update }: Props) {
         target: e.to,
         selected: selection?.kind === 'edge' && selection.from === e.from && selection.to === e.to,
         markerEnd: { type: MarkerType.ArrowClosed },
+        // 파생은 점선
+        style: e.kind === 'spawn' ? { strokeDasharray: '6 4' } : undefined,
       })),
     [graphEdges, selection],
   );

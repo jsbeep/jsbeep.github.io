@@ -465,25 +465,6 @@
       ]
     },
     {
-      "id": "tistory-crawler",
-      "period": {
-        "from": "2026-06",
-        "to": "2026-07"
-      },
-      "lane": 11
-    },
-    {
-      "id": "tistory-doc-graph",
-      "period": {
-        "from": "2026-07",
-        "to": "2026-07"
-      },
-      "lane": 13,
-      "links": {
-        "repo": "https://github.com/jsbeep/tistory-doc-graph"
-      }
-    },
-    {
       "id": "tmi-graph",
       "period": {
         "from": "2026-06",
@@ -557,7 +538,8 @@
     },
     {
       "from": "blog-explorer",
-      "to": "advanced-notion-export"
+      "to": "advanced-notion-export",
+      "kind": "spawn"
     },
     {
       "from": "university",
@@ -574,6 +556,10 @@
     {
       "from": "university",
       "to": "bit-tetris"
+    },
+    {
+      "from": "advanced-notion-export",
+      "to": "blog-explorer"
     },
     {
       "from": "json-explorer",
@@ -738,14 +724,6 @@
     {
       "from": "university",
       "to": "sw-supporters"
-    },
-    {
-      "from": "advanced-notion-export",
-      "to": "tistory-crawler"
-    },
-    {
-      "from": "tistory-crawler",
-      "to": "tistory-doc-graph"
     },
     {
       "from": "address-kg",

@@ -1,5 +1,5 @@
 import { Marked } from 'marked';
-import { findCycle, neighbors } from './dag.ts';
+import { findCycle, flowEdges, neighbors, spawnEdges } from './dag.ts';
 import { cleanLinks, cleanStack } from './graph-file.ts';
 import {
   DEFAULT_LANG,
@@ -35,8 +35,10 @@ export function build(model: ContentModel): { site: Site; issues: Issue[] } {
 
   const nodes = checkNodes(model.graph.nodes, error);
   const edges = checkEdges(model.graph.edges, nodes, error, warn);
-  const cycle = findCycle([...nodes.keys()], edges);
+  const cycle = findCycle([...nodes.keys()], flowEdges(edges));
   if (cycle) error('graph.json', `緣이 돌고 돎: ${cycle.join(' → ')}`);
+  const spawnCycle = findCycle([...nodes.keys()], spawnEdges(edges));
+  if (spawnCycle) error('graph.json', `파생이 돌고 돎: ${spawnCycle.join(' ⇒ ')}`);
 
   const { up, down } = neighbors(edges);
   for (const n of nodes.values()) {
@@ -90,6 +92,7 @@ export function build(model: ContentModel): { site: Site; issues: Issue[] } {
       .map((e) => ({
         from: e.from,
         to: e.to,
+        kind: e.kind ?? 'flow',
         took: perLang((lang) => pick(lang, e.to).text?.took[e.from]?.trim() ?? ''),
       })),
   };
@@ -151,7 +154,14 @@ function checkEdges(
       continue;
     }
     seen.add(key);
-    if (from.period.from > to.period.from) warn(at, '상류가 하류보다 늦게 시작함');
+    if (e.kind === 'spawn') {
+      // 파생은 상류가 흐르는 동안 갈라져 나온다
+      if (to.period.from < from.period.from) warn(at, '파생인데 상류보다 먼저 시작함');
+      else if (from.period.to && to.period.from > from.period.to) warn(at, '파생인데 상류가 끝난 뒤에 시작함');
+    } else if (to.period.to && from.period.from > to.period.to) {
+      // 하류가 먼저 시작했어도 아직 흐르는 중이면 중간에 합류(병합)할 수 있다
+      warn(at, '하류가 끝난 뒤에 상류가 시작함');
+    }
     edges.push(e);
   }
   return edges;

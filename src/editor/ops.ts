@@ -1,9 +1,10 @@
 /** 에디터의 모든 변경은 여기 순수 함수로 — 컴포넌트는 부르기만 한다 */
 
-import { canConnect } from '../core/dag';
+import { canConnect, canSetKind } from '../core/dag';
 import {
   DEFAULT_LANG,
   type ContentModel,
+  type EdgeKind,
   type GraphNode,
   type Lang,
   type LinkKind,
@@ -43,6 +44,18 @@ export function removeNode(m: ContentModel, id: string): ContentModel {
 export function connect(m: ContentModel, from: string, to: string): ContentModel {
   if (!canConnect(m.graph.edges, from, to)) return m;
   return { ...m, graph: { ...m.graph, edges: [...m.graph.edges, { from, to }] } };
+}
+
+/** 이어받음 ↔ 파생. 그 종류끼리 순환이 생기면 그대로 */
+export function setEdgeKind(m: ContentModel, from: string, to: string, kind: EdgeKind): ContentModel {
+  if (!canSetKind(m.graph.edges, from, to, kind)) return m;
+  return {
+    ...m,
+    graph: {
+      ...m.graph,
+      edges: m.graph.edges.map((e) => (e.from === from && e.to === to ? { from, to, kind: kind === 'flow' ? undefined : kind } : e)),
+    },
+  };
 }
 
 /** 緣 메모(took)는 글에 남긴다 — 빌더가 경고로 알려 줌 */

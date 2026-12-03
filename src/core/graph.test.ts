@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canConnect, findCycle } from './dag.ts';
+import { canConnect, canSetKind, findCycle } from './dag.ts';
 import { parseGraph, serializeGraph } from './graph-file.ts';
 import { assignLanes } from './lanes.ts';
 
@@ -54,6 +54,14 @@ describe('緣 계산', () => {
     expect(canConnect(edges, 'a', 'b')).toBe(false);
     expect(canConnect(edges, 'c', 'a')).toBe(false);
     expect(canConnect(edges, 'a', 'c')).toBe(true);
+  });
+  it('파생으로 갈라진 곳에서 돌아오는 緣은 이어진다. 종류를 바꿔 순환이 생기면 안 됨', () => {
+    const spawned = [{ from: 'a', to: 'b', kind: 'spawn' }, { from: 'b', to: 'c' }];
+    expect(canConnect(spawned, 'c', 'a')).toBe(true);
+    const merged = [...spawned, { from: 'c', to: 'a' }];
+    expect(canSetKind(merged, 'a', 'b', 'flow')).toBe(false); // a → b → c → a
+    expect(canSetKind(merged, 'b', 'c', 'spawn')).toBe(true);
+    expect(canSetKind([{ from: 'a', to: 'b', kind: 'spawn' }, { from: 'b', to: 'a' }], 'b', 'a', 'spawn')).toBe(false);
   });
   it('순환을 경로로 찾는다', () => {
     expect(findCycle(['a', 'b', 'c'], edges)).toBeNull();

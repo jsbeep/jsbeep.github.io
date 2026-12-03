@@ -1,50 +1,80 @@
-import { MONTH_PATTERN, type NodeKind, type Period } from './model.ts';
+import { neighbors, reaches } from './dag.ts';
+import { MONTH_PATTERN, type EdgeKind, type NodeKind, type Period } from './model.ts';
 import { monthIndex } from './month.ts';
 
 /**
  * 배포 화면(지도)의 배치. 순수 함수 — 화면은 결과를 SVG로 그리기만 한다.
  *
- * 가로 = 시간. 해마다 폭이 다르다: 그해 시작한 노드가 많을수록 넓고, 빈 해는 좁게 접힌다.
- *        (월드맵처럼 칸이 고르게 보이도록. 시간 비례가 아님)
- * 세로 = 줄. 0번 줄이 본류(시간선). 영향이 큰 노드부터 본류에 가까운 빈 줄을 잡는다.
- *        영향 = 하류로 이어진 노드 수 (구역 緣은 빼고). 대표작은 맨 먼저.
+ * 가로 = 시간. 달마다 폭이 다르다: 그달 시작한 노드 하나마다 한 칸씩 넓어지고, 빈 달은 좁게 접힌다
+ *        (월드맵처럼 정거장이 고르게 보이도록. 시간 비례가 아님).
+ *        같은 달에 시작한 노드는 칸을 나눠 갖는다 — 緣 순서대로 (파생의 상류가 먼저).
+ * 세로 = 줄. 영향(하류로 닿는 노드 수)이 큰 노드부터 줄을 잡는다. 대표작은 맨 먼저.
+ *        이미 놓인 상류(없으면 하류)가 있으면 **그 줄을 이어서** 잡는다 → 한 줄기가 한 줄로 흐른다.
+ *        이어 잡을 땐 둘 사이도 비워 둔다 (줄기 사이에 남이 끼지 않게).
+ *        이어 잡을 수 없으면 그 줄 가까이, 가까운 게 여럿이면 0번 줄 쪽.
  * 구역 = 학교·연구실처럼 품는 곳. 노드가 아니라 땅(고을)으로 그리고, 품는 緣은 선으로 안 그린다.
- *        깊은 구역(구역 안의 구역)이 품은 노드는 본류 위쪽, 바깥 구역만 품은 노드는 본류와 아래쪽에 둔다
+ *        깊은 구역(구역 안의 구역)이 품은 노드는 0번 줄 위쪽, 바깥 구역만 품은 노드는 0번 줄과 아래쪽에 둔다
  *        → 같은 구역 노드끼리 모여서 경계가 한 덩어리가 된다.
- *        구역 노드를 먼저 놓아 땅을 정하고, 바깥 노드는 그다음에 남의 땅을 피해서 놓는다.
+ *        구역 노드를 먼저 놓아 땅을 정하고, 바깥 노드는 그다음에 남의 땅(과 위아래 한 줄)을 피해서 놓는다.
+ * 緣 = 줄기 위의 한 점에서 한 점으로 (PlacedEdge). 노드는 시작(정거장)부터 끝까지 줄기를 갖는다.
  *
  * 에디터에서 끌어 정한 `lane`은 여기선 안 쓴다 (에디터 캔버스 전용).
  */
 
 export type LayoutNode = { id: string; kind: NodeKind; period: Period; featured?: boolean };
-export type LayoutEdge = { from: string; to: string };
+export type LayoutEdge = { from: string; to: string; kind?: EdgeKind };
 
 export type LayoutOptions = {
   /** 'YYYY-MM' — 흐르는 중인 노드의 끝, 축의 끝 */
   now: string;
   /** 노드 하나가 가로로 차지하는 최소 폭 (이름표 포함) */
   extent(id: string): number;
-  /** 노드가 하나도 없는 해의 폭 */
-  yearMin?: number;
-  /** 그해 시작한 노드 하나당 더할 폭 */
+  /** 시작하는 노드가 없는 달의 폭 */
+  monthMin?: number;
+  /** 그달 시작한 노드 하나당 더할 폭 = 같은 달 정거장 사이 */
   perNode?: number;
   /** 같은 줄 앞뒤 노드 사이 */
   gap?: number;
   /** 구역 땅이 품은 정거장 바깥으로 더 나가는 폭 (안쪽 구역마다 한 번 더) */
   regionPad?: number;
+  /** 갈래·병합 곡선이 가로로 차지하는 폭 */
+  bend?: number;
 };
 
 export type PlacedNode = {
   id: string;
+  /** 정거장 (시작) */
   x: number;
-  /** 기간 끝 */
+  /** 줄기 끝 (기간 끝) */
   xEnd: number;
   /** 이름표까지 차지하는 오른쪽 끝 */
   right: number;
   lane: number;
+  /** 영향 = 하류로 닿는 노드 수 (병합 緣은 빼고). 줄기 굵기 */
+  reach: number;
 };
+
 /** x~xEnd는 품은 노드의 정거장(안쪽 구역 땅 포함)에 regionPad를 더한 폭. 품은 게 없으면 기간 */
 export type PlacedRegion = { id: string; x: number; xEnd: number; laneTop: number; laneBottom: number; depth: number };
+
+/**
+ * continue: 같은 줄에서 이어감 (상류 줄기 끝 → 하류 정거장). 한 줄기로 그린다
+ * hop: 같은 줄인데 사이에 남이 있음 — 넘어가는 호로 그린다
+ * branch: 다른 줄로 갈래. 상류가 흐르는 중이면 그 줄기 중간에서, 끝났으면 끝에서 나간다
+ * merge: 먼저 시작해 아직 흐르는 하류로 합류 — 하류 줄기 중간으로 들어간다 (샛강의 돌아오는 쪽)
+ */
+export type EdgeShape = 'continue' | 'hop' | 'branch' | 'merge';
+
+export type PlacedEdge = {
+  from: string;
+  to: string;
+  kind: EdgeKind;
+  shape: EdgeShape;
+  x1: number;
+  lane1: number;
+  x2: number;
+  lane2: number;
+};
 
 export type Layout = {
   width: number;
@@ -56,8 +86,10 @@ export type Layout = {
   /** 바깥 구역부터 — 이 순서로 그리면 안쪽이 위에 온다 */
   regions: PlacedRegion[];
   /** 선으로 그릴 緣 (구역이 낀 緣은 뺌) */
-  edges: LayoutEdge[];
+  edges: PlacedEdge[];
   years: { year: number; x: number; width: number }[];
+  /** 달마다 시작 x (축 처음부터 끝까지) */
+  months: number[];
   nowX: number;
 };
 
@@ -65,7 +97,7 @@ export function layoutMap(
   input: { nodes: readonly LayoutNode[]; edges: readonly LayoutEdge[] },
   opts: LayoutOptions,
 ): Layout {
-  const { now, extent, yearMin = 56, perNode = 44, gap = 20, regionPad = 12 } = opts;
+  const { now, extent, monthMin = 6, perNode = 44, gap = 20, regionPad = 12, bend = 32 } = opts;
   const isRegion = new Set(input.nodes.filter((n) => n.kind === 'region').map((n) => n.id));
   const nodes = input.nodes.filter((n) => !isRegion.has(n.id));
   const regionNodes = input.nodes.filter((n) => isRegion.has(n.id));
@@ -88,100 +120,142 @@ export function layoutMap(
   /** 노드가 든 가장 깊은 구역의 깊이. 구역 밖이면 0 */
   const depthOf = (id: string) => Math.max(0, ...(containers.get(id) ?? []).map((c) => regionDepth.get(c) ?? 0));
 
-  // ── 가로: 해마다 폭이 다른 시간축 ──
-  const month = (m: string | undefined) => (m && MONTH_PATTERN.test(m) ? monthIndex(m) : undefined);
-  const nowIndex = month(now) ?? 0;
-  const starts = input.nodes.map((n) => month(n.period.from)).filter((m) => m !== undefined);
-  const firstYear = Math.floor(Math.min(nowIndex, ...starts) / 12);
-  const lastYear = Math.floor(nowIndex / 12);
-
-  const perYear = new Map<number, number>();
-  for (const n of nodes) {
-    const m = month(n.period.from);
-    if (m !== undefined) perYear.set(Math.floor(m / 12), (perYear.get(Math.floor(m / 12)) ?? 0) + 1);
-  }
-  const years: Layout['years'] = [];
-  let cursor = 0;
-  for (let year = firstYear; year <= lastYear; year++) {
-    const width = yearMin + perNode * (perYear.get(year) ?? 0);
-    years.push({ year, x: cursor, width });
-    cursor += width;
-  }
-  /** 달 번호 → 그 달이 시작하는 x. 축 밖은 양 끝에 붙인다 */
-  const xAt = (index: number) => {
-    const y = Math.floor(index / 12) - firstYear;
-    if (y < 0) return 0;
-    if (y >= years.length) return cursor;
-    return years[y].x + (years[y].width * (index % 12)) / 12;
+  // ── 선으로 그릴 緣. 병합(샛강의 돌아오는 쪽)은 순서·영향 계산에서 뺀다 ──
+  //    병합 = 파생으로 갈라져 나간 상류로 되돌아가는 flow: to ⇒ s … → from 이 있는 from → to
+  const ids = new Set(nodes.map((n) => n.id));
+  const lines = input.edges.filter((e) => ids.has(e.from) && ids.has(e.to));
+  const isMerge = (e: LayoutEdge) => {
+    if ((e.kind ?? 'flow') !== 'flow') return false;
+    const rest = lines.filter((o) => o !== e);
+    return lines.some((s) => s.kind === 'spawn' && s.from === e.to && reaches(rest, s.to, e.from));
   };
-  const xStart = (p: Period) => xAt(month(p.from) ?? firstYear * 12);
-  const xEnd = (p: Period) => xAt((month(p.to) ?? nowIndex) + 1);
+  const merges = new Set(lines.filter(isMerge));
+  const forward = lines.filter((e) => !merges.has(e));
+  const { up, down } = neighbors(lines);
 
-  // ── 세로: 영향이 큰 노드부터 본류 가까이 ──
-  const flow = input.edges.filter((e) => !isRegion.has(e.from) && !isRegion.has(e.to));
-  const down = new Map<string, string[]>();
-  for (const e of flow) down.set(e.from, [...(down.get(e.from) ?? []), e.to]);
-  const influence = (id: string) => {
+  const forwardDown = neighbors(forward).down;
+  const reachOf = (id: string) => {
     const seen = new Set<string>();
-    const stack = [...(down.get(id) ?? [])];
+    const stack = [...(forwardDown.get(id) ?? [])];
     while (stack.length) {
       const next = stack.pop()!;
-      if (seen.has(next)) continue;
+      if (seen.has(next) || next === id) continue;
       seen.add(next);
-      stack.push(...(down.get(next) ?? []));
+      stack.push(...(forwardDown.get(next) ?? []));
     }
     return seen.size;
   };
-  const score = new Map(nodes.map((n) => [n.id, influence(n.id)]));
+  const reach = new Map(nodes.map((n) => [n.id, reachOf(n.id)]));
 
-  const order = [...nodes].sort(
-    (a, b) =>
-      Number(!!b.featured) - Number(!!a.featured) ||
-      score.get(b.id)! - score.get(a.id)! ||
-      (month(a.period.from) ?? 0) - (month(b.period.from) ?? 0) ||
-      (a.id < b.id ? -1 : 1),
+  // ── 가로: 달마다 폭이 다른 시간축 ──
+  const month = (m: string | undefined) => (m && MONTH_PATTERN.test(m) ? monthIndex(m) : undefined);
+  const nowIndex = month(now) ?? 0;
+  const starts = input.nodes.map((n) => month(n.period.from)).filter((m) => m !== undefined);
+  const first = Math.floor(Math.min(nowIndex, ...starts) / 12) * 12;
+  const last = Math.floor(Math.max(nowIndex, ...starts) / 12) * 12 + 11;
+  const startOf = (n: LayoutNode) => Math.min(last, Math.max(first, month(n.period.from) ?? first));
+
+  // 같은 달 안의 순서 = 緣 순서 (병합 뺀 緣으로 위상 정렬)
+  const rank = topoRank(
+    [...nodes].sort((a, b) => startOf(a) - startOf(b) || (a.id < b.id ? -1 : 1)).map((n) => n.id),
+    forward,
   );
+  const perMonth = new Map<number, string[]>();
+  for (const n of [...nodes].sort((a, b) => rank.get(a.id)! - rank.get(b.id)!)) {
+    perMonth.set(startOf(n), [...(perMonth.get(startOf(n)) ?? []), n.id]);
+  }
+  const months: number[] = [];
+  let cursor = 0;
+  for (let m = first; m <= last; m++) {
+    months.push(cursor);
+    cursor += monthMin + perNode * (perMonth.get(m)?.length ?? 0);
+  }
+  /** 달 번호 → 그 달이 시작하는 x. 축 밖은 양 끝에 붙인다 */
+  const xAt = (index: number) => (index < first ? 0 : index > last ? cursor : (months[index - first] ?? cursor));
+  const slot = new Map<string, number>();
+  for (const [m, list] of perMonth) list.forEach((id, k) => slot.set(id, xAt(m) + monthMin / 2 + perNode * k));
+  const xEndOf = (p: Period) => xAt((month(p.to) ?? nowIndex) + 1);
+
+  const years: Layout['years'] = [];
+  for (let y = first; y <= last; y += 12) years.push({ year: y / 12, x: xAt(y), width: xAt(y + 12) - xAt(y) });
+
+  // ── 세로 ──
+  const priority = (a: LayoutNode, b: LayoutNode) =>
+    Number(!!b.featured) - Number(!!a.featured) ||
+    reach.get(b.id)! - reach.get(a.id)! ||
+    startOf(a) - startOf(b) ||
+    (a.id < b.id ? -1 : 1);
+  // 놓는 순서: 우선순위대로 하나 놓고, 곧바로 그 하류를 따라 내려가며 놓는다 (한 줄기씩 통째로)
+  const nodeById = new Map(nodes.map((n) => [n.id, n]));
+  const order: LayoutNode[] = [];
+  const visit = (n: LayoutNode) => {
+    if (order.includes(n)) return;
+    order.push(n);
+    (forwardDown.get(n.id) ?? []).map((id) => nodeById.get(id)!).sort(priority).forEach(visit);
+  };
+  [...nodes].sort(priority).forEach(visit);
   const taken = new Map<number, [number, number][]>();
-  const placed: PlacedNode[] = [];
-  /** 앞에서부터 처음으로 비어 있고 `allowed`인 줄에 놓는다 */
-  const place = (n: LayoutNode, lanes: Iterable<number>, allowed: (lane: number, x: number) => boolean = () => true) => {
-    const x = xStart(n.period);
-    const end = Math.max(xEnd(n.period), x + extent(n.id));
-    const span: [number, number] = [x, end + gap];
-    for (const lane of lanes) {
-      if (!allowed(lane, x)) continue;
-      if ((taken.get(lane) ?? []).some(([c, d]) => span[0] < d && c < span[1])) continue;
-      taken.set(lane, [...(taken.get(lane) ?? []), span]);
-      placed.push({ id: n.id, x, xEnd: xEnd(n.period), right: end, lane });
+  const free = (lane: number, [a, b]: [number, number]) => !(taken.get(lane) ?? []).some(([c, d]) => a < d && c < b);
+  const take = (lane: number, span: [number, number]) => taken.set(lane, [...(taken.get(lane) ?? []), span]);
+  const placed = new Map<string, PlacedNode>();
+
+  /** 이어 잡을 이웃: 먼저 놓인 상류, 없으면 먼저 놓인 하류 */
+  const anchorOf = (id: string) => {
+    const pick = (list: string[]) => list.map((n) => placed.get(n)).find((p) => p !== undefined);
+    const byPlacement = (list: string[] = []) => [...placed.keys()].filter((p) => list.includes(p));
+    return pick(byPlacement(up.get(id))) ?? pick(byPlacement(down.get(id)));
+  };
+
+  /** 이어 잡을 줄(없으면 0번)부터 가까운 순, 같은 거리면 0번 줄 쪽 → 그다음 아래 */
+  const around = function* (p: number): Generator<number> {
+    yield p;
+    for (let d = 1; ; d++) {
+      if (Math.abs(p + d) <= Math.abs(p - d)) yield* [p + d, p - d];
+      else yield* [p - d, p + d];
+    }
+  };
+
+  const place = (n: LayoutNode, allowed: (lane: number, x: number) => boolean) => {
+    const x = slot.get(n.id)!;
+    const xEnd = Math.max(x, xEndOf(n.period));
+    const right = Math.max(xEnd, x + extent(n.id));
+    const span: [number, number] = [x, right + gap];
+    const anchor = anchorOf(n.id);
+    for (const lane of around(anchor?.lane ?? 0)) {
+      if (!allowed(lane, x) || !free(lane, span)) continue;
+      if (anchor && lane === anchor.lane) {
+        // 같은 줄로 이어가면 둘 사이도 비어 있어야
+        const between: [number, number] = anchor.x < x ? [anchor.right + gap, x] : [span[1], anchor.x];
+        if (between[0] < between[1] && !free(lane, between)) continue;
+        if (between[0] < between[1]) take(lane, between);
+      }
+      take(lane, span);
+      placed.set(n.id, { id: n.id, x, xEnd, right, lane, reach: reach.get(n.id)! });
       return;
     }
   };
-  const count = function* (from: number, step: number): Generator<number> {
-    for (let k = from; ; k += step) yield k;
-  };
 
-  // 1) 구역에 든 노드 먼저: 깊은 구역 것은 위(-1, -2, …), 바깥 구역만 든 것은 본류부터 아래(0, 1, …)
+  // 1) 구역에 든 노드 먼저: 깊은 구역 것은 위(-1, -2, …), 바깥 구역만 든 것은 0번 줄부터 아래
   for (const n of order) {
     const depth = depthOf(n.id);
-    if (depth >= 2) place(n, count(-1, -1));
-    else if (depth === 1) place(n, count(0, 1));
+    if (depth >= 2) place(n, (lane) => lane <= -1);
+    else if (depth === 1) place(n, (lane) => lane >= 0);
   }
 
   // 2) 구역의 땅: 품은 노드(안쪽 구역 것까지)의 정거장을 감싼다. 품은 게 없으면 기간.
-  //    이름표·기간 막대는 경계 밖으로 나가도 둔다 (지도 글씨처럼)
-  const placedById = new Map(placed.map((p) => [p.id, p]));
+  //    이름표·줄기는 경계 밖으로 나가도 둔다 (지도 글씨처럼)
   const members = new Map<string, string[]>();
   for (const [id, regions] of containers) for (const r of regions) members.set(r, [...(members.get(r) ?? []), id]);
   type Box = { x: number; right: number; top: number; bottom: number };
   const regionById = new Map(regionNodes.map((r) => [r.id, r]));
   const boxOf = (id: string, seen = new Set<string>()): Box => {
     const r = regionById.get(id)!;
-    const fallback = { x: xStart(r.period) - regionPad, right: xEnd(r.period) + regionPad, top: 0, bottom: 0 };
+    const fallback = { x: xAt(month(r.period.from) ?? first) - regionPad, right: xEndOf(r.period) + regionPad, top: 0, bottom: 0 };
     if (seen.has(id)) return fallback;
     seen.add(id);
     const inside = (members.get(id) ?? []).flatMap((m): Box[] => {
       if (isRegion.has(m)) return [boxOf(m, seen)];
-      const p = placedById.get(m);
+      const p = placed.get(m);
       return p ? [{ x: p.x, right: p.x, top: p.lane, bottom: p.lane }] : [];
     });
     if (!inside.length) return fallback;
@@ -199,28 +273,63 @@ export function layoutMap(
     })
     .sort((a, b) => a.depth - b.depth || a.x - b.x);
 
-  // 3) 바깥 노드: 본류부터 아래·위로 번갈아. 정거장이 남의 땅 안에 떨어지는 줄은 건너뛴다
-  const alternate = function* (): Generator<number> {
-    yield 0;
-    for (let k = 1; ; k++) {
-      yield k;
-      yield -k;
-    }
-  };
+  // 3) 바깥 노드: 정거장이 남의 땅 안이나 땅 가장자리(위아래 한 줄)에 떨어지는 줄은 건너뛴다
   const outsideLand = (lane: number, x: number) =>
-    !regions.some((r) => r.laneTop <= lane && lane <= r.laneBottom && r.x <= x && x <= r.xEnd);
-  for (const n of order) if (depthOf(n.id) === 0) place(n, alternate(), outsideLand);
-  placed.sort((a, b) => a.x - b.x || a.lane - b.lane);
+    !regions.some((r) => r.laneTop - 1 <= lane && lane <= r.laneBottom + 1 && r.x <= x && x <= r.xEnd);
+  for (const n of order) if (depthOf(n.id) === 0) place(n, outsideLand);
 
-  const lanes = [0, ...placed.map((p) => p.lane), ...regions.flatMap((r) => [r.laneTop, r.laneBottom])];
+  const list = [...placed.values()].sort((a, b) => a.x - b.x || a.lane - b.lane);
+
+  // ── 緣의 두 끝 ──
+  const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+  const edges: PlacedEdge[] = lines.flatMap((e): PlacedEdge[] => {
+    const a = placed.get(e.from);
+    const b = placed.get(e.to);
+    if (!a || !b) return [];
+    const base = { from: e.from, to: e.to, kind: e.kind ?? 'flow', lane1: a.lane, lane2: b.lane };
+    if (b.x < a.x) {
+      // 하류가 먼저 시작해 흐르는 중 → 하류 줄기 중간으로 합류
+      const x2 = clamp(a.xEnd, b.x, b.xEnd);
+      return [{ ...base, shape: 'merge', x1: clamp(x2 - bend, a.x, a.xEnd), x2 }];
+    }
+    if (a.lane === b.lane) {
+      const blocked = list.some((p) => p.lane === a.lane && p.id !== a.id && p.id !== b.id && a.x < p.x && p.x < b.x);
+      return [{ ...base, shape: blocked ? 'hop' : 'continue', x1: a.xEnd, x2: b.x }];
+    }
+    return [{ ...base, shape: 'branch', x1: clamp(b.x - bend, a.x, a.xEnd), x2: b.x }];
+  });
+
+  const lanes = [0, ...list.map((p) => p.lane), ...regions.flatMap((r) => [r.laneTop, r.laneBottom])];
   return {
     width: cursor,
     laneTop: Math.min(...lanes),
     laneBottom: Math.max(...lanes),
-    nodes: placed,
+    nodes: list,
     regions,
-    edges: flow,
+    edges,
     years,
-    nowX: xAt(nowIndex),
+    months,
+    nowX: xAt(nowIndex + 1),
   };
+}
+
+/** 緣 방향을 지키는 순서. 들어온 순서(시작 달 → id)를 되도록 유지하고, 고리가 남으면 들어온 순서대로 끊는다 */
+function topoRank(ids: readonly string[], edges: readonly LayoutEdge[]): Map<string, number> {
+  const known = new Set(ids);
+  const indegree = new Map(ids.map((id) => [id, 0]));
+  const out = new Map<string, string[]>();
+  for (const e of edges) {
+    if (!known.has(e.from) || !known.has(e.to)) continue;
+    indegree.set(e.to, indegree.get(e.to)! + 1);
+    out.set(e.from, [...(out.get(e.from) ?? []), e.to]);
+  }
+  const rank = new Map<string, number>();
+  const left = [...ids];
+  while (left.length) {
+    const i = Math.max(0, left.findIndex((id) => indegree.get(id) === 0));
+    const [id] = left.splice(i, 1);
+    rank.set(id, rank.size);
+    for (const next of out.get(id) ?? []) indegree.set(next, indegree.get(next)! - 1);
+  }
+  return rank;
 }

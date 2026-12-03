@@ -9,6 +9,18 @@
   --color-seal: #b0412e; /* 인주 — 강조 · 오늘 */
   --color-moss: #5f6b48; /* 이끼 — 활동 노드 */
 
+  --color-water: #93a9c2; /* 줄기(물길) — 프로젝트 */
+  --color-water-moss: #b4ba98; /* 줄기 — 활동 */
+
+  /* 2.5D 지도: 타일·땅의 옆면(두께)은 윗면보다 한 톤 어둡게 */
+  --color-indigo-deep: #1b2b40;
+  --color-seal-deep: #7a2a1c;
+  --color-moss-deep: #3d4630;
+  --color-land: #e6dcc7; /* 바깥 구역 땅 윗면 */
+  --color-land-side: #cdbf9f;
+  --color-land-high: #dccfb3; /* 안쪽 구역 (한 층 높은 땅) */
+  --color-land-high-side: #bfae88;
+
   --font-serif: 'Noto Serif KR', 'Nanum Myeongjo', 'AppleMyungjo', serif;
   --font-sans: 'Pretendard', 'Noto Sans KR', system-ui, sans-serif;
 }

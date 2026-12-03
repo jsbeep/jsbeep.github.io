@@ -7,25 +7,46 @@ const node = (id: string, from: string, to?: string, more: Partial<LayoutNode> =
   period: { from, to },
   ...more,
 });
-const opts = { now: '2026-12', extent: () => 100, yearMin: 50, perNode: 40, gap: 0 };
+const opts = { now: '2026-12', extent: () => 100, monthMin: 5, perNode: 40, gap: 0 };
 const lanes = (l: ReturnType<typeof layoutMap>) => Object.fromEntries(l.nodes.map((n) => [n.id, n.lane]));
 
 describe('지도 배치', () => {
-  it('해 폭: 빈 해는 좁게, 노드가 많은 해는 넓게. x는 시간 순으로 커진다', () => {
+  it('달 폭: 빈 달은 좁게, 시작한 노드마다 넓게. x는 시간 순으로 커진다', () => {
     const l = layoutMap(
       { nodes: [node('a', '2024-01', '2024-01'), node('b', '2026-03'), node('c', '2026-06')], edges: [] },
       opts,
     );
     expect(l.years.map((y) => [y.year, y.width])).toEqual([
-      [2024, 90],
-      [2025, 50],
-      [2026, 130],
+      [2024, 100],
+      [2025, 60],
+      [2026, 140],
     ]);
+    expect(l.months).toHaveLength(36);
+    const at = (id: string) => l.nodes.find((n) => n.id === id)!;
+    expect(at('a').x).toBe(2.5); // 1월 칸 가운데쯤
+    expect(at('a').xEnd).toBe(45); // 1월 끝 = 2월 시작
+    expect(at('b').x).toBeGreaterThan(at('a').x);
+    expect(at('c').x).toBeGreaterThan(at('b').x);
+    expect(at('c').xEnd).toBe(300); // 흐르는 중 → 축 끝
+    expect(l.width).toBe(300);
+  });
+
+  it('같은 달에 시작한 노드는 칸을 나눠 갖고, 緣 순서대로 (파생 상류 먼저, 병합은 순서에 안 끼침)', () => {
+    const l = layoutMap(
+      {
+        nodes: [node('builder', '2026-07', '2026-07'), node('tool', '2026-07', '2026-07'), node('goal', '2026-07', '2026-08')],
+        edges: [
+          { from: 'goal', to: 'tool', kind: 'spawn' },
+          { from: 'tool', to: 'builder' },
+          { from: 'builder', to: 'goal' },
+        ],
+      },
+      opts,
+    );
     const x = Object.fromEntries(l.nodes.map((n) => [n.id, n.x]));
-    expect(x.a).toBe(0);
-    expect(x.b).toBeGreaterThan(x.a);
-    expect(x.c).toBeGreaterThan(x.b);
-    expect(l.width).toBe(270);
+    expect(x.goal).toBeLessThan(x.tool);
+    expect(x.tool).toBeLessThan(x.builder);
+    expect(x.builder - x.tool).toBe(40);
   });
 
   it('영향이 큰 노드가 본류(0), 겹치는 나머지는 아래·위로 번갈아', () => {
@@ -83,7 +104,7 @@ describe('지도 배치', () => {
     expect(lane.class).toBeGreaterThanOrEqual(0);
     expect(lane.outside).toBeGreaterThanOrEqual(0); // 연구실 기간과 겹쳐서 위로 못 감
     expect(l.nodes.map((n) => n.id)).not.toContain('school');
-    expect(l.edges).toEqual([{ from: 'paper', to: 'class' }]);
+    expect(l.edges.map((e) => `${e.from}→${e.to}`)).toEqual(['paper→class']);
 
     const school = l.regions.find((r) => r.id === 'school')!;
     const lab = l.regions.find((r) => r.id === 'lab')!;
@@ -99,7 +120,7 @@ describe('지도 배치', () => {
     expect(school.xEnd).toBeGreaterThan(lab.xEnd);
   });
 
-  it('바깥 노드의 정거장은 남의 땅 안에 안 떨어진다', () => {
+  it('바깥 노드의 정거장은 남의 땅 안이나 가장자리에 안 떨어진다', () => {
     const l = layoutMap(
       {
         nodes: [
@@ -118,9 +139,60 @@ describe('지도 배치', () => {
     );
     const school = l.regions[0];
     for (const n of l.nodes.filter((n) => n.id === 'outside' || n.id === 'later')) {
-      const inLand = school.laneTop <= n.lane && n.lane <= school.laneBottom && school.x <= n.x && n.x <= school.xEnd;
+      const inLand = school.laneTop - 1 <= n.lane && n.lane <= school.laneBottom + 1 && school.x <= n.x && n.x <= school.xEnd;
       expect(inLand, n.id).toBe(false);
     }
-    expect(lanes(l).later).toBe(0); // 땅이 끝난 뒤면 본류로
+    expect(lanes(l).later).toBe(0); // 땅이 끝난 뒤면 0번 줄로
+  });
+
+  it('하류는 상류 줄을 이어 잡고 (한 줄기), 그 사이는 남이 못 낀다', () => {
+    const l = layoutMap(
+      {
+        nodes: [
+          node('root', '2024-01', '2024-02'),
+          node('next', '2026-01', '2026-02'),
+          node('side', '2024-03', '2024-03'), // root 뒤에 시작 — 0번 줄 빈칸이지만 root→next 사이라 못 들어감
+          node('other', '2025-01', '2025-01'),
+        ],
+        edges: [
+          { from: 'root', to: 'next' },
+          { from: 'side', to: 'other' },
+        ],
+      },
+      { ...opts, extent: () => 10 },
+    );
+    const lane = lanes(l);
+    expect(lane.root).toBe(0);
+    expect(lane.next).toBe(0);
+    expect(lane.side).not.toBe(0);
+    expect(lane.other).toBe(lane.side); // side 줄기를 이어감
+    const shapes = Object.fromEntries(l.edges.map((e) => [`${e.from}→${e.to}`, e.shape]));
+    expect(shapes).toEqual({ 'root→next': 'continue', 'side→other': 'continue' });
+    const e = l.edges.find((e) => e.from === 'root')!;
+    expect(e.x1).toBe(l.nodes.find((n) => n.id === 'root')!.xEnd);
+  });
+
+  it('파생은 흐르는 상류 줄기 중간에서 갈라지고, 돌아오는 緣은 상류 줄기 중간으로 합류한다', () => {
+    const l = layoutMap(
+      {
+        nodes: [node('goal', '2026-06', '2026-10'), node('tool', '2026-07', '2026-07'), node('builder', '2026-08', '2026-08')],
+        edges: [
+          { from: 'goal', to: 'tool', kind: 'spawn' },
+          { from: 'tool', to: 'builder' },
+          { from: 'builder', to: 'goal' },
+        ],
+      },
+      { ...opts, extent: () => 10 },
+    );
+    const at = (id: string) => l.nodes.find((n) => n.id === id)!;
+    const edge = (from: string) => l.edges.find((e) => e.from === from)!;
+    expect(at('tool').lane).not.toBe(at('goal').lane);
+    expect(edge('goal')).toMatchObject({ kind: 'spawn', shape: 'branch' });
+    expect(edge('goal').x1).toBeGreaterThan(at('goal').x); // 줄기 중간에서
+    expect(edge('goal').x2).toBe(at('tool').x);
+    expect(edge('builder')).toMatchObject({ kind: 'flow', shape: 'merge', x2: at('builder').xEnd });
+    expect(edge('builder').x2).toBeLessThan(at('goal').xEnd); // 상류가 아직 흐르는 중에 합류
+    expect(at('goal').reach).toBe(2); // 병합은 영향에서 뺀다 (goal→tool→builder)
+    expect(at('builder').reach).toBe(0);
   });
 });
