@@ -1,0 +1,39 @@
+import type { Lang, Links, Period } from './model.ts';
+
+/**
+ * 화면이 받는 데이터 (빌더 결과). 화면은 이것만 안다 — md·graph.json 형식이 바뀌어도 여기만 지키면 됨.
+ * 언어 대체(en 글 없으면 ko)는 빌더가 이미 해 둔다.
+ */
+export type Site = {
+  /** 시작 달 → id 순 */
+  nodes: SiteNode[];
+  edges: SiteEdge[];
+};
+
+export type SiteNode = {
+  id: string;
+  period: Period;
+  lane?: number;
+  links: Links;
+  /** 因 — 흘러든 노드 id (시작 순) */
+  upstream: string[];
+  /** 果 — 흘러간 노드 id (시작 순) */
+  downstream: string[];
+  text: Record<Lang, SiteText>;
+};
+
+export type SiteText = {
+  title: string;
+  summary: string;
+  /** 본문 마크다운을 빌드 때 HTML로 */
+  html: string;
+  /** 이 언어 글이 없어 기본 언어 글을 대신 보여 주는 중 */
+  fallback: boolean;
+};
+
+export type SiteEdge = {
+  from: string;
+  to: string;
+  /** 緣 메모 — 하류가 상류에서 가져온 것 */
+  took: Record<Lang, string>;
+};

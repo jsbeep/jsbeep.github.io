@@ -1,0 +1,13 @@
+/* 디자인 값은 여기만. Tailwind 유틸(bg-paper, text-ink, font-serif …)과 CSS 변수(--color-paper …)가 같이 생긴다 */
+@theme {
+  --color-paper: #f3ede1; /* 한지 */
+  --color-paper-deep: #e8dfcd;
+  --color-ink: #26221d; /* 먹 */
+  --color-ink-soft: #5c554b;
+  --color-ink-faint: #9a9184;
+  --color-indigo: #2e4766; /* 쪽빛 — 강 */
+  --color-seal: #b0412e; /* 인주 — 강조 · 오늘 */
+
+  --font-serif: 'Noto Serif KR', 'Nanum Myeongjo', 'AppleMyungjo', serif;
+  --font-sans: 'Pretendard', 'Noto Sans KR', system-ui, sans-serif;
+}

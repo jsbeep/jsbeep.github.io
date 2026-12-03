@@ -1,0 +1,141 @@
+{
+  "nodes": [
+    {
+      "id": "advanced-notion-export",
+      "period": {
+        "from": "2026-07",
+        "to": "2026-07"
+      },
+      "links": {
+        "demo": "https://jsbeep.github.io/advanced-notion-export/",
+        "repo": "https://github.com/jsbeep/advanced-notion-export"
+      }
+    },
+    {
+      "id": "blog-explorer",
+      "period": {
+        "from": "2026-07",
+        "to": "2026-07"
+      },
+      "links": {
+        "repo": "https://github.com/jsbeep/blog-explorer"
+      }
+    },
+    {
+      "id": "dumpster",
+      "period": {
+        "from": "2026-11"
+      },
+      "links": {
+        "demo": "https://jsbeep.github.io/",
+        "repo": "https://github.com/jsbeep/jsbeep.github.io"
+      }
+    },
+    {
+      "id": "giphytokakao",
+      "period": {
+        "from": "2026-06"
+      },
+      "links": {
+        "demo": "https://giphytokakao.vercel.app",
+        "repo": "https://github.com/jsbeep/giphytokakao"
+      }
+    },
+    {
+      "id": "its-timing",
+      "period": {
+        "from": "2025-09",
+        "to": "2026-06"
+      },
+      "links": {
+        "repo": "https://github.com/jsb0315/its-timing"
+      }
+    },
+    {
+      "id": "json-explorer",
+      "period": {
+        "from": "2026-05",
+        "to": "2026-07"
+      },
+      "links": {
+        "demo": "https://jsbeep.github.io/Json-explorer/",
+        "repo": "https://github.com/jsbeep/Json-explorer"
+      }
+    },
+    {
+      "id": "mongolive",
+      "period": {
+        "from": "2026-11"
+      },
+      "links": {
+        "demo": "https://jsbeep.github.io/mongolive/",
+        "repo": "https://github.com/jsbeep/mongolive"
+      }
+    },
+    {
+      "id": "mongolive-legacy",
+      "period": {
+        "from": "2025-01",
+        "to": "2026-05"
+      },
+      "links": {
+        "repo": "https://github.com/jsb0315/Mongolive"
+      }
+    },
+    {
+      "id": "tistory-crawler",
+      "period": {
+        "from": "2026-06",
+        "to": "2026-07"
+      }
+    },
+    {
+      "id": "tistory-doc-graph",
+      "period": {
+        "from": "2026-07",
+        "to": "2026-07"
+      },
+      "links": {
+        "repo": "https://github.com/jsbeep/tistory-doc-graph"
+      }
+    },
+    {
+      "id": "tmi-graph",
+      "period": {
+        "from": "2026-06",
+        "to": "2026-06"
+      },
+      "links": {
+        "repo": "https://github.com/jsb0315/tmi-graph"
+      }
+    },
+    {
+      "id": "untitled",
+      "period": {
+        "from": "2026-12"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "json-explorer",
+      "to": "blog-explorer"
+    },
+    {
+      "from": "blog-explorer",
+      "to": "dumpster"
+    },
+    {
+      "from": "mongolive",
+      "to": "dumpster"
+    },
+    {
+      "from": "json-explorer",
+      "to": "mongolive"
+    },
+    {
+      "from": "mongolive-legacy",
+      "to": "mongolive"
+    }
+  ]
+}

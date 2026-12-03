@@ -1,0 +1,11 @@
+/* React Flow 기본색을 종이·먹 토큰으로 (에디터에서만 불러옴) */
+.editor-canvas .react-flow {
+  --xy-background-color-default: var(--color-paper);
+  --xy-background-pattern-color-default: color-mix(in srgb, var(--color-ink) 18%, transparent);
+  --xy-edge-stroke-default: var(--color-indigo);
+  --xy-edge-stroke-selected-default: var(--color-seal);
+  --xy-handle-background-color-default: var(--color-indigo);
+  --xy-handle-border-color-default: var(--color-paper);
+  --xy-connectionline-stroke-default: var(--color-seal);
+  --xy-controls-button-background-color-default: var(--color-paper);
+}

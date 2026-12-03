@@ -1,0 +1,31 @@
+import type { Lang } from '../core/model';
+
+/** 화면 어휘. 因·緣·果 같은 말을 바꿀 땐 여기만 */
+const ko = {
+  upstream: '因 · 흘러든 것',
+  downstream: '果 · 흘러간 것',
+  ongoing: '흐르는 중',
+  expand: '크게 보기',
+  shrink: '작게',
+  close: '닫기',
+  links: { demo: '데모', repo: '코드', devlog: '작업기' },
+  fallback: '',
+  otherLang: 'EN',
+  empty: '아직 노드가 없어요',
+};
+export type Words = typeof ko;
+
+const en: Words = {
+  upstream: '因 · Upstream',
+  downstream: '果 · Downstream',
+  ongoing: 'ongoing',
+  expand: 'Expand',
+  shrink: 'Shrink',
+  close: 'Close',
+  links: { demo: 'Demo', repo: 'Code', devlog: 'Devlog' },
+  fallback: 'Not translated yet — showing the Korean original.',
+  otherLang: '한',
+  empty: 'No nodes yet',
+};
+
+export const WORDS: Record<Lang, Words> = { ko, en };

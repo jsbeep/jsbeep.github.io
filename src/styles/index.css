@@ -1,0 +1,8 @@
+@import 'tailwindcss';
+@import './tokens.css';
+@import './prose.css';
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}

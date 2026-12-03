@@ -1,0 +1,6 @@
+node_modules
+dist
+*.local
+
+# 설계 메모는 아직 로컬에만
+docs/

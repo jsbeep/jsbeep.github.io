@@ -1,0 +1,67 @@
+/**
+ * 원본 데이터의 상수·타입. 라이브러리를 import하지 않는다 — 화면 번들에도 들어가니까.
+ * 파일·API 값의 모양 검사(zod)는 schema.ts.
+ */
+
+/** 사이트 이름 — 아직 미정이라 자리표시. 탭 제목·머리글에 쓴다. 배포 경로는 vite.config.ts `base` */
+export const SITE_NAME = 'untitled';
+
+/** 화면 언어. 첫 번째가 기본 언어 — 다른 언어 글이 없으면 이걸로 대신 보여 준다 */
+export const LANGS = ['ko', 'en'] as const;
+export type Lang = (typeof LANGS)[number];
+export const DEFAULT_LANG: Lang = LANGS[0];
+
+/**
+ * 노드 id = 글 파일 이름 = 주소(<base>/<id>).
+ * 이력서 PDF에 박히므로 한 번 정하면 바꾸지 않는다. 제목은 자유.
+ */
+export const ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+/** 주소에서 따로 쓰는 이름이라 노드 id로 못 쓴다 */
+export const RESERVED_IDS: readonly string[] = [...LANGS, 'editor', 'assets'];
+/** 기간은 달 단위 */
+export const MONTH_PATTERN = /^\d{4}-(?:0[1-9]|1[0-2])$/;
+
+export const LINK_KINDS = ['demo', 'repo', 'devlog'] as const;
+export type LinkKind = (typeof LINK_KINDS)[number];
+export type Links = Partial<Record<LinkKind, string>>;
+
+// ── content/graph.json: 번역 안 하는 사실 (에디터가 씀) ──
+
+export type Period = {
+  from: string;
+  /** 없으면 흐르는 중 */
+  to?: string;
+};
+
+export type GraphNode = {
+  id: string;
+  period: Period;
+  /** 에디터에서 정한 줄 위치. 없으면 자동 배치 */
+  lane?: number;
+  links?: Links;
+};
+
+export type GraphEdge = { from: string; to: string };
+export type Graph = { nodes: GraphNode[]; edges: GraphEdge[] };
+
+// ── content/text/<lang>/<id>.md: 번역하는 글 ──
+
+export type NodeText = {
+  title: string;
+  summary: string;
+  /** 緣 메모 — 상류 id → 그 상류에서 가져온 것 */
+  took: Record<string, string>;
+  /** frontmatter 아래 마크다운 */
+  body: string;
+};
+
+export type Texts = Record<Lang, Record<string, NodeText>>;
+/** 원본 전체. 에디터가 들고 있는 것도, 빌더가 받는 것도 이것 */
+export type ContentModel = { graph: Graph; texts: Texts };
+
+/** at: 'graph.json' · 'node:<id>' · 'edge:<from>→<to>' · 'text/<lang>' · 'text/<lang>/<id>.md' */
+export type Issue = { level: 'error' | 'warn'; at: string; msg: string };
+
+export const emptyGraph = (): Graph => ({ nodes: [], edges: [] });
+export const emptyTexts = (): Texts =>
+  Object.fromEntries(LANGS.map((lang) => [lang, {}])) as Texts;
