@@ -55,6 +55,10 @@ export function disconnect(m: ContentModel, from: string, to: string): ContentMo
 
 export const setLane = (m: ContentModel, id: string, lane: number) => mapNode(m, id, (n) => ({ ...n, lane }));
 
+/** 종류·인원·대표작·기술 등 graph.json 칸. undefined로 주면 그 칸을 비운다 */
+export const patchNode = (m: ContentModel, id: string, patch: Partial<Omit<GraphNode, 'id'>>) =>
+  mapNode(m, id, (n) => ({ ...n, ...patch }));
+
 export const patchPeriod = (m: ContentModel, id: string, patch: Partial<Period>) =>
   mapNode(m, id, (n) => ({ ...n, period: { ...n.period, ...patch } }));
 

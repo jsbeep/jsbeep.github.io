@@ -1,6 +1,14 @@
 {
   "nodes": [
     {
+      "id": "address-kg",
+      "kind": "activity",
+      "period": {
+        "from": "2023-07",
+        "to": "2023-12"
+      }
+    },
+    {
       "id": "advanced-notion-export",
       "period": {
         "from": "2026-07",
@@ -9,6 +17,46 @@
       "links": {
         "demo": "https://jsbeep.github.io/advanced-notion-export/",
         "repo": "https://github.com/jsbeep/advanced-notion-export"
+      }
+    },
+    {
+      "id": "ami-lab",
+      "kind": "activity",
+      "period": {
+        "from": "2022-04",
+        "to": "2024-07"
+      }
+    },
+    {
+      "id": "andwae-inom",
+      "period": {
+        "from": "2024-05",
+        "to": "2024-06"
+      },
+      "team": 1,
+      "stack": [
+        "React",
+        "Node.js",
+        "WebSocket",
+        "Arduino",
+        "OpenAI API"
+      ],
+      "links": {
+        "repo": "https://github.com/jsbeep/2024_iot_project"
+      }
+    },
+    {
+      "id": "bit-tetris",
+      "period": {
+        "from": "2022-09",
+        "to": "2022-11"
+      },
+      "stack": [
+        "Java",
+        "MySQL"
+      ],
+      "links": {
+        "repo": "https://github.com/jsbeep/2022_Java_Project_BitTetris"
       }
     },
     {
@@ -22,6 +70,32 @@
       }
     },
     {
+      "id": "calcularm",
+      "unfinished": true,
+      "period": {
+        "from": "2025-03",
+        "to": "2025-04"
+      },
+      "team": 1,
+      "stack": [
+        "React Native",
+        "Expo",
+        "Figma"
+      ],
+      "links": {
+        "repo": "https://github.com/jsbeep/Calcularm"
+      }
+    },
+    {
+      "id": "data-scientist-track",
+      "kind": "activity",
+      "period": {
+        "from": "2022-06",
+        "to": "2022-07"
+      },
+      "lane": 4
+    },
+    {
       "id": "dumpster",
       "period": {
         "from": "2026-11"
@@ -32,21 +106,125 @@
       }
     },
     {
+      "id": "edge-cloud-workshop",
+      "kind": "activity",
+      "period": {
+        "from": "2022-10",
+        "to": "2022-10"
+      }
+    },
+    {
+      "id": "essay-4ir",
+      "kind": "activity",
+      "period": {
+        "from": "2023-02",
+        "to": "2023-02"
+      }
+    },
+    {
+      "id": "flow-planner",
+      "period": {
+        "from": "2023-03",
+        "to": "2023-06"
+      },
+      "lane": 6,
+      "team": 4,
+      "stack": [
+        "React",
+        "JavaScript"
+      ],
+      "links": {
+        "repo": "https://github.com/jsbeep/2023_Flow_Planner_Service"
+      }
+    },
+    {
       "id": "giphytokakao",
       "period": {
         "from": "2026-06"
       },
+      "team": 1,
+      "stack": [
+        "Vercel Serverless",
+        "Redis",
+        "GIPHY API",
+        "카카오톡 공유"
+      ],
       "links": {
         "demo": "https://giphytokakao.vercel.app",
         "repo": "https://github.com/jsbeep/giphytokakao"
       }
     },
     {
+      "id": "group-study-2023-1",
+      "kind": "activity",
+      "period": {
+        "from": "2023-04",
+        "to": "2023-06"
+      }
+    },
+    {
+      "id": "group-study-2023-2",
+      "kind": "activity",
+      "period": {
+        "from": "2023-09",
+        "to": "2023-11"
+      }
+    },
+    {
+      "id": "homesweethomepage",
+      "unfinished": true,
+      "period": {
+        "from": "2025-04",
+        "to": "2025-06"
+      },
+      "team": 2,
+      "stack": [
+        "React",
+        "Figma",
+        "Tailwind CSS"
+      ]
+    },
+    {
+      "id": "html-search",
+      "period": {
+        "from": "2020-04",
+        "to": "2020-06"
+      },
+      "team": 1,
+      "stack": [
+        "HTML",
+        "CSS",
+        "JavaScript"
+      ]
+    },
+    {
+      "id": "industry-kg",
+      "kind": "activity",
+      "period": {
+        "from": "2023-10",
+        "to": "2023-10"
+      }
+    },
+    {
+      "id": "industry-lowcode",
+      "kind": "activity",
+      "period": {
+        "from": "2024-03",
+        "to": "2024-03"
+      }
+    },
+    {
       "id": "its-timing",
       "period": {
         "from": "2025-09",
-        "to": "2026-06"
+        "to": "2026-03"
       },
+      "team": 1,
+      "stack": [
+        "React Native",
+        "TypeScript",
+        "토스 앱인토스"
+      ],
       "links": {
         "repo": "https://github.com/jsb0315/its-timing"
       }
@@ -63,10 +241,69 @@
       }
     },
     {
+      "id": "lab-seminar",
+      "kind": "activity",
+      "period": {
+        "from": "2022-04",
+        "to": "2022-05"
+      }
+    },
+    {
+      "id": "llm-dictionary-expansion",
+      "kind": "activity",
+      "period": {
+        "from": "2024-05",
+        "to": "2024-05"
+      }
+    },
+    {
+      "id": "llm-patent-dictionary",
+      "kind": "activity",
+      "period": {
+        "from": "2023-11",
+        "to": "2023-11"
+      }
+    },
+    {
+      "id": "lowcode-detection-paper",
+      "kind": "activity",
+      "period": {
+        "from": "2023-11",
+        "to": "2023-11"
+      }
+    },
+    {
+      "id": "magic-conch",
+      "period": {
+        "from": "2023-09",
+        "to": "2023-12"
+      },
+      "lane": 6,
+      "stack": [
+        "Python",
+        "Flask",
+        "MySQL",
+        "Selenium",
+        "Android (Java)"
+      ],
+      "links": {
+        "repo": "https://github.com/A-Magic-Conch/MagicConch_Android"
+      }
+    },
+    {
       "id": "mongolive",
       "period": {
         "from": "2026-11"
       },
+      "team": 1,
+      "featured": true,
+      "stack": [
+        "TypeScript",
+        "React",
+        "Node.js",
+        "Socket.IO",
+        "MongoDB"
+      ],
       "links": {
         "demo": "https://jsbeep.github.io/mongolive/",
         "repo": "https://github.com/jsbeep/mongolive"
@@ -78,9 +315,146 @@
         "from": "2025-01",
         "to": "2026-05"
       },
+      "lane": 6,
       "links": {
         "repo": "https://github.com/jsb0315/Mongolive"
       }
+    },
+    {
+      "id": "neutti-namu",
+      "period": {
+        "from": "2023-06",
+        "to": "2023-07"
+      },
+      "team": 5,
+      "stack": [
+        "React",
+        "Express",
+        "OpenAI API",
+        "vis-network"
+      ]
+    },
+    {
+      "id": "overfood",
+      "period": {
+        "from": "2022-09",
+        "to": "2022-12"
+      },
+      "lane": 8,
+      "stack": [
+        "Python",
+        "PHP",
+        "MySQL",
+        "JavaScript"
+      ],
+      "links": {
+        "repo": "https://github.com/jsbeep/2022_DB-Web_OverFood"
+      }
+    },
+    {
+      "id": "paper-crawler",
+      "period": {
+        "from": "2022-07",
+        "to": "2022-07"
+      },
+      "lane": 7,
+      "team": 1,
+      "stack": [
+        "Python"
+      ]
+    },
+    {
+      "id": "patent-paper",
+      "kind": "activity",
+      "period": {
+        "from": "2022-06",
+        "to": "2022-11"
+      },
+      "links": {
+        "paper": "https://www.dbpia.co.kr/journal/articleDetail?nodeId=NODE11184002"
+      }
+    },
+    {
+      "id": "place-crawler",
+      "period": {
+        "from": "2022-11",
+        "to": "2022-11"
+      },
+      "lane": 9,
+      "team": 1,
+      "stack": [
+        "Python"
+      ]
+    },
+    {
+      "id": "rnd-workflow",
+      "kind": "activity",
+      "period": {
+        "from": "2023-10",
+        "to": "2023-11"
+      }
+    },
+    {
+      "id": "rotary-dial",
+      "unfinished": true,
+      "period": {
+        "from": "2026-04",
+        "to": "2026-05"
+      },
+      "team": 1,
+      "stack": [
+        "React",
+        "framer-motion",
+        "zustand"
+      ],
+      "links": {
+        "repo": "https://github.com/jsbeep/inthebenningging"
+      }
+    },
+    {
+      "id": "season-workshop",
+      "kind": "activity",
+      "period": {
+        "from": "2023-01",
+        "to": "2023-01"
+      },
+      "lane": 5
+    },
+    {
+      "id": "study-room-kiosk",
+      "period": {
+        "from": "2024-09",
+        "to": "2024-12"
+      },
+      "team": 4,
+      "stack": [
+        "React",
+        "Firebase",
+        "Node.js",
+        "Python",
+        "Arduino"
+      ],
+      "links": {
+        "repo": "https://github.com/jsbeep/Capstone-24-_Kiosk_Proj"
+      }
+    },
+    {
+      "id": "sw-supporters",
+      "kind": "activity",
+      "period": {
+        "from": "2023-10",
+        "to": "2023-12"
+      }
+    },
+    {
+      "id": "tic-tac-toe",
+      "period": {
+        "from": "2019-05",
+        "to": "2019-05"
+      },
+      "stack": [
+        "C++"
+      ]
     },
     {
       "id": "tistory-crawler",
@@ -110,16 +484,88 @@
       }
     },
     {
+      "id": "tutoring-1",
+      "kind": "activity",
+      "period": {
+        "from": "2022-03",
+        "to": "2022-06"
+      }
+    },
+    {
+      "id": "tutoring-2",
+      "kind": "activity",
+      "period": {
+        "from": "2022-06",
+        "to": "2022-12"
+      }
+    },
+    {
+      "id": "typechnologia",
+      "unfinished": true,
+      "period": {
+        "from": "2025-08",
+        "to": "2026-02"
+      },
+      "team": 1,
+      "stack": [
+        "TypeScript",
+        "React"
+      ],
+      "links": {
+        "repo": "https://github.com/jsbeep/Typechnologia"
+      }
+    },
+    {
+      "id": "university",
+      "kind": "activity",
+      "period": {
+        "from": "2020-03",
+        "to": "2025-02"
+      }
+    },
+    {
       "id": "untitled",
       "period": {
         "from": "2026-12"
+      }
+    },
+    {
+      "id": "x-optimus",
+      "kind": "activity",
+      "period": {
+        "from": "2023-06",
+        "to": "2023-07"
       }
     }
   ],
   "edges": [
     {
+      "from": "ami-lab",
+      "to": "address-kg"
+    },
+    {
+      "from": "university",
+      "to": "ami-lab"
+    },
+    {
+      "from": "university",
+      "to": "andwae-inom"
+    },
+    {
+      "from": "ami-lab",
+      "to": "bit-tetris"
+    },
+    {
+      "from": "university",
+      "to": "bit-tetris"
+    },
+    {
       "from": "json-explorer",
       "to": "blog-explorer"
+    },
+    {
+      "from": "university",
+      "to": "data-scientist-track"
     },
     {
       "from": "blog-explorer",
@@ -130,12 +576,168 @@
       "to": "dumpster"
     },
     {
+      "from": "ami-lab",
+      "to": "edge-cloud-workshop"
+    },
+    {
+      "from": "ami-lab",
+      "to": "essay-4ir"
+    },
+    {
+      "from": "university",
+      "to": "flow-planner"
+    },
+    {
+      "from": "its-timing",
+      "to": "giphytokakao"
+    },
+    {
+      "from": "university",
+      "to": "group-study-2023-1"
+    },
+    {
+      "from": "university",
+      "to": "group-study-2023-2"
+    },
+    {
+      "from": "calcularm",
+      "to": "homesweethomepage"
+    },
+    {
+      "from": "university",
+      "to": "html-search"
+    },
+    {
+      "from": "university",
+      "to": "industry-kg"
+    },
+    {
+      "from": "lowcode-detection-paper",
+      "to": "industry-lowcode"
+    },
+    {
+      "from": "university",
+      "to": "industry-lowcode"
+    },
+    {
+      "from": "calcularm",
+      "to": "its-timing"
+    },
+    {
+      "from": "rotary-dial",
+      "to": "json-explorer"
+    },
+    {
+      "from": "ami-lab",
+      "to": "lab-seminar"
+    },
+    {
+      "from": "ami-lab",
+      "to": "llm-dictionary-expansion"
+    },
+    {
+      "from": "llm-patent-dictionary",
+      "to": "llm-dictionary-expansion"
+    },
+    {
+      "from": "ami-lab",
+      "to": "llm-patent-dictionary"
+    },
+    {
+      "from": "neutti-namu",
+      "to": "llm-patent-dictionary"
+    },
+    {
+      "from": "patent-paper",
+      "to": "llm-patent-dictionary"
+    },
+    {
+      "from": "ami-lab",
+      "to": "lowcode-detection-paper"
+    },
+    {
+      "from": "overfood",
+      "to": "magic-conch"
+    },
+    {
+      "from": "university",
+      "to": "magic-conch"
+    },
+    {
       "from": "json-explorer",
       "to": "mongolive"
     },
     {
       "from": "mongolive-legacy",
       "to": "mongolive"
+    },
+    {
+      "from": "ami-lab",
+      "to": "neutti-namu"
+    },
+    {
+      "from": "university",
+      "to": "overfood"
+    },
+    {
+      "from": "ami-lab",
+      "to": "paper-crawler"
+    },
+    {
+      "from": "ami-lab",
+      "to": "patent-paper"
+    },
+    {
+      "from": "overfood",
+      "to": "place-crawler"
+    },
+    {
+      "from": "ami-lab",
+      "to": "rnd-workflow"
+    },
+    {
+      "from": "ami-lab",
+      "to": "season-workshop"
+    },
+    {
+      "from": "andwae-inom",
+      "to": "study-room-kiosk"
+    },
+    {
+      "from": "university",
+      "to": "study-room-kiosk"
+    },
+    {
+      "from": "university",
+      "to": "sw-supporters"
+    },
+    {
+      "from": "address-kg",
+      "to": "tmi-graph"
+    },
+    {
+      "from": "industry-kg",
+      "to": "tmi-graph"
+    },
+    {
+      "from": "neutti-namu",
+      "to": "tmi-graph"
+    },
+    {
+      "from": "rotary-dial",
+      "to": "tmi-graph"
+    },
+    {
+      "from": "university",
+      "to": "tutoring-1"
+    },
+    {
+      "from": "university",
+      "to": "tutoring-2"
+    },
+    {
+      "from": "university",
+      "to": "x-optimus"
     }
   ]
 }

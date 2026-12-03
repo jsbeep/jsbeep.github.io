@@ -1,10 +1,10 @@
-import { DEFAULT_LANG, LINK_KINDS, type ContentModel, type Lang, type LinkKind } from '../core/model';
+import { DEFAULT_LANG, LINK_KINDS, hasFullView, type ContentModel, type Lang, type LinkKind } from '../core/model';
 import { currentMonth } from '../core/month';
 import { blankText } from '../core/text';
-import { patchPeriod, patchText, setLink, setTook, type Update } from './ops';
+import { patchNode, patchPeriod, patchText, setLink, setTook, type Update } from './ops';
 import { Field, LangTabs, MonthInput, Section } from './ui';
 
-const LINK_LABELS: Record<LinkKind, string> = { demo: '데모', repo: '코드', devlog: '작업기 (블로그)' };
+const LINK_LABELS: Record<LinkKind, string> = { demo: '데모', repo: '코드', paper: '논문', devlog: '작업기 (블로그)' };
 
 type Props = {
   model: ContentModel;
@@ -24,15 +24,44 @@ export function NodePanel({ model, id, lang, onLang, update, onRemove }: Props) 
   const titleOf = (nid: string) => model.texts[DEFAULT_LANG][nid]?.title || nid;
   const upstream = model.graph.edges.filter((e) => e.to === id).map((e) => e.from);
   const ongoing = node.period.to === undefined;
+  const activity = node.kind === 'activity';
 
   return (
     <div className="space-y-6 p-4">
       <header>
         <h2 className="font-serif text-lg">{titleOf(id)}</h2>
         <p className="text-xs text-ink-faint">
-          id <code>{id}</code> · 주소 {import.meta.env.BASE_URL}{id} — 이력서에 박히니 바꾸지 않기
+          id <code>{id}</code> ·{' '}
+          {hasFullView(node)
+            ? `주소 ${import.meta.env.BASE_URL}${id} — 이력서에 박히니 바꾸지 않기`
+            : '크게 보기가 없는 노드(활동·미완)라 주소도 없음'}
         </p>
       </header>
+
+      <Section title="종류">
+        <div className="flex gap-4 text-xs text-ink-soft">
+          {(['project', 'activity'] as const).map((kind) => (
+            <label key={kind} className="flex items-center gap-1.5">
+              <input
+                type="radio"
+                checked={(node.kind ?? 'project') === kind}
+                onChange={() => update((m) => patchNode(m, id, { kind: kind === 'project' ? undefined : kind }))}
+              />
+              {kind === 'project' ? '프로젝트' : '활동 (미리보기까지만)'}
+            </label>
+          ))}
+        </div>
+        {!activity && (
+          <label className="flex items-center gap-1.5 text-xs text-ink-soft">
+            <input
+              type="checkbox"
+              checked={!!node.unfinished}
+              onChange={(e) => update((m) => patchNode(m, id, { unfinished: e.target.checked || undefined }))}
+            />
+            미완 — 끝내지 못했지만 이후에 영향을 준 것 (흐리게, 미리보기까지만)
+          </label>
+        )}
+      </Section>
 
       <Section title="기간">
         <div className="flex items-center gap-2">
@@ -53,6 +82,37 @@ export function NodePanel({ model, id, lang, onLang, update, onRemove }: Props) 
           흐르는 중
         </label>
       </Section>
+
+      {!activity && (
+        <Section title="한눈에">
+          <div className="flex items-end gap-4">
+            <label className="block w-24">
+              <span className="mb-1 block text-xs text-ink-soft">인원 (1 = 개인)</span>
+              <input
+                type="number"
+                min={1}
+                className="w-full rounded-[3px] border border-ink/20 bg-white/50 px-2 py-1 focus:border-indigo focus:outline-none"
+                value={node.team ?? ''}
+                onChange={(e) => update((m) => patchNode(m, id, { team: e.target.value ? Number(e.target.value) : undefined }))}
+              />
+            </label>
+            <label className="flex items-center gap-1.5 pb-1.5 text-xs text-ink-soft">
+              <input
+                type="checkbox"
+                checked={!!node.featured}
+                onChange={(e) => update((m) => patchNode(m, id, { featured: e.target.checked || undefined }))}
+              />
+              대표작
+            </label>
+          </div>
+          <Field
+            label="기술 — 내가 맡은 부분만, 쉼표로, 중요한 순서로 4–5개"
+            placeholder="React, Firebase"
+            value={(node.stack ?? []).join(', ')}
+            onChange={(v) => update((m) => patchNode(m, id, { stack: v ? v.split(/, ?/) : undefined }))}
+          />
+        </Section>
+      )}
 
       <Section title="링크">
         {LINK_KINDS.map((kind) => (
@@ -79,6 +139,19 @@ export function NodePanel({ model, id, lang, onLang, update, onRemove }: Props) 
           value={text.summary}
           onChange={(summary) => update((m) => patchText(m, lang, id, { summary }))}
         />
+        <Field
+          label={activity ? '기관' : '자리 — 수업·캡스톤·연구실 등'}
+          value={text.context}
+          onChange={(context) => update((m) => patchText(m, lang, id, { context }))}
+        />
+        {!activity && (
+          <Field
+            label="맡은 것 — 팀일 때 한 줄"
+            rows={2}
+            value={text.role}
+            onChange={(role) => update((m) => patchText(m, lang, id, { role }))}
+          />
+        )}
         {upstream.map((from) => (
           <Field
             key={from}
@@ -88,7 +161,7 @@ export function NodePanel({ model, id, lang, onLang, update, onRemove }: Props) 
           />
         ))}
         <Field
-          label="본문 — 마크다운 (노션에서 복사해 붙여넣기 OK)"
+          label={hasFullView(node) ? '본문 — 마크다운 (노션에서 복사해 붙여넣기 OK)' : '본문 — 크게 보기가 없는 노드라 화면에 안 보임'}
           rows={18}
           mono
           value={text.body}

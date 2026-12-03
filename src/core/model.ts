@@ -21,7 +21,8 @@ export const RESERVED_IDS: readonly string[] = [...LANGS, 'editor', 'assets'];
 /** 기간은 달 단위 */
 export const MONTH_PATTERN = /^\d{4}-(?:0[1-9]|1[0-2])$/;
 
-export const LINK_KINDS = ['demo', 'repo', 'devlog'] as const;
+/** 화면에 이 순서로 보인다 */
+export const LINK_KINDS = ['demo', 'repo', 'paper', 'devlog'] as const;
 export type LinkKind = (typeof LINK_KINDS)[number];
 export type Links = Partial<Record<LinkKind, string>>;
 
@@ -33,13 +34,34 @@ export type Period = {
   to?: string;
 };
 
+/**
+ * project: 프로젝트 (기본값)
+ * activity: 교내활동·세미나·워크숍 등. 색이 다르고, 크게 보기가 없어서 주소도 없다 (hover·미리보기까지만)
+ */
+export const NODE_KINDS = ['project', 'activity'] as const;
+export type NodeKind = (typeof NODE_KINDS)[number];
+
 export type GraphNode = {
   id: string;
+  /** 없으면 project */
+  kind?: NodeKind;
   period: Period;
   /** 에디터에서 정한 줄 위치. 없으면 자동 배치 */
   lane?: number;
+  /** 인원. 1 = 개인. 없으면 안 적은 것 (화면에 안 보임) */
+  team?: number;
+  /** 대표작 — 크게 그린다 */
+  featured?: boolean;
+  /** 미완 — 끝내지 못했지만 이후 프로젝트에 영향을 준 것. 흐리게 그리고 미리보기까지만 */
+  unfinished?: boolean;
+  /** 내가 맡은 부분에서 쓴 핵심 기술 4–5개, 중요한 순서로 (팀 전체 기술이 아님) */
+  stack?: string[];
   links?: Links;
 };
+
+/** 크게 보기(와 주소)가 있는 노드: 끝낸 프로젝트만. 활동·미완은 hover·미리보기까지 */
+export const hasFullView = (n: { kind?: NodeKind; unfinished?: boolean }): boolean =>
+  n.kind !== 'activity' && !n.unfinished;
 
 export type GraphEdge = { from: string; to: string };
 export type Graph = { nodes: GraphNode[]; edges: GraphEdge[] };
@@ -48,7 +70,12 @@ export type Graph = { nodes: GraphNode[]; edges: GraphEdge[] };
 
 export type NodeText = {
   title: string;
+  /** 무엇인가 — 한 줄 */
   summary: string;
+  /** 어떤 자리에서 — 수업·캡스톤·연구실 등. 활동이면 기관 */
+  context: string;
+  /** 내가 맡은 것 — 팀 프로젝트일 때 한 줄 */
+  role: string;
   /** 緣 메모 — 상류 id → 그 상류에서 가져온 것 */
   took: Record<string, string>;
   /** frontmatter 아래 마크다운 */

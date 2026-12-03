@@ -5,7 +5,7 @@
  */
 
 import { z } from 'zod';
-import { ID_PATTERN, LANGS, LINK_KINDS, type Graph, type LinkKind, type NodeText } from './model.ts';
+import { ID_PATTERN, LANGS, LINK_KINDS, NODE_KINDS, type Graph, type LinkKind, type NodeText } from './model.ts';
 
 const linksShape = z.object(
   Object.fromEntries(LINK_KINDS.map((kind) => [kind, z.string().optional()])) as Record<
@@ -18,8 +18,13 @@ export const graphShape = z.object({
   nodes: z.array(
     z.object({
       id: z.string(),
+      kind: z.enum(NODE_KINDS).optional(),
       period: z.object({ from: z.string(), to: z.string().optional() }),
       lane: z.number().int().optional(),
+      team: z.number().optional(),
+      featured: z.boolean().optional(),
+      unfinished: z.boolean().optional(),
+      stack: z.array(z.string()).optional(),
       links: linksShape.optional(),
     }),
   ),
@@ -35,6 +40,8 @@ const text = z
 export const frontShape = z.object({
   title: text,
   summary: text,
+  context: text,
+  role: text,
   took: z
     .record(z.string(), text)
     .nullish()
@@ -45,6 +52,8 @@ export const frontShape = z.object({
 const textShape = z.object({
   title: z.string(),
   summary: z.string(),
+  context: z.string(),
+  role: z.string(),
   took: z.record(z.string(), z.string()),
   body: z.string(),
 }) satisfies z.ZodType<NodeText>;

@@ -6,6 +6,8 @@ const node = (id: string, from = '2026-01', to?: string): GraphNode => ({ id, pe
 const text = (title: string, more: Partial<NodeText> = {}): NodeText => ({
   title,
   summary: '',
+  context: '',
+  role: '',
   took: {},
   body: '',
   ...more,
@@ -66,6 +68,31 @@ describe('build', () => {
     expect(warns).toMatch(/text\/ko\/gone\.md .*고아/);
     expect(warns).toMatch(/text\/ko\/new\.md took의 "cut"/);
     expect(warns).not.toMatch(/took의 "old"/);
+  });
+
+  it('인원·종류: 형식 오류, 안 적은 프로젝트는 한 줄 경고, 활동의 안 보이는 글은 경고', () => {
+    const m = model([node('solo'), node('crowd'), node('bad'), node('lab'), node('todo')]);
+    const set = (id: string, patch: Partial<GraphNode>) => Object.assign(m.graph.nodes.find((n) => n.id === id)!, patch);
+    set('solo', { team: 1, stack: [' React ', ''] });
+    set('crowd', { team: 4, featured: true });
+    set('bad', { team: 1.5 });
+    set('lab', { kind: 'activity' });
+    set('todo', { unfinished: true });
+    m.texts.ko.lab = text('연구실', { context: 'AMI Lab.', body: '안 보이는 글' });
+
+    const { site } = build(m);
+    const get = (id: string) => site.nodes.find((n) => n.id === id)!;
+    expect(get('solo')).toMatchObject({ kind: 'project', team: 1, featured: false, stack: ['React'] });
+    expect(get('crowd')).toMatchObject({ team: 4, featured: true, stack: [] });
+    expect(get('lab').kind).toBe('activity');
+    expect(get('todo').unfinished).toBe(true);
+    expect(get('solo').unfinished).toBe(false);
+    expect(get('lab').text.ko.context).toBe('AMI Lab.');
+
+    expect(messages(m, 'error').join('\n')).toMatch(/node:bad 인원 "1.5"/);
+    const warns = messages(m, 'warn');
+    expect(warns).toContain('graph.json 인원 안 적음 (화면에 안 보임): todo');
+    expect(warns.join('\n')).toMatch(/text\/ko\/lab\.md 크게 보기가 없는 노드/);
   });
 
   it('en 제목이 없으면 ko로 대신 + 한 줄로 묶어 경고', () => {

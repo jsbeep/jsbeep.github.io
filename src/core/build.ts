@@ -1,9 +1,10 @@
 import { Marked } from 'marked';
 import { findCycle, neighbors } from './dag.ts';
-import { cleanLinks } from './graph-file.ts';
+import { cleanLinks, cleanStack } from './graph-file.ts';
 import {
   DEFAULT_LANG,
   ID_PATTERN,
+  hasFullView,
   LANGS,
   LINK_KINDS,
   MONTH_PATTERN,
@@ -51,6 +52,8 @@ export function build(model: ContentModel): { site: Site; issues: Issue[] } {
     return {
       title: text?.title.trim() || id,
       summary: text?.summary.trim() ?? '',
+      context: text?.context.trim() ?? '',
+      role: text?.role.trim() ?? '',
       html: text?.body ? markdown.parse(text.body, { async: false }) : '',
       fallback,
     };
@@ -67,8 +70,13 @@ export function build(model: ContentModel): { site: Site; issues: Issue[] } {
   const site: Site = {
     nodes: order.map((n) => ({
       id: n.id,
+      kind: n.kind ?? 'project',
       period: n.period,
       lane: n.lane,
+      team: n.team,
+      featured: n.featured ?? false,
+      unfinished: n.unfinished ?? false,
+      stack: cleanStack(n.stack) ?? [],
       links: cleanLinks(n.links) ?? {},
       upstream: byRank(up.get(n.id) ?? []),
       downstream: byRank(down.get(n.id) ?? []),
@@ -101,6 +109,9 @@ function checkNodes(list: readonly GraphNode[], error: Report): Map<string, Grap
     if (to !== undefined) {
       if (!MONTH_PATTERN.test(to)) error(at, `끝 "${to}" — YYYY-MM 형식이어야 함`);
       else if (to < from) error(at, '끝이 시작보다 이름');
+    }
+    if (n.team !== undefined && !(Number.isInteger(n.team) && n.team >= 1)) {
+      error(at, `인원 "${n.team}" — 1 이상의 정수여야 함 (1 = 개인)`);
     }
     for (const kind of LINK_KINDS) {
       const url = n.links?.[kind]?.trim();
@@ -149,6 +160,10 @@ function checkTexts(
   up: ReadonlyMap<string, string[]>,
   warn: Report,
 ) {
+  const projects = [...nodes.values()].filter((n) => n.kind !== 'activity');
+  const noTeam = projects.filter((n) => n.team === undefined).map((n) => n.id);
+  if (noTeam.length) warn('graph.json', `인원 안 적음 (화면에 안 보임): ${noTeam.join(', ')}`);
+
   for (const lang of LANGS) {
     const texts = model.texts[lang];
     const untitled = [...nodes.keys()].filter((id) => !texts[id]?.title.trim());
@@ -166,6 +181,9 @@ function checkTexts(
       if (!nodes.has(id)) {
         warn(at, '그래프에 없는 노드의 글 (고아 글) — 노드를 지웠다면 파일도 지우기');
         continue;
+      }
+      if (!hasFullView(nodes.get(id)!) && text.body.trim()) {
+        warn(at, '크게 보기가 없는 노드(활동·미완)라 본문이 화면에 안 보임');
       }
       const upstream = up.get(id) ?? [];
       for (const [from, memo] of Object.entries(text.took)) {

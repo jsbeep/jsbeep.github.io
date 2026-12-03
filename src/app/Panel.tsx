@@ -1,4 +1,4 @@
-import { LINK_KINDS, type Lang } from '../core/model';
+import { LINK_KINDS, hasFullView, type Lang } from '../core/model';
 import { formatPeriod } from '../core/month';
 import type { Site, SiteNode } from '../core/site';
 import type { Words } from './words';
@@ -23,6 +23,9 @@ type Props = {
 export function Panel({ node, site, byId, lang, words, size, onExpand, onShrink, onClose, onSelect }: Props) {
   const t = node.text[lang];
   const full = size === 'full';
+  const canExpand = hasFullView(node);
+  /** 기간 · 자리 · 인원 */
+  const meta = [formatPeriod(node.period, words.ongoing), t.context, node.team && words.team(node.team)].filter(Boolean);
   const links = LINK_KINDS.filter((kind) => node.links[kind]);
   const took = (from: string) => site.edges.find((e) => e.from === from && e.to === node.id)?.took[lang];
 
@@ -34,18 +37,25 @@ export function Panel({ node, site, byId, lang, words, size, onExpand, onShrink,
       }`}
     >
       <div className="flex justify-end gap-4 px-6 pt-4 text-sm text-ink-soft">
-        <button onClick={full ? onShrink : onExpand} className="hover:text-ink">
-          {full ? words.shrink : words.expand}
-        </button>
+        {canExpand && (
+          <button onClick={full ? onShrink : onExpand} className="hover:text-ink">
+            {full ? words.shrink : words.expand}
+          </button>
+        )}
         <button onClick={onClose} className="hover:text-ink">
           {words.close}
         </button>
       </div>
 
       <div className="flex-1 overflow-y-auto px-6 pt-2 pb-16">
-        <h2 className="font-serif text-2xl">{t.title}</h2>
-        <p className="mt-1 text-xs text-ink-faint">{formatPeriod(node.period, words.ongoing)}</p>
+        <h2 className="font-serif text-2xl">
+          {t.title}
+          {node.unfinished && <span className="ml-2 align-middle font-sans text-xs text-ink-faint">{words.unfinished}</span>}
+        </h2>
+        <p className="mt-1 text-xs text-ink-faint">{meta.join(' · ')}</p>
         {t.summary && <p className="mt-4 text-ink-soft">{t.summary}</p>}
+        {t.role && <p className="mt-3 text-sm">{t.role}</p>}
+        {node.stack.length > 0 && <p className="mt-3 text-xs text-ink-soft">{node.stack.join(' · ')}</p>}
         {links.length > 0 && (
           <p className="mt-4 flex gap-4 text-sm">
             {links.map((kind) => (
@@ -54,6 +64,14 @@ export function Panel({ node, site, byId, lang, words, size, onExpand, onShrink,
               </a>
             ))}
           </p>
+        )}
+
+        {/* 크게 보기가 없는 노드(활동·미완)는 어디서 와서 어디로 갔는지가 핵심이라 미리보기에도 */}
+        {!canExpand && (
+          <>
+            <Flow title={words.upstream} ids={node.upstream} byId={byId} lang={lang} onSelect={onSelect} note={took} />
+            <Flow title={words.downstream} ids={node.downstream} byId={byId} lang={lang} onSelect={onSelect} />
+          </>
         )}
 
         {full && (

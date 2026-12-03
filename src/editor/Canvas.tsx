@@ -22,7 +22,7 @@ import { MONTH_W, ROW_H, makeAxis, type Axis } from './geometry';
 import { connect, disconnect, setLane, type Update } from './ops';
 import type { Selection } from './selection';
 
-type ProjectData = { title: string; label: string; width: number };
+type ProjectData = { title: string; label: string; width: number; activity: boolean; featured: boolean; unfinished: boolean };
 type ProjectNode = Node<ProjectData, 'project'>;
 /** React Flow가 따로 들고 있어야 하는 것만 — 크기 측정값, 끄는 중 세로 위치 */
 type Overlay = Record<string, { measured?: { width: number; height: number }; dragY?: number }>;
@@ -70,6 +70,9 @@ export function Canvas({ model, selection, onSelect, update }: Props) {
             title: model.texts[DEFAULT_LANG][n.id]?.title || n.id,
             label: formatPeriod(n.period, '흐르는 중'),
             width: axis.width(n.period),
+            activity: n.kind === 'activity',
+            featured: !!n.featured,
+            unfinished: !!n.unfinished,
           },
         };
       }),
@@ -156,10 +159,15 @@ function ProjectNodeView({ data, selected }: NodeProps<ProjectNode>) {
   return (
     <div
       style={{ width: data.width }}
-      className={`rounded-[3px] border bg-paper px-3 py-1.5 ${selected ? 'border-seal ring-1 ring-seal' : 'border-ink/30'}`}
+      className={`rounded-[3px] border bg-paper px-3 py-1.5 ${data.activity ? 'border-dashed' : ''} ${data.unfinished ? 'border-dotted opacity-60' : ''} ${
+        selected ? 'border-seal ring-1 ring-seal' : data.featured ? 'border-ink/70' : 'border-ink/30'
+      }`}
     >
       <Handle type="target" position={Position.Left} />
-      <div className="truncate font-serif text-[13px] text-ink">{data.title}</div>
+      <div className={`truncate font-serif text-[13px] ${data.activity ? 'text-moss' : 'text-ink'}`}>
+        {data.featured && <span className="mr-1 text-seal">★</span>}
+        {data.title}
+      </div>
       <div className="text-[11px] text-ink-faint">{data.label}</div>
       <Handle type="source" position={Position.Right} />
     </div>

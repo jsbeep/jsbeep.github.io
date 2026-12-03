@@ -23,6 +23,6 @@ describe('에디터 변경', () => {
 
   it('緣 메모는 하류 글에, 그 언어 글이 없으면 새로 만든다', () => {
     const m = setTook(empty(), 'en', 'b', 'a', 'columns');
-    expect(m.texts.en.b).toEqual({ title: '', summary: '', took: { a: 'columns' }, body: '' });
+    expect(m.texts.en.b).toEqual({ title: '', summary: '', context: '', role: '', took: { a: 'columns' }, body: '' });
   });
 });

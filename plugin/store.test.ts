@@ -13,7 +13,7 @@ afterEach(async () => {
   await rm(dir, { recursive: true, force: true });
 });
 
-const blank = { title: '', summary: '', took: {}, body: '' };
+const blank = { title: '', summary: '', context: '', role: '', took: {}, body: '' };
 const sample = (): ContentModel => {
   const texts = emptyTexts();
   texts.ko.a = { ...blank, title: 'A', body: '본문' };

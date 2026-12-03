@@ -12,7 +12,7 @@ import type { Logger, Plugin } from 'vite';
 import { toAddress } from '../src/core/address.ts';
 import { build } from '../src/core/build.ts';
 import { CONTENT_API, type ApiError, type SaveRequest } from '../src/core/content-api.ts';
-import { DEFAULT_LANG, LANGS, SITE_NAME, type Issue, type Lang } from '../src/core/model.ts';
+import { DEFAULT_LANG, LANGS, SITE_NAME, hasFullView, type Issue, type Lang } from '../src/core/model.ts';
 import type { Site } from '../src/core/site.ts';
 import { readContent, writeContent } from './store.ts';
 
@@ -114,7 +114,7 @@ function readBody(req: IncomingMessage, limit = 5 * 1024 * 1024): Promise<string
   });
 }
 
-/** <base>en/, <base><id>/, <base>en/<id>/ — 이력서 링크로 바로 들어와도 열리게 */
+/** <base>en/, <base><id>/, <base>en/<id>/ — 이력서 링크로 바로 들어와도 열리게. 활동·미완은 크게 보기가 없어 주소도 없다 */
 async function writeShells(outDir: string, site: Site) {
   const index = await readFile(path.join(outDir, 'index.html'), 'utf8');
   const put = async (address: string, lang: Lang, title: string) => {
@@ -125,7 +125,10 @@ async function writeShells(outDir: string, site: Site) {
   };
   for (const lang of LANGS) {
     await put(toAddress(lang, null), lang, SITE_NAME);
-    for (const node of site.nodes) await put(toAddress(lang, node.id), lang, `${node.text[lang].title} · ${SITE_NAME}`);
+    for (const node of site.nodes) {
+      if (!hasFullView(node)) continue;
+      await put(toAddress(lang, node.id), lang, `${node.text[lang].title} · ${SITE_NAME}`);
+    }
   }
 }
 

@@ -28,9 +28,11 @@ export function NodeList({ nodes, lang, words, selected, onSelect }: Props) {
                 <li key={n.id} className="group relative w-fit">
                   <button
                     onClick={() => onSelect(n.id)}
-                    className={`text-left font-serif text-lg ${selected === n.id ? 'text-seal' : 'hover:text-indigo'}`}
+                    className={`text-left font-serif text-lg ${n.unfinished ? 'opacity-60' : ''} ${selected === n.id ? 'text-seal' : n.kind === 'activity' ? 'text-moss hover:text-indigo' : 'hover:text-indigo'}`}
                   >
                     {t.title}
+                    {n.featured && <span className="ml-1 text-seal">★</span>}
+                    {n.unfinished && <span className="ml-2 font-sans text-xs text-ink-faint">{words.unfinished}</span>}
                     <span className="ml-3 font-sans text-xs text-ink-faint">
                       {formatPeriod(n.period, words.ongoing)}
                     </span>
@@ -39,6 +41,7 @@ export function NodeList({ nodes, lang, words, selected, onSelect }: Props) {
                     role="tooltip"
                     className="pointer-events-none invisible absolute top-0 left-full z-10 ml-4 w-72 border border-ink/15 bg-paper p-3 text-sm opacity-0 shadow-sm transition-opacity group-hover:visible group-hover:opacity-100"
                   >
+                    {t.context && <p className="mb-1 text-xs text-ink-faint">{t.context}</p>}
                     <p>{t.summary || '—'}</p>
                     <p className="mt-2 text-xs text-ink-faint">
                       因 {n.upstream.length} · 果 {n.downstream.length}

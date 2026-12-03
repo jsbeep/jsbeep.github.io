@@ -1,4 +1,4 @@
-import type { Lang, Links, Period } from './model.ts';
+import type { Lang, Links, NodeKind, Period } from './model.ts';
 
 /**
  * 화면이 받는 데이터 (빌더 결과). 화면은 이것만 안다 — md·graph.json 형식이 바뀌어도 여기만 지키면 됨.
@@ -12,8 +12,16 @@ export type Site = {
 
 export type SiteNode = {
   id: string;
+  /** activity는 크게 보기·주소가 없다 */
+  kind: NodeKind;
   period: Period;
   lane?: number;
+  /** 1 = 개인. 없으면 안 보여 줌 */
+  team?: number;
+  featured: boolean;
+  /** 미완 — 크게 보기·주소가 없다 */
+  unfinished: boolean;
+  stack: string[];
   links: Links;
   /** 因 — 흘러든 노드 id (시작 순) */
   upstream: string[];
@@ -25,6 +33,8 @@ export type SiteNode = {
 export type SiteText = {
   title: string;
   summary: string;
+  context: string;
+  role: string;
   /** 본문 마크다운을 빌드 때 HTML로 */
   html: string;
   /** 이 언어 글이 없어 기본 언어 글을 대신 보여 주는 중 */

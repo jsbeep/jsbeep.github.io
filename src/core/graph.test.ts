@@ -22,6 +22,22 @@ describe('graph.json', () => {
     expect(parseGraph(out).problems).toEqual([]);
   });
 
+  it('기본값(project·featured false)과 빈 기술은 빼고, 활동·인원·기술은 남긴다', () => {
+    const out = serializeGraph({
+      nodes: [
+        { id: 'p', kind: 'project', period: { from: '2026-01' }, featured: false, stack: [' ', ''] },
+        { id: 'q', kind: 'activity', period: { from: '2026-01' }, team: 4, featured: true, stack: [' React', 'Firebase '] },
+        { id: 'r', period: { from: '2026-01' }, unfinished: true },
+      ],
+      edges: [],
+    });
+    const [p, q, r] = JSON.parse(out).nodes;
+    expect(r).toEqual({ id: 'r', unfinished: true, period: { from: '2026-01' } });
+    expect(p).toEqual({ id: 'p', period: { from: '2026-01' } });
+    expect(q).toEqual({ id: 'q', kind: 'activity', period: { from: '2026-01' }, team: 4, featured: true, stack: ['React', 'Firebase'] });
+    expect(parseGraph(out).problems).toEqual([]);
+  });
+
   it('문법·모양이 틀리면 빈 그래프 + problems', () => {
     expect(parseGraph('{').problems[0]).toMatch(/JSON/);
     expect(parseGraph('{"nodes": 1, "edges": []}').graph.nodes).toEqual([]);
