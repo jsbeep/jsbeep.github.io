@@ -46,6 +46,9 @@ export function LargeView({ node, site, byId, lang, words, onClose, onSelect }: 
   const meta = [formatPeriod(node.period, words.ongoing), t.context, node.team && words.team(node.team)].filter(Boolean);
   const links = LINK_KINDS.filter((k) => node.links[k]);
   const took = (from: string) => site.edges.find((e) => e.from === from && e.to === node.id)?.took[lang];
+  /** 맨 위 미디어 (12-05): 영상이 있으면 영상(대표 그림은 첫 화면으로), 없으면 대표 그림·영상 */
+  const heroVideo = node.video ?? (node.cover?.kind === 'video' ? node.cover.url : undefined);
+  const heroImage = node.cover?.kind === 'image' ? node.cover.url : undefined;
 
   return (
     <dialog
@@ -71,7 +74,25 @@ export function LargeView({ node, site, byId, lang, words, onClose, onSelect }: 
         </svg>
       </button>
 
-      <div ref={body} className="hide-scrollbar max-h-[min(88dvh,60rem)] overflow-y-auto px-6 pt-7 pb-10 sm:px-10">
+      <div ref={body} className="hide-scrollbar max-h-[min(88dvh,60rem)] overflow-y-auto px-6 pt-10 pb-10 sm:px-10">
+        {/* 미디어는 제목 위에 가장자리까지 꽉 차게. 영상은 열 때 앞부분(길이·첫 장면)만 받고 누르면 재생 */}
+        {(heroVideo || heroImage) && (
+          <div className="-mx-6 -mt-10 mb-7 overflow-hidden border-b border-line bg-surface sm:-mx-10">
+            {heroVideo ? (
+              <video
+                src={heroVideo}
+                poster={heroImage}
+                controls
+                playsInline
+                preload="metadata"
+                aria-label={`${t.title} — ${words.links.video}`}
+                className="block aspect-video w-full bg-black"
+              />
+            ) : (
+              <img src={heroImage} alt="" className="block max-h-[min(60dvh,30rem)] w-full object-cover" />
+            )}
+          </div>
+        )}
         <p className="text-xs font-medium text-ink-faint">{words.kinds[kind]}</p>
         <h2 className="mt-1 pr-10 text-2xl font-bold tracking-tight">{t.title}</h2>
         <p className="mt-1.5 text-sm text-ink-faint">{meta.join(' · ')}</p>
@@ -94,17 +115,6 @@ export function LargeView({ node, site, byId, lang, words, onClose, onSelect }: 
               </a>
             ))}
           </p>
-        )}
-        {/* 영상 파일 = 이 자리 재생기. 열 때 앞부분(길이·첫 장면)만 받고 누르면 재생 */}
-        {node.video && (
-          <video
-            src={node.video}
-            controls
-            playsInline
-            preload="metadata"
-            aria-label={`${t.title} — ${words.links.video}`}
-            className="mt-5 max-h-[70dvh] w-full rounded-2xl border border-line bg-surface"
-          />
         )}
 
         {full && t.fallback && <p className="mt-6 text-xs text-ink-faint">{words.fallback}</p>}
