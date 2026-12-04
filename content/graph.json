@@ -59,7 +59,9 @@
         "MySQL"
       ],
       "links": {
-        "repo": "https://github.com/jsbeep/2022_Java_Project_BitTetris"
+        "repo": "https://github.com/jsbeep/2022_Java_Project_BitTetris",
+        "slides": "slides.pdf",
+        "video": "demo.mp4"
       }
     },
     {
@@ -142,7 +144,9 @@
         "JavaScript"
       ],
       "links": {
-        "repo": "https://github.com/jsbeep/2023_Flow_Planner_Service"
+        "repo": "https://github.com/jsbeep/2023_Flow_Planner_Service",
+        "slides": "slides.pdf",
+        "video": "demo.mp4"
       }
     },
     {
@@ -205,7 +209,11 @@
         "HTML",
         "CSS",
         "JavaScript"
-      ]
+      ],
+      "links": {
+        "slides": "slides.pdf",
+        "video": "demo.mp4"
+      }
     },
     {
       "id": "industry-kg",
@@ -305,7 +313,9 @@
         "Android (Java)"
       ],
       "links": {
-        "repo": "https://github.com/A-Magic-Conch/MagicConch_Android"
+        "repo": "https://github.com/A-Magic-Conch/MagicConch_Android",
+        "slides": "slides.pdf",
+        "video": "demo.mp4"
       }
     },
     {
@@ -379,7 +389,9 @@
         "JavaScript"
       ],
       "links": {
-        "repo": "https://github.com/jsbeep/2022_DB-Web_OverFood"
+        "repo": "https://github.com/jsbeep/2022_DB-Web_OverFood",
+        "slides": "slides.pdf",
+        "video": "demo.mp4"
       }
     },
     {
@@ -418,7 +430,10 @@
       "team": 1,
       "stack": [
         "Python"
-      ]
+      ],
+      "links": {
+        "video": "demo.mp4"
+      }
     },
     {
       "id": "rnd-workflow",
@@ -470,7 +485,9 @@
         "Arduino"
       ],
       "links": {
-        "repo": "https://github.com/jsbeep/Capstone-24-_Kiosk_Proj"
+        "repo": "https://github.com/jsbeep/Capstone-24-_Kiosk_Proj",
+        "slides": "slides.pdf",
+        "video": "demo.mp4"
       }
     },
     {
@@ -490,7 +507,10 @@
       "team": 3,
       "stack": [
         "C++"
-      ]
+      ],
+      "links": {
+        "video": "demo.mp4"
+      }
     },
     {
       "id": "tmi-graph",
