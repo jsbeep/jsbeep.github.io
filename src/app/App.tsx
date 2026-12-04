@@ -1,14 +1,17 @@
 import { useEffect, useLayoutEffect, useMemo } from 'react';
 import { LANGS, SITE_NAME, hasFullView } from '../core/model';
 import { Intro } from './Intro';
+import { PHONE_QUERY, PhoneMap } from './map/PhoneMap';
 import { RiverMap } from './map/RiverMap';
 import { LargeView } from './LargeView';
 import { closeOpen, routeUrl, useRoute } from './route';
 import { useSite } from './site';
+import { useMedia } from './useMedia';
 import { WORDS } from './words';
 
 /**
  * 한 페이지 두 화면: 위 100% = 소개와 개요 (Intro) / 아래 100% = 지도 (RiverMap).
+ * 폰(640px 미만)에선 지도 대신 세로 git graph (PhoneMap) — 화면 높이에 안 묶이고 페이지와 같이 내려간다.
  * 지도: hover → 미리보기, hover 유지(2초) → 작게보기 / 클릭 → 크게보기 (모달, LargeView).
  * 크게보기는 끝낸 프로젝트면 주소가 바뀌고(<base>/<id>), 활동·미완·구역이면 주소 없이 뜬다.
  * 어느 쪽이든 방문 기록에 한 칸 → 뒤로가기로 닫힌다 (route.ts).
@@ -19,6 +22,7 @@ export default function App() {
   const site = useSite();
   const { route, go } = useRoute();
   const words = WORDS[route.lang];
+  const phone = useMedia(PHONE_QUERY);
 
   const byId = useMemo(() => new Map(site.nodes.map((n) => [n.id, n])), [site]);
   /** 크게 열 수 있는 건 끝낸 프로젝트만 — 활동·미완 주소로 들어오면 그냥 페이지 */
@@ -47,10 +51,11 @@ export default function App() {
   /** 대표작 카드: 지도 화면까지 내려간 다음 모달 — 공유 링크로 들어온 모습과 같게 */
   const openFromIntro = (id: string) => scrollToMap(() => open(id));
 
-  // 모달이 뜨면 그 뒤를 지도 화면으로 (공유 링크·앞으로가기로 들어온 경우). 이미 지도면 그대로
+  // 모달이 뜨면 그 뒤를 지도 화면으로 (공유 링크·앞으로가기로 들어온 경우). 이미 지도면 그대로.
+  // 지도 위쪽이 화면 아래에 있을 때만 (= 소개가 보일 때) — 폰 지도는 길어서 지도 안을 보던 중이면 끌어올리지 않는다
   useLayoutEffect(() => {
     const map = document.getElementById('map');
-    if (shown && map && Math.abs(map.getBoundingClientRect().top) > 1) map.scrollIntoView({ behavior: 'instant', block: 'start' });
+    if (shown && map && map.getBoundingClientRect().top > 1) map.scrollIntoView({ behavior: 'instant', block: 'start' });
   }, [shown]);
 
   useEffect(() => {
@@ -72,21 +77,25 @@ export default function App() {
         onOpen={openFromIntro}
       />
 
-      {/* 지도 화면: 양옆을 조금 비워서 지도 밖에서 휠을 굴리면 페이지가 움직인다 */}
-      <section id="map" aria-labelledby="map-title" className="flex h-dvh flex-col px-3 pt-6 pb-4 sm:px-8 sm:pb-8">
+      {/* 지도 화면: 양옆을 조금 비워서 지도 밖에서 휠을 굴리면 페이지가 움직인다. 폰은 높이에 안 묶인다 */}
+      <section id="map" aria-labelledby="map-title" className={`flex flex-col px-3 pt-6 sm:px-8 sm:pb-8 ${phone ? 'min-h-dvh pb-8' : 'h-dvh pb-4'}`}>
         <div className="mb-3 flex flex-wrap items-baseline gap-x-3 gap-y-1 px-1">
           <h2 id="map-title" className="text-lg font-bold tracking-tight">
             {words.mapTitle}
           </h2>
-          <p className="text-sm text-ink-faint">{words.mapHint}</p>
+          <p className="text-sm text-ink-faint">{phone ? words.mapHintPhone : words.mapHint}</p>
         </div>
-        <div className="relative min-h-0 flex-1 overflow-hidden rounded-3xl border border-line">
-          {site.nodes.length ? (
+        {!site.nodes.length ? (
+          <p className="grid flex-1 place-items-center rounded-3xl border border-line text-ink-faint">{words.empty}</p>
+        ) : phone ? (
+          <div className="overflow-hidden rounded-3xl border border-line py-2">
+            <PhoneMap site={site} lang={route.lang} words={words} selected={shown?.id} onSelect={open} />
+          </div>
+        ) : (
+          <div className="relative min-h-0 flex-1 overflow-hidden rounded-3xl border border-line">
             <RiverMap site={site} lang={route.lang} words={words} selected={shown?.id} onSelect={open} />
-          ) : (
-            <p className="grid h-full place-items-center text-ink-faint">{words.empty}</p>
-          )}
-        </div>
+          </div>
+        )}
       </section>
 
       {shown && <LargeView node={shown} site={site} byId={byId} lang={route.lang} words={words} onClose={close} onSelect={open} />}

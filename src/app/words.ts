@@ -14,6 +14,9 @@ const ko = {
   mapTitle: '지도',
   mapHint: '가로는 시간 · 칩 길이는 기간 · 선은 이어받은 것',
   mapLabel: '프로젝트 지도 — 가로는 시간, 칩 길이는 기간, 선은 이어받은 것',
+  /** 폰 지도 (세로 git graph) */
+  mapHintPhone: '위가 최근 · 선은 이어받은 것',
+  mapLabelPhone: '프로젝트 지도 — 위가 최근, 선은 이어받은 것',
   now: '지금',
   earlier: '이전으로',
   later: '최근으로',
@@ -61,6 +64,8 @@ const en: Words = {
   mapTitle: 'Map',
   mapHint: 'Time runs left to right · chip length is duration · lines show what carried over',
   mapLabel: 'Project map — time runs left to right, chip length is duration, lines show what carried over',
+  mapHintPhone: 'Newest on top · lines show what carried over',
+  mapLabelPhone: 'Project map — newest on top, lines show what carried over',
   now: 'now',
   earlier: 'Earlier',
   later: 'Later',
