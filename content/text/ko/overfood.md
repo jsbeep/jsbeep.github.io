@@ -2,6 +2,8 @@
 title: OverFood
 summary: 지금 당기는 음식의 "느낌"과 비슷한 음식을 추천해 주는 웹 서비스
 context: DB·웹프로그래밍 수업
+took:
+  place-crawler: 음식점 데이터 약 1000곳
 ---
 
 ## 因

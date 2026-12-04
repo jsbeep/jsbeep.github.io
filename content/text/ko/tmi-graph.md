@@ -2,6 +2,7 @@
 title: tmi-graph
 summary: ""
 took:
+  neutti-namu: 주어-술어-목적어(SPO) 트리플 모델과 지식 그래프 시각화
   rotary-dial: zustand 상태관리, framer-motion
 ---
 

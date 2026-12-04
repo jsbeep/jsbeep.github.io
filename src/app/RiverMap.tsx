@@ -19,8 +19,8 @@ import type { Words } from './words';
 
 const ROW_H = 46;
 const MARGIN = { left: 56, right: 200 };
-/** 위쪽 자(연도·달 눈금) — 떠 있는 머리글 아래 */
-const RULER_Y = 104;
+/** 위쪽 자(연도·달 눈금) — 지도 영역 맨 위 (머리글은 지도 밖 위쪽 띠) */
+const RULER_Y = 44;
 /** 첫 줄 위로 최소 여백 (자 + 구역 땅 위쪽 패딩·이름) · 마지막 줄 아래 최소 여백 (땅 아래 패딩 + 지도표) */
 const TOP_MIN = RULER_Y + 84;
 const BOTTOM_MIN = 120;
@@ -46,10 +46,12 @@ type Props = {
   lang: Lang;
   words: Words;
   selected?: string;
+  /** 지도 밖(대표작 카드)에서 올린 노드 — 지도 hover처럼 그 계보를 밝힌다 */
+  focus?: string | null;
   onSelect(id: string): void;
 };
 
-export function RiverMap({ site, lang, words, selected, onSelect }: Props) {
+export function RiverMap({ site, lang, words, selected, focus, onSelect }: Props) {
   const now = currentMonth();
   const byId = useMemo(() => new Map(site.nodes.map((n) => [n.id, n])), [site]);
   const labels = useMemo(() => new Map(site.nodes.map((n) => [n.id, clip(n.text[lang].title)])), [site, lang]);
@@ -91,9 +93,14 @@ export function RiverMap({ site, lang, words, selected, onSelect }: Props) {
     if (el) el.scrollLeft = el.scrollWidth;
   }, []);
 
-  const lit = hover ?? selected ?? null;
-  /** 진하게 남길 노드: 고른 노드의 因·果 계보 전체 (구역이면 품은 것 전부) */
-  const related = useMemo(() => (lit ? lineage(site, lit) : null), [site, lit]);
+  const lit = hover ?? focus ?? selected ?? null;
+  /** 아무것도 안 골랐을 때 진하게 남길 것: 대표작들의 因·果 계보 */
+  const featured = useMemo(() => {
+    const ids = site.nodes.filter((n) => n.featured).map((n) => n.id);
+    return ids.length ? new Set(ids.flatMap((id) => [...lineage(site, id)])) : null;
+  }, [site]);
+  /** 진하게 남길 노드: 고른 노드의 因·果 계보 전체 (구역이면 품은 것 전부). 안 골랐으면 대표작 계보 */
+  const related = useMemo(() => (lit ? lineage(site, lit) : featured), [site, lit, featured]);
   const dim = (id: string) => related !== null && !related.has(id);
 
   const pressable = (id: string) => ({
@@ -118,7 +125,7 @@ export function RiverMap({ site, lang, words, selected, onSelect }: Props) {
 
   return (
     <>
-      <div ref={scroller} className="map-scroll fixed inset-0 overflow-auto">
+      <div ref={scroller} className="map-scroll absolute inset-0 overflow-auto">
         <div className="relative" style={{ width, height }}>
           <svg width={width} height={height} className="block select-none" aria-label={words.mapLabel}>
             <TimeRuler layout={layout} X={X} height={height} now={words.now} />
@@ -152,7 +159,7 @@ export function RiverMap({ site, lang, words, selected, onSelect }: Props) {
                   strokeLinecap="round"
                   strokeDasharray={kind === 'unfinished' ? '0.5 6' : undefined}
                   className={`transition-opacity duration-200 ${kind === 'activity' ? 'stroke-water-moss' : kind === 'unfinished' ? 'stroke-ink/30' : 'stroke-water'}`}
-                  opacity={dim(p.id) ? 0.25 : 1}
+                  opacity={dim(p.id) ? 0.2 : 1}
                 />
               );
             })}
@@ -165,7 +172,7 @@ export function RiverMap({ site, lang, words, selected, onSelect }: Props) {
                 width={Math.min(riverWidth(at.get(e.from)!), riverWidth(at.get(e.to)!))}
                 X={X}
                 Y={Y}
-                state={related === null ? 'idle' : related.has(e.from) && related.has(e.to) ? 'on' : 'off'}
+                state={related === null ? 'idle' : !(related.has(e.from) && related.has(e.to)) ? 'off' : lit ? 'on' : 'idle'}
               />
             ))}
 
@@ -179,7 +186,7 @@ export function RiverMap({ site, lang, words, selected, onSelect }: Props) {
                   key={p.id}
                   transform={`translate(${X(p.x)},${Y(p.lane)})`}
                   className="group cursor-pointer outline-none transition-opacity duration-200"
-                  opacity={dim(p.id) ? 0.3 : 1}
+                  opacity={dim(p.id) ? 0.2 : 1}
                   {...pressable(p.id)}
                 >
                   <Tile kind={kind} />
@@ -248,7 +255,7 @@ function EdgeHint({ side, show, active, label, onPress }: EdgeHintProps) {
   return (
     <div
       aria-hidden={!show}
-      className={`pointer-events-none fixed inset-y-0 z-[5] w-24 from-paper to-transparent transition-opacity duration-300 ${
+      className={`pointer-events-none absolute inset-y-0 z-[5] w-24 from-paper to-transparent transition-opacity duration-300 ${
         left ? 'left-0 bg-linear-to-r' : 'right-0 bg-linear-to-l'
       } ${show ? 'opacity-100' : 'opacity-0'}`}
     >
