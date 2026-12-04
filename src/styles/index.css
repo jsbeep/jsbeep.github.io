@@ -2,32 +2,114 @@
 @import './tokens.css';
 @import './prose.css';
 
+html {
+  scroll-behavior: smooth;
+  scrollbar-gutter: stable; /* 모달이 스크롤을 막아도 화면이 옆으로 안 밀리게 */
+}
 body {
   background: var(--color-paper);
   color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+/* 모달이 열려 있으면 뒤 페이지는 안 움직인다 */
+html:has(dialog[open]) {
+  overflow: hidden;
 }
 
-/* 가로 스크롤 막대도 종이 위에 얇게 */
+/* 가로 스크롤 막대는 얇게 */
 .map-scroll {
   scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, var(--color-ink) 22%, transparent) transparent;
+  scrollbar-color: color-mix(in srgb, var(--color-ink) 18%, transparent) transparent;
 }
 
-/* 지도: 고른 정거장에 붓으로 동그라미 (pathLength=1인 path) */
-@keyframes brush-draw {
+/* 처음 쓴 기술 칩 — 주운 아이템처럼 톡 튀어나온다 (--i = 순서) */
+@keyframes stack-pop {
   from {
-    stroke-dashoffset: 1;
+    opacity: 0;
+    transform: translateY(-4px) scale(0.6);
   }
   to {
-    stroke-dashoffset: 0;
+    opacity: 1;
+    transform: none;
   }
 }
-.brush-ring {
-  stroke-dasharray: 1;
-  animation: brush-draw 0.45s ease-out both;
+.stack-pop {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: stack-pop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation-delay: calc(var(--i, 0) * 60ms + 80ms);
 }
+
+/* hover를 유지하는 동안 칩 윗면이 왼쪽부터 차오른다 — 다 차면 작게보기 (--charge-ms = 그 시간) */
+@keyframes chip-charge {
+  from {
+    transform: scaleX(0);
+  }
+}
+.chip-charge {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: chip-charge var(--charge-ms, 2s) linear both;
+}
+
+/* 미리보기 · 작게보기 */
+@keyframes preview-in {
+  from {
+    opacity: 0;
+    scale: 0.97;
+  }
+}
+.preview-in {
+  animation: preview-in 0.16s ease-out both;
+}
+.tip-in {
+  animation: fade-in 0.12s ease-out both;
+}
+
+/* 토스트 (Toast.tsx) */
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.toast-in {
+  animation: toast-in 0.18s ease-out both;
+}
+
+/* 크게보기 (모달) */
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+.large-view[open] {
+  animation: modal-in 0.2s ease-out;
+}
+.large-view::backdrop {
+  background: rgb(0 0 0 / 0.4);
+}
+.large-view[open]::backdrop {
+  animation: fade-in 0.2s ease-out;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .brush-ring {
+  html {
+    scroll-behavior: auto;
+  }
+  .stack-pop,
+  .preview-in,
+  .tip-in,
+  .toast-in,
+  .large-view[open],
+  .large-view[open]::backdrop {
     animation: none;
   }
 }

@@ -8,9 +8,9 @@
 }
 .prose-ink h2 {
   margin-top: 1.8em;
-  font-family: var(--font-serif);
   font-size: 1.15rem;
-  letter-spacing: 0.04em;
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 .prose-ink h3 {
   margin-top: 1.4em;
@@ -25,20 +25,25 @@
   padding-left: 1.4em;
 }
 .prose-ink a {
-  color: var(--color-indigo);
+  color: var(--color-ink);
   text-decoration: underline;
+  text-decoration-color: var(--color-ink-faint);
   text-underline-offset: 3px;
+}
+.prose-ink a:hover {
+  text-decoration-color: var(--color-ink);
 }
 .prose-ink code {
   font-size: 0.9em;
-  background: var(--color-paper-deep);
+  background: var(--color-surface);
   padding: 0.1em 0.3em;
-  border-radius: 2px;
+  border-radius: 4px;
 }
 .prose-ink pre {
   overflow-x: auto;
-  background: var(--color-paper-deep);
+  background: var(--color-surface);
   padding: 0.8em 1em;
+  border-radius: 8px;
 }
 .prose-ink pre code {
   background: none;
@@ -46,9 +51,10 @@
 }
 .prose-ink img {
   max-width: 100%;
+  border-radius: 8px;
 }
 .prose-ink blockquote {
-  border-left: 2px solid var(--color-ink-faint);
+  border-left: 2px solid var(--color-line);
   padding-left: 1em;
   color: var(--color-ink-soft);
 }

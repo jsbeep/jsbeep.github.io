@@ -1,26 +1,23 @@
-/* 디자인 값은 여기만. Tailwind 유틸(bg-paper, text-ink, font-serif …)과 CSS 변수(--color-paper …)가 같이 생긴다 */
+/* 디자인 값은 여기만. Tailwind 유틸(bg-paper, text-ink, fill-chip-side …)과 CSS 변수(--color-paper …)가 같이 생긴다 */
 @theme {
-  --color-paper: #f3ede1; /* 한지 */
-  --color-paper-deep: #e8dfcd;
-  --color-ink: #26221d; /* 먹 */
-  --color-ink-soft: #5c554b;
-  --color-ink-faint: #9a9184;
-  --color-indigo: #2e4766; /* 쪽빛 — 강 */
-  --color-seal: #b0412e; /* 인주 — 강조 · 오늘 */
-  --color-moss: #5f6b48; /* 이끼 — 활동 노드 */
+  /* 배포 화면: 흰 바탕 · 단색 (12-04 디자인 1차) */
+  --color-paper: #ffffff; /* 바탕 */
+  --color-ink: #18181b; /* 글자 · 대표작 칩 */
+  --color-ink-soft: #52525b;
+  --color-ink-faint: #a1a1aa;
+  --color-line: #e4e4e7; /* 테두리 · 구분선 */
+  --color-surface: #f4f4f5; /* 옅은 면 — 활동 칩 · 바깥 구역 땅 */
+  --color-surface-deep: #e9e9ec; /* 안쪽 구역 땅 (한 층 진하게) */
 
-  --color-water: #93a9c2; /* 줄기(물길) — 프로젝트 */
-  --color-water-moss: #b4ba98; /* 줄기 — 활동 */
+  /* 칩 옆면(두께) — 윗면보다 한 톤 어둡게 */
+  --color-chip-side: #d4d4d8;
+  --color-chip-side-dark: #000000; /* 대표작(진한 칩) 옆면 */
 
-  /* 2.5D 지도: 타일·땅의 옆면(두께)은 윗면보다 한 톤 어둡게 */
-  --color-indigo-deep: #1b2b40;
-  --color-seal-deep: #7a2a1c;
-  --color-moss-deep: #3d4630;
-  --color-land: #e6dcc7; /* 바깥 구역 땅 윗면 */
-  --color-land-side: #cdbf9f;
-  --color-land-high: #dccfb3; /* 안쪽 구역 (한 층 높은 땅) */
-  --color-land-high-side: #bfae88;
+  /* 에디터(개발 화면) 전용 — 배포 화면은 안 쓴다 */
+  --color-seal: #b0412e;
+  --color-indigo: #2e4766;
+  --color-moss: #5f6b48;
 
-  --font-serif: 'Noto Serif KR', 'Nanum Myeongjo', 'AppleMyungjo', serif;
   --font-sans: 'Pretendard', 'Noto Sans KR', system-ui, sans-serif;
+  --font-serif: 'Noto Serif KR', 'Nanum Myeongjo', serif; /* 에디터에 남은 곳만 */
 }
