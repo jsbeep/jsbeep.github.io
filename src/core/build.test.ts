@@ -25,6 +25,13 @@ const messages = (m: ContentModel, level: 'error' | 'warn') =>
     .map((i) => `${i.at} ${i.msg}`);
 
 describe('build', () => {
+  it('주력 기술: 고른 순서를 그대로 넘기고, 쓴 노드가 없는 이름은 경고', () => {
+    const m = model([{ ...node('a'), stack: ['React', 'Go'] }]);
+    m.graph.stacks = [' Go ', 'react', 'Rust', ''];
+    expect(build(m).site.stacks).toEqual(['Go', 'react', 'Rust']);
+    expect(messages(m, 'warn')).toContain('graph.json 주력 기술인데 쓴 노드가 없음 (화면에 안 보임): Rust');
+  });
+
   it('상류·하류를 시작 순으로 계산하고 본문은 HTML로', () => {
     const m = model([node('c', '2026-03'), node('a', '2026-01'), node('b', '2026-02')], [
       { from: 'b', to: 'c' },

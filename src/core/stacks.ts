@@ -66,3 +66,14 @@ export function firstStacks(nodes: readonly StackNode[]): Map<string, string[]> 
   }
   return out;
 }
+
+/**
+ * 첫 화면 주력 기술: 고른 것(picked)이 있으면 **그 순서대로** 카드, 나머지는 많이 쓴 순.
+ * 고른 이름 중 쓴 곳이 없는 것은 뺀다 (빌더가 경고). 고른 게 없으면 많이 쓴 순 앞에서 auto개.
+ */
+export function splitMainStacks(uses: readonly StackUse[], picked: readonly string[], auto: number): { top: StackUse[]; rest: StackUse[] } {
+  if (!picked.length) return { top: uses.slice(0, auto), rest: uses.slice(auto) };
+  const byKey = new Map(uses.map((u) => [u.name.toLowerCase(), u]));
+  const top = [...new Set(picked.map((p) => p.trim().toLowerCase()))].flatMap((k) => byKey.get(k) ?? []);
+  return { top, rest: uses.filter((u) => !top.includes(u)) };
+}

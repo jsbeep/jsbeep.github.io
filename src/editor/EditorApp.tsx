@@ -119,7 +119,7 @@ function Workspace({ state, update, save, reload, uploadMedia }: WorkspaceProps)
               onRemove={() => update((m) => disconnect(m, selection.from, selection.to))}
             />
           ) : (
-            <Overview readable={readable} problems={problems} issues={issues} />
+            <Overview model={model} update={update} readable={readable} problems={problems} issues={issues} />
           )}
         </aside>
       </div>

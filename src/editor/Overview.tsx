@@ -1,10 +1,13 @@
-import type { Issue } from '../core/model';
+import { useMemo } from 'react';
+import type { ContentModel, Issue } from '../core/model';
+import { stackUsage } from '../core/stacks';
+import { setMainStacks, type Update } from './ops';
 import { Section } from './ui';
 
-type Props = { readable: boolean; problems: Issue[]; issues: Issue[] };
+type Props = { model: ContentModel; update: Update; readable: boolean; problems: Issue[]; issues: Issue[] };
 
-/** 아무것도 안 골랐을 때: 쓰는 법 + 검사 결과 */
-export function Overview({ readable, problems, issues }: Props) {
+/** 아무것도 안 골랐을 때: 쓰는 법 + 주력 기술 + 검사 결과 */
+export function Overview({ model, update, readable, problems, issues }: Props) {
   return (
     <div className="space-y-6 p-4">
       {!readable && (
@@ -21,6 +24,8 @@ export function Overview({ readable, problems, issues }: Props) {
           <li>Ctrl+S 저장 → content/graph.json, content/text/언어/id.md</li>
         </ul>
       </Section>
+
+      <MainStacks model={model} update={update} />
 
       <Section title={`빌드 검사 (${issues.length})`}>
         <IssueList issues={issues} />
@@ -45,5 +50,61 @@ function IssueList({ issues }: { issues: Issue[] }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+/** 첫 화면 주력 기술 카드 고르기 — 고른 순서가 화면 순서. 아래 풀(노드에 적은 기술, 많이 쓴 순)에서 누르면 넣는다 */
+function MainStacks({ model, update }: { model: ContentModel; update: Update }) {
+  const picked = model.graph.stacks ?? [];
+  const pool = useMemo(() => stackUsage(model.graph.nodes.map((n) => ({ ...n, stack: n.stack ?? [] }))), [model.graph.nodes]);
+  const count = new Map(pool.map((u) => [u.name.toLowerCase(), u.nodes.length]));
+  const isPicked = (name: string) => picked.some((p) => p.toLowerCase() === name.toLowerCase());
+  const set = (next: string[]) => update((m) => setMainStacks(m, next));
+  const move = (i: number, d: -1 | 1) => {
+    const next = [...picked];
+    [next[i], next[i + d]] = [next[i + d], next[i]];
+    set(next);
+  };
+  const arrow = 'w-5 text-ink-faint hover:text-ink disabled:invisible';
+
+  return (
+    <Section title={`주력 기술 (${picked.length || '자동'})`}>
+      {picked.length ? (
+        <ol className="space-y-1">
+          {picked.map((name, i) => (
+            <li key={name} className="flex items-center gap-1 rounded-[3px] border border-ink/15 px-2 py-1">
+              <span className="w-4 text-xs text-ink-faint">{i + 1}</span>
+              <span className="min-w-0 flex-1 truncate">{name}</span>
+              <span className="text-xs text-ink-faint">{count.get(name.toLowerCase()) ?? '쓴 곳 없음'}</span>
+              <button className={arrow} disabled={i === 0} onClick={() => move(i, -1)} aria-label="위로">
+                ↑
+              </button>
+              <button className={arrow} disabled={i === picked.length - 1} onClick={() => move(i, 1)} aria-label="아래로">
+                ↓
+              </button>
+              <button className={arrow} onClick={() => set(picked.filter((_, k) => k !== i))} aria-label="빼기">
+                ×
+              </button>
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <p className="text-xs text-ink-faint">안 고르면 많이 쓴 순 6개. 아래에서 누르면 고른 순서대로 카드가 된다</p>
+      )}
+      <ul className="flex flex-wrap gap-1">
+        {pool
+          .filter((u) => !isPicked(u.name))
+          .map((u) => (
+            <li key={u.name}>
+              <button
+                onClick={() => set([...picked, u.name])}
+                className="rounded-[3px] border border-ink/15 px-1.5 py-0.5 text-xs text-ink-soft hover:border-ink/40 hover:text-ink"
+              >
+                + {u.name} <span className="text-ink-faint">{u.nodes.length}</span>
+              </button>
+            </li>
+          ))}
+      </ul>
+    </Section>
   );
 }

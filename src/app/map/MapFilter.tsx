@@ -27,6 +27,7 @@ export function applyFilter(site: Site, f: MapFilterState): Site {
     }
   }
   return {
+    ...site,
     nodes: site.nodes.filter((n) => keep.has(n.id)),
     edges: site.edges.filter((e) => keep.has(e.from) && keep.has(e.to)),
   };

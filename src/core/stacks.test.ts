@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { firstStacks, stackUsage } from './stacks.ts';
+import { firstStacks, splitMainStacks, stackUsage } from './stacks.ts';
 
 describe('처음 쓴 기술', () => {
   it('시작 달 순으로 훑어 앞에서 안 쓴 것만 남긴다 (대소문자 무시)', () => {
@@ -48,5 +48,26 @@ describe('기술별 쓴 곳', () => {
       { id: 'short', period: { from: '2024-11', to: '2024-12' }, stack: ['Go'] },
     ]);
     expect(out[0].nodes).toEqual(['short', 'long']);
+  });
+});
+
+describe('주력 기술 나누기', () => {
+  const uses = stackUsage([
+    { id: 'a', period: { from: '2023-01' }, stack: ['React', 'Python', 'Go'] },
+    { id: 'b', period: { from: '2024-01' }, stack: ['React', 'Python'] },
+    { id: 'c', period: { from: '2025-01' }, stack: ['React'] },
+  ]);
+  const names = (list: { name: string }[]) => list.map((u) => u.name);
+
+  it('고른 게 없으면 많이 쓴 순 앞에서 auto개', () => {
+    const { top, rest } = splitMainStacks(uses, [], 2);
+    expect(names(top)).toEqual(['React', 'Python']);
+    expect(names(rest)).toEqual(['Go']);
+  });
+
+  it('고른 순서 그대로 (대소문자 무시, 중복·쓴 곳 없는 이름은 뺌), 나머지는 많이 쓴 순', () => {
+    const { top, rest } = splitMainStacks(uses, ['go', 'Rust', 'GO', 'react'], 6);
+    expect(names(top)).toEqual(['Go', 'React']);
+    expect(names(rest)).toEqual(['Python']);
   });
 });

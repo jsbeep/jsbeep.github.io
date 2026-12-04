@@ -87,7 +87,15 @@ export type GraphEdge = {
   /** 없으면 flow */
   kind?: EdgeKind;
 };
-export type Graph = { nodes: GraphNode[]; edges: GraphEdge[] };
+export type Graph = {
+  /**
+   * 첫 화면 '주력 기술' 카드 — 이 순서대로 (에디터에서 고름). 노드 stack에 적은 이름과 같게 (대소문자 무시).
+   * 없으면 많이 쓴 순 상위 몇 개를 자동으로
+   */
+  stacks?: string[];
+  nodes: GraphNode[];
+  edges: GraphEdge[];
+};
 
 // ── content/text/<lang>/<id>.md: 번역하는 글 ──
 

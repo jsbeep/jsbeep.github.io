@@ -61,6 +61,9 @@ export function build(model: ContentModel, media: MediaContext = NO_MEDIA): Buil
     if (n.kind === 'region' && !down.get(n.id)?.length) warn(`node:${n.id}`, '구역인데 품은 노드가 없음 (구역에서 나가는 緣 = 품은 것)');
   }
   checkTexts(model, nodes, up, warn);
+  const pool = new Set([...nodes.values()].flatMap((n) => n.stack ?? []).map((s) => s.trim().toLowerCase()));
+  const unused = (cleanStack(model.graph.stacks) ?? []).filter((s) => !pool.has(s.toLowerCase()));
+  if (unused.length) warn('graph.json', `주력 기술인데 쓴 노드가 없음 (화면에 안 보임): ${unused.join(', ')}`);
   const used = checkMedia(model, nodes, media.index, error, warn);
 
   /** 미디어 파일 이름 → 주소. 없는 파일은 checkMedia가 이미 오류로 알렸다 */
@@ -124,6 +127,7 @@ export function build(model: ContentModel, media: MediaContext = NO_MEDIA): Buil
     Object.fromEntries(LANGS.map((lang) => [lang, fn(lang)])) as Record<Lang, T>;
 
   const site: Site = {
+    stacks: cleanStack(model.graph.stacks) ?? [],
     nodes: order.map((n) => ({
       id: n.id,
       kind: n.kind ?? 'project',

@@ -38,6 +38,13 @@ describe('graph.json', () => {
     expect(parseGraph(out).problems).toEqual([]);
   });
 
+  it('주력 기술은 맨 위에 고른 순서 그대로, 비면 뺀다', () => {
+    const out = serializeGraph({ stacks: [' Go', '', 'React'], nodes: [], edges: [] });
+    expect(Object.keys(JSON.parse(out))).toEqual(['stacks', 'nodes', 'edges']);
+    expect(parseGraph(out).graph.stacks).toEqual(['Go', 'React']);
+    expect(JSON.parse(serializeGraph({ stacks: [' '], nodes: [], edges: [] }))).toEqual({ nodes: [], edges: [] });
+  });
+
   it('문법·모양이 틀리면 빈 그래프 + problems', () => {
     expect(parseGraph('{').problems[0]).toMatch(/JSON/);
     expect(parseGraph('{"nodes": 1, "edges": []}').graph.nodes).toEqual([]);

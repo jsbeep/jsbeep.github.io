@@ -142,7 +142,33 @@ describe('지도 배치', () => {
       const inLand = school.laneTop - 1 <= n.lane && n.lane <= school.laneBottom + 1 && school.x <= n.x && n.x <= school.xEnd;
       expect(inLand, n.id).toBe(false);
     }
-    expect(lanes(l).later).toBe(0); // 땅이 끝난 뒤면 0번 줄로
+    expect(lanes(l).later).toBe(1); // 땅이 끝난 뒤엔 지도 높이(0 ~ outside 2)의 가운데로
+  });
+
+  it('땅이 끝난 뒤 노드는 통째로 지도 위아래 가운데로 (서로 줄 관계는 그대로), 앞쪽 노드와 겹치면 한 줄 위·아래로', () => {
+    const nodes = [
+      node('school', '2022-01', '2023-12', { kind: 'region' }),
+      node('lab', '2022-01', '2023-12', { kind: 'region' }),
+      node('p1', '2022-03', '2022-06'),
+      node('p2', '2022-03', '2022-06'),
+      node('p3', '2022-03', '2022-06'),
+      node('r1', '2025-01', '2025-03'),
+      node('r1-next', '2025-05'),
+      node('r2', '2025-02', '2025-03'),
+    ];
+    const edges = [
+      { from: 'school', to: 'lab' },
+      ...['p1', 'p2', 'p3'].map((to) => ({ from: 'lab', to })),
+      { from: 'r1', to: 'r1-next' },
+    ];
+    const lane = lanes(layoutMap({ nodes, edges }, opts));
+    // 깊은 구역이 위 세 줄(-3 ~ -1), 0번 줄까지 → 지도 -3 ~ 0. 땅 뒤 노드(예전 0 · 0 · 1)는 두 줄 위로
+    expect([lane.r1, lane['r1-next'], lane.r2]).toEqual([-2, -2, -1]);
+
+    // 연구실 노드 p1이 2025-04까지 -1번 줄로 흐르면 가운데(r2 → -1)가 막힌다 → 한 줄 더 위로
+    const longP1 = nodes.map((n) => (n.id === 'p1' ? node('p1', '2022-03', '2025-04') : n));
+    const blocked = lanes(layoutMap({ nodes: longP1, edges }, { ...opts, extent: () => 10 }));
+    expect([blocked.p1, blocked.r1, blocked.r2, blocked['r1-next']]).toEqual([-1, -3, -2, -3]);
   });
 
   it('하류는 상류 줄을 이어 잡고 (한 줄기), 그 사이는 남이 못 낀다', () => {

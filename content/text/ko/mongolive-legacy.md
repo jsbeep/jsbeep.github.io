@@ -1,5 +1,5 @@
 ---
-title: MongoLive — MongoDB용 Firestore UI
+title: MongoLive(Legacy)
 summary: MongoDB의 컬렉션·문서·중첩 필드와 참조 데이터를 탐색하고 변경을 실시간 반영하는 웹 기반 관리 도구
 context: 2024년 12월 시작한 MongoDB 학습·셀프 호스팅 개인 프로젝트
 role: React UI, Node.js 서버, MongoDB 실시간 연동 구현

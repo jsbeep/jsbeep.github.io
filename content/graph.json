@@ -482,7 +482,8 @@
         "Firebase",
         "Node.js",
         "Python",
-        "Arduino"
+        "Arduino",
+        "AWS"
       ],
       "links": {
         "repo": "https://github.com/jsbeep/Capstone-24-_Kiosk_Proj",

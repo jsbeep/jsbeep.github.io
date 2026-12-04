@@ -34,6 +34,7 @@ export function removeNode(m: ContentModel, id: string): ContentModel {
   return {
     ...m,
     graph: {
+      ...m.graph,
       nodes: m.graph.nodes.filter((n) => n.id !== id),
       edges: m.graph.edges.filter((e) => e.from !== id && e.to !== id),
     },
@@ -71,6 +72,12 @@ export const setLane = (m: ContentModel, id: string, lane: number) => mapNode(m,
 /** 종류·인원·대표·기술 등 graph.json 칸. undefined로 주면 그 칸을 비운다 */
 export const patchNode = (m: ContentModel, id: string, patch: Partial<Omit<GraphNode, 'id'>>) =>
   mapNode(m, id, (n) => ({ ...n, ...patch }));
+
+/** 첫 화면 주력 기술 (순서 그대로). 비우면 자동(많이 쓴 순) */
+export const setMainStacks = (m: ContentModel, stacks: string[]): ContentModel => ({
+  ...m,
+  graph: { ...m.graph, stacks: stacks.length ? stacks : undefined },
+});
 
 export const patchPeriod = (m: ContentModel, id: string, patch: Partial<Period>) =>
   mapNode(m, id, (n) => ({ ...n, period: { ...n.period, ...patch } }));

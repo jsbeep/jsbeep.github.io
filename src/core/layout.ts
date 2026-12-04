@@ -278,6 +278,34 @@ export function layoutMap(
     !regions.some((r) => r.laneTop - 1 <= lane && lane <= r.laneBottom + 1 && r.x <= x && x <= r.xEnd);
   for (const n of order) if (depthOf(n.id) === 0) place(n, outsideLand);
 
+  // 4) 땅이 다 끝난 뒤(오른쪽) 노드는 통째로 위아래 가운데로 — 지도 높이는 구역(학교 등)이 정하는데
+  //    그 뒤 줄기는 0번 줄 근처에서 이어 와 아래로만 쏠려 위가 비던 것 (12-04 다듬기).
+  //    서로의 줄 관계는 그대로, 넘어오는 緣만 갈래로 꺾인다. 반 줄이 남으면 위로. 지도 높이 밖으로는 안 나간다.
+  //    앞쪽 노드와 겹치면 한 줄 위·아래도 보고, 그래도 막히면 옮길 묶음의 시작을 한 노드씩 뒤로 미룬다
+  if (regions.length) {
+    const landEnd = Math.max(...regions.map((r) => r.xEnd));
+    const all = [...placed.values()];
+    const starts = [...new Set(all.filter((p) => p.x > landEnd).map((p) => p.x))].sort((a, b) => a - b);
+    for (const from of starts) {
+      const tail = all.filter((p) => p.x >= from);
+      const rest = all.filter((p) => p.x < from);
+      const fixed = [0, ...rest.map((p) => p.lane), ...regions.flatMap((r) => [r.laneTop, r.laneBottom])];
+      const lanes = tail.map((p) => p.lane);
+      const [top, bottom] = [Math.min(...fixed), Math.max(...fixed)];
+      const want = -Math.round((Math.min(...lanes) + Math.max(...lanes) - top - bottom) / 2);
+      if (want === 0) break;
+      const clear = (k: number) =>
+        Math.min(...lanes) + k >= top &&
+        Math.max(...lanes) + k <= bottom &&
+        tail.every((t) => rest.every((r) => r.lane !== t.lane + k || r.right + gap <= t.x || t.right + gap <= r.x));
+      // 딱 가운데가 막히면 한 줄 위·아래까지 (위 먼저). 0은 안 옮김
+      const k = [want, want - 1, want + 1].find((k) => k !== 0 && clear(k));
+      if (k === undefined) continue;
+      for (const t of tail) t.lane += k;
+      break;
+    }
+  }
+
   const list = [...placed.values()].sort((a, b) => a.x - b.x || a.lane - b.lane);
 
   // ── 緣의 두 끝 ──

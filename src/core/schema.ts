@@ -15,6 +15,7 @@ const linksShape = z.object(
 );
 
 export const graphShape = z.object({
+  stacks: z.array(z.string()).optional(),
   nodes: z.array(
     z.object({
       id: z.string(),

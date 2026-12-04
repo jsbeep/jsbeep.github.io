@@ -5,6 +5,8 @@ import type { EdgeKind, Lang, Links, NodeKind, Period } from './model.ts';
  * 언어 대체(en 글 없으면 ko)는 빌더가 이미 해 둔다.
  */
 export type Site = {
+  /** 첫 화면 주력 기술 카드 — 고른 순서. 비었으면 화면이 많이 쓴 순으로 */
+  stacks: string[];
   /** 시작 달 → id 순 */
   nodes: SiteNode[];
   edges: SiteEdge[];
