@@ -9,11 +9,11 @@ const ko = {
   close: '닫기',
   links: { demo: '데모', repo: '코드', paper: '논문', devlog: '작업기' },
   team: (n: number) => (n === 1 ? '개인' : `${n}인 팀`),
-  /** 노드 종류 (미리보기·작게보기·크게보기 맨 위, 범례) */
+  /** 노드 종류 (미리보기·크게보기 맨 위, 범례) */
   kinds: { featured: '대표작', project: '프로젝트', activity: '활동', unfinished: '미완', region: '구역' },
   mapTitle: '지도',
-  mapHint: '가로는 시간 · 칩 길이는 기간 · 선은 이어받은 것',
-  mapLabel: '프로젝트 지도 — 가로는 시간, 칩 길이는 기간, 선은 이어받은 것',
+  mapHint: '가로는 시간 (일이 몰린 때는 넓게) · 칩은 기간 · 선은 이어받은 것',
+  mapLabel: '프로젝트 지도 — 가로는 시간(일이 몰린 때는 넓게), 칩은 기간, 선은 이어받은 것',
   /** 폰 지도 (세로 git graph) */
   mapHintPhone: '위가 최근 · 선은 이어받은 것',
   mapLabelPhone: '프로젝트 지도 — 위가 최근, 선은 이어받은 것',
@@ -30,10 +30,12 @@ const ko = {
     spawn: '파생',
     /** 칩이 이름보다 짧은 기간일 때 칩 안의 옅은 막대 */
     period: '실제 기간',
+    /** 오른쪽 끝이 열린 칩 */
+    ongoing: '흐르는 중',
     /** 접힌 보기 패널의 점 (읽어 주는 말) */
     someOff: '꺼 둔 것 있음',
   },
-  /** 작게보기 아래 안내 */
+  /** 미리보기 아래 안내 */
   clickToOpen: '눌러서 크게 보기',
   stats: { projects: '프로젝트', activities: '활동', stacks: '기술 스택' },
   toMap: '지도 보기',
@@ -62,8 +64,8 @@ const en: Words = {
   team: (n: number) => (n === 1 ? 'Solo' : `Team of ${n}`),
   kinds: { featured: 'Featured', project: 'Project', activity: 'Activity', unfinished: 'Unfinished', region: 'Place' },
   mapTitle: 'Map',
-  mapHint: 'Time runs left to right · chip length is duration · lines show what carried over',
-  mapLabel: 'Project map — time runs left to right, chip length is duration, lines show what carried over',
+  mapHint: 'Time runs left to right (busy months get more room) · chips span the duration · lines show what carried over',
+  mapLabel: 'Project map — time runs left to right (busy months get more room), chips span the duration, lines show what carried over',
   mapHintPhone: 'Newest on top · lines show what carried over',
   mapLabelPhone: 'Project map — newest on top, lines show what carried over',
   now: 'now',
@@ -77,6 +79,7 @@ const en: Words = {
     flow: 'Carried over',
     spawn: 'Spun off',
     period: 'Actual duration',
+    ongoing: 'Ongoing',
     someOff: 'Some hidden',
   },
   clickToOpen: 'Click to open',

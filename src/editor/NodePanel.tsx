@@ -97,28 +97,31 @@ export function NodePanel({ model, id, lang, onLang, update, onRemove }: Props) 
         </label>
       </Section>
 
-      {project && (
+      {/* 기술은 활동에도 (연구실 세미나에서 처음 쓴 Python처럼) — 인원·대표작은 프로젝트만 */}
+      {(project || node.kind === 'activity') && (
         <Section title="한눈에">
-          <div className="flex items-end gap-4">
-            <label className="block w-24">
-              <span className="mb-1 block text-xs text-ink-soft">인원 (1 = 개인)</span>
-              <input
-                type="number"
-                min={1}
-                className="w-full rounded-[3px] border border-ink/20 bg-white/50 px-2 py-1 focus:border-indigo focus:outline-none"
-                value={node.team ?? ''}
-                onChange={(e) => update((m) => patchNode(m, id, { team: e.target.value ? Number(e.target.value) : undefined }))}
-              />
-            </label>
-            <label className="flex items-center gap-1.5 pb-1.5 text-xs text-ink-soft">
-              <input
-                type="checkbox"
-                checked={!!node.featured}
-                onChange={(e) => update((m) => patchNode(m, id, { featured: e.target.checked || undefined }))}
-              />
-              대표작
-            </label>
-          </div>
+          {project && (
+            <div className="flex items-end gap-4">
+              <label className="block w-24">
+                <span className="mb-1 block text-xs text-ink-soft">인원 (1 = 개인)</span>
+                <input
+                  type="number"
+                  min={1}
+                  className="w-full rounded-[3px] border border-ink/20 bg-white/50 px-2 py-1 focus:border-indigo focus:outline-none"
+                  value={node.team ?? ''}
+                  onChange={(e) => update((m) => patchNode(m, id, { team: e.target.value ? Number(e.target.value) : undefined }))}
+                />
+              </label>
+              <label className="flex items-center gap-1.5 pb-1.5 text-xs text-ink-soft">
+                <input
+                  type="checkbox"
+                  checked={!!node.featured}
+                  onChange={(e) => update((m) => patchNode(m, id, { featured: e.target.checked || undefined }))}
+                />
+                대표작
+              </label>
+            </div>
+          )}
           <Field
             label="기술 — 내가 맡은 부분만, 쉼표로, 중요한 순서로 4–5개"
             placeholder="React, Firebase"

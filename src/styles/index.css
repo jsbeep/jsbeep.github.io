@@ -17,10 +17,22 @@ html:has(dialog[open]) {
   overflow: hidden;
 }
 
-/* 가로 스크롤 막대는 얇게 */
-.map-scroll {
+/* 스크롤 막대: 페이지 · 모달은 얇게, 지도 색에 맞춰 (scrollbar-color는 안쪽 요소로 이어진다) */
+html {
   scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, var(--color-ink) 18%, transparent) transparent;
+  scrollbar-color: color-mix(in srgb, var(--color-ink) 22%, transparent) transparent;
+}
+/* 가로 지도: 브라우저 막대는 숨기고 MapScrollbar가 그린다. 잡아 끌 수 있다 (useGrabScroll) */
+.map-scroll {
+  scrollbar-width: none;
+  cursor: grab;
+}
+.map-scroll::-webkit-scrollbar {
+  display: none;
+}
+html.grabbing,
+html.grabbing * {
+  cursor: grabbing !important;
 }
 
 /* 처음 쓴 기술 칩 — 주운 아이템처럼 톡 튀어나온다 (--i = 순서) */
@@ -41,19 +53,7 @@ html:has(dialog[open]) {
   animation-delay: calc(var(--i, 0) * 60ms + 80ms);
 }
 
-/* hover를 유지하는 동안 칩 윗면이 왼쪽부터 차오른다 — 다 차면 작게보기 (--charge-ms = 그 시간) */
-@keyframes chip-charge {
-  from {
-    transform: scaleX(0);
-  }
-}
-.chip-charge {
-  transform-box: fill-box;
-  transform-origin: left center;
-  animation: chip-charge var(--charge-ms, 2s) linear both;
-}
-
-/* 미리보기 · 작게보기 */
+/* 미리보기 카드 · 緣 메모 말풍선 (map/HoverPreview.tsx) */
 @keyframes preview-in {
   from {
     opacity: 0;

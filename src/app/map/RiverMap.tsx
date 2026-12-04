@@ -1,5 +1,5 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FocusEvent, type KeyboardEvent, type MouseEvent } from 'react';
-import { layoutMap, type PlacedEdge, type PlacedRegion } from '../../core/layout';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type FocusEvent, type KeyboardEvent, type MouseEvent } from 'react';
+import { layoutMap, type PlacedEdge } from '../../core/layout';
 import type { Lang } from '../../core/model';
 import { currentMonth } from '../../core/month';
 import type { Site } from '../../core/site';
@@ -7,26 +7,32 @@ import { firstStacks } from '../../core/stacks';
 import type { Words } from '../words';
 import { EdgeTip } from './EdgeTip';
 import { HoverPreview } from './HoverPreview';
-import { SMALL_VIEW_DELAY_MS, SmallView } from './SmallView';
 import { ALL_ON, MapFilter, applyFilter, type MapFilterState } from './MapFilter';
-import { CHIP, NodeChip, chipKind, chipLabel, chipMinWidth, chipWidth } from './NodeChip';
-import { STACK_ROW_BELOW, StackRow, stackRowWidth } from './StackChip';
+import { CHIP, NodeChip, chipKind, chipLabel, chipLabelIn, chipWidth } from './NodeChip';
+import { STACK, STACK_ROW_BELOW, STACK_ROW_Y, StackRow, stackRowWidth } from './StackChip';
 import { textWidth } from './text';
 import { EDGE_HINT_ATTR, edgeZoneWidth, useEdgeScroll, useSize, type EdgeZone } from './useEdgeScroll';
+import { MapScrollbar } from './MapScrollbar';
+import { useGrabScroll } from './useGrabScroll';
 
 /**
  * 지도. 평면 위에 두께 있는 칩(노드)이 놓인 2.5D. 배치는 core/layout.ts가 하고 여기선 그리기만 한다.
  * 부모(지도 카드) 안을 꽉 채우는 가로 스크롤 영역이고, 보기 패널은 그 위 오른쪽에 떠 있다.
+ * 옮기기: 마우스로 잡아 끌기(useGrabScroll) · 양끝에 두기(useEdgeScroll) · 아래 막대(MapScrollbar, 브라우저 막대 대신) · 휠·터치.
  * 세로로 넘치지 않게 그려서, 지도 위에서 휠을 굴려도 페이지가 위아래로 움직인다.
  *
  * 노드 = 기간만큼 늘어난 칩 (NodeChip). 그 노드에서 처음 쓴 기술은 칩 아래 작은 칩 (StackChip).
  * 緣 = 칩 밑으로 지나가는 선. 이어받음은 실선, 파생은 점선, 멀리 가는 갈래는 옅게.
  *       선에 올리면 그 緣만 진하게 + 메모(가져온 것) 말풍선 (EdgeTip). 선보다 넓은 투명 선이 마우스를 받는다.
  *
- * 노드를 보는 세 단계:
- *   hover        → 미리보기 (HoverPreview, 마우스를 따라다님) + 앞뒤 계보만 진하게 + 칩이 차오르기 시작
- *   hover 유지   → 다 차면(SMALL_VIEW_DELAY_MS) 그 자리에 작게보기 (SmallView)
- *   클릭         → 크게보기 (App → LargeView 모달)
+ * 노드를 보는 두 단계:
+ *   hover   → 미리보기 (HoverPreview, 마우스를 따라다니는 카드) + 앞뒤 계보 칩이 살짝 떠오르고(lift) 그 緣이 진하게.
+ *             나머지는 안 흐려진다 — 칩을 오갈 때마다 지도 전체가 깜빡여서 (12-04)
+ *   클릭    → 크게보기 (App → LargeView 모달)
+ * 구역 = 땅(배경) + 이름표(손잡이). Figma 프레임처럼 반응을 둘로 나눈다:
+ *   땅 안 (칩 위여도)  → 그 땅 테두리만 옅게 + 이름 진하게 (겹치면 안쪽 땅). 흐리게·미리보기·클릭 없음
+ *   이름표             → 미리보기 + 품은 것만 진하게 + 진한 테두리, 누르면 구역 크게보기
+ *   이름표는 땅에서 지금 보이는 부분의 가운데에 붙어 다닌다 (넓은 땅도 이름이 화면 안에)
  * 모달로 연 노드(selected)는 지도 뒤에서도 보이게 가로 스크롤을 그쪽으로 옮겨 둔다.
  */
 
@@ -38,9 +44,10 @@ const FILTER_W = 220;
 const MARGIN = { left: 56, right: FILTER_W + 180 };
 /**
  * 양끝에서 이 범위 안에 마우스를 두면 그쪽으로 흐른다 (PC 마우스만 — 터치는 밀어서).
- * 지도 폭의 30%, 단 96~380px (사용자가 20%·320에서 올림): 1024px 화면 ≈ 288px, 1280px부터는 380px에서 멈추고, 좁은 창은 96px까지만 준다
+ * 지도 폭의 15%, 단 96~240px (사용자 값 — 지도 옆 바깥도 흐르게 된 뒤 30%·380 → 20%·280 → 15%·240으로 줄임): 1440px 화면 ≈ 205px, 1600px부터 240px, 좁은 창은 96px까지만 준다.
+ * 지도 옆 바깥(페이지 여백)도 지도 높이 안이면 끝에 있는 셈 — 가장 빠르게 (useEdgeScroll)
  */
-const EDGE_ZONE: EdgeZone = { ratio: 0.3, min: 96, max: 380 };
+const EDGE_ZONE: EdgeZone = { ratio: 0.15, min: 96, max: 240 };
 /** 바래는 띠 폭 — 범위가 넓어도 지도를 너무 가리지 않게 이 이상은 안 넓힌다 */
 const EDGE_FADE = 150;
 /** 위쪽 자(연도·달 눈금) */
@@ -50,8 +57,19 @@ const TOP_MIN = RULER_Y + 84;
 const BOTTOM_MIN = 76;
 /** 구역 땅이 품은 줄 위아래로 나가는 폭 — 안쪽 구역은 작게, 한 겹 바깥마다 더 */
 const LAND_PAD = { top: 36, topStep: 26, bottom: { plain: 28, withStacks: 40 }, bottomStep: 18 };
-/** 아무것도 안 올렸을 때 대표작 계보 밖 · 올렸을 때 계보 밖 */
-const DIM = 0.2;
+/**
+ * 흐리게: 대표작 계보 밖 칩 · 緣 (처음 화면부터 늘 같다). 올리거나 고르면 그 계보만 진하게 되돌리고 나머지는 그대로.
+ * ~~올렸을 때 계보 밖을 0.2로 더 흐리기~~는 칩을 오갈 때마다 지도 전체가 깜빡여서 뺐다 (12-04, 대신 계보 칩이 떠오른다)
+ */
+const DIM = 0.45;
+const EDGE_OFF = 0.35;
+/** 구역 땅·이름표: 올린(고른) 구역이 아니면 이만큼 */
+const LAND_DIM = 0.5;
+/**
+ * 구역 이름표(알약): 글자 크기 · 좌우 여백 · 높이 · 땅 위쪽 끝에서 가운데까지 · 땅 끝에서 비울 폭.
+ * inset = 보이는 부분을 셀 때 지도 양끝에서 빼는 폭 (왼쪽 = 가장자리 화살표, 오른쪽 = 보기 패널)
+ */
+const LAND_TAG = { font: 11, padX: 9, height: 18, cy: 12, margin: 12, inset: { left: 56, right: FILTER_W } };
 
 type Props = {
   site: Site;
@@ -67,6 +85,8 @@ export function RiverMap({ site, lang, words, selected, onSelect }: Props) {
   const [filter, setFilter] = useState<MapFilterState>(ALL_ON);
   const shown = useMemo(() => applyFilter(site, filter), [site, filter]);
   const byId = useMemo(() => new Map(shown.nodes.map((n) => [n.id, n])), [shown]);
+  /** 흐르는 중 (끝 달이 없음) — 칩 오른쪽 끝을 열어 둔다 */
+  const ongoing = (id: string) => byId.get(id)?.period.to === undefined;
   const labels = useMemo(() => new Map(shown.nodes.map((n) => [n.id, chipLabel(n.text[lang].title)])), [shown, lang]);
   /** 노드마다 처음 쓴 기술 — 지금 보이는 노드 기준 (활동을 꺼도 프로젝트끼리 다시 센다) */
   const stacks = useMemo(() => (filter.stack ? firstStacks(shown.nodes) : new Map<string, string[]>()), [shown, filter.stack]);
@@ -74,9 +94,20 @@ export function RiverMap({ site, lang, words, selected, onSelect }: Props) {
     () =>
       layoutMap(shown, {
         now,
-        extent: (id) => Math.max(chipMinWidth(labels.get(id) ?? id), stackRowWidth(stacks.get(id) ?? [])) + 4,
+        extent: (id) => Math.max(chipWidth(labels.get(id) ?? id, 0, ongoing(id)), stackRowWidth(stacks.get(id) ?? [])) + 4,
       }),
     [shown, labels, stacks, now],
+  );
+  /** 그리는 칩: 이름(기간이 넉넉하면 더 길게)과 폭 — 칩과 緣 마스크가 같이 쓴다 */
+  const drawn = useMemo(
+    () =>
+      new Map(
+        layout.nodes.map((p) => {
+          const label = chipLabelIn(byId.get(p.id)?.text[lang].title ?? p.id, p.xEnd - p.x);
+          return [p.id, { label, width: chipWidth(label, p.xEnd - p.x, ongoing(p.id)) }];
+        }),
+      ),
+    [layout, byId, lang],
   );
   const counts = useMemo(
     () => ({
@@ -88,8 +119,11 @@ export function RiverMap({ site, lang, words, selected, onSelect }: Props) {
   );
 
   const scroller = useRef<HTMLDivElement>(null);
+  const chipMaskId = useId();
   const view = useSize(scroller);
   const edge = useEdgeScroll(scroller, { zone: EDGE_ZONE });
+  /** 잡아 끄는 중 — 칩이 마우스 밑을 지나갈 뿐이니 미리보기를 안 띄운다 */
+  const grab = useGrabScroll(scroller);
   const fade = Math.min(EDGE_FADE, edgeZoneWidth(view.width, EDGE_ZONE));
   /** 한 화면만큼(의 6할) 그쪽으로 — 가장자리 표시를 누르거나 키보드로 */
   const page = (dir: -1 | 1) => scroller.current?.scrollBy({ left: dir * scroller.current.clientWidth * 0.6, behavior: 'smooth' });
@@ -121,22 +155,18 @@ export function RiverMap({ site, lang, words, selected, onSelect }: Props) {
     const p = selected ? (layout.nodes.find((n) => n.id === selected) ?? layout.regions.find((r) => r.id === selected)) : undefined;
     if (!el || !p) return;
     const left = X(p.x);
-    const right = 'lane' in p ? left + chipWidth(labels.get(p.id) ?? p.id, p.xEnd - p.x) : X(p.xEnd);
+    const right = 'lane' in p ? left + (drawn.get(p.id)?.width ?? 0) : X(p.xEnd);
     const room = el.clientWidth - FILTER_W;
     if (left >= el.scrollLeft + 24 && right <= el.scrollLeft + room) return;
     el.scrollLeft = (left + right) / 2 - room / 2;
     // 고른 노드가 바뀔 때만 — 보기를 바꿀 땐 위 비율로 머문다
   }, [selected, width]);
 
-  // ── hover: 계보·미리보기는 바로, 작게보기는 SMALL_VIEW_DELAY_MS 뒤 그때 마우스 자리에 ──
+  // ── hover: 칩·구역 이름표·緣은 바로. 땅은 마우스가 든 곳만 센다 ──
   /** 올린 노드와 올린 자리 (미리보기는 거기서부터 마우스를 따라간다) */
   const [hover, setHover] = useState<{ id: string; x: number; y: number } | null>(null);
-  /** 작게보기가 뜬 노드와 자리 */
-  const [small, setSmall] = useState<{ id: string; x: number; y: number } | null>(null);
-  const timer = useRef(0);
-  const mouse = useRef({ x: 0, y: 0 });
   const canHover = useMemo(() => window.matchMedia('(hover: hover)').matches, []);
-  /** 키보드(Tab)로 온 포커스 — 그때만 작게보기를 바로 띄우고 고리를 두른다. :focus-visible은 Firefox가 SVG에 안 맞춰서 직접 센다 */
+  /** 키보드(Tab)로 온 포커스 — 그때만 미리보기를 칩 자리에 바로 띄우고 고리를 두른다. :focus-visible은 Firefox가 SVG에 안 맞춰서 직접 센다 */
   const [focused, setFocused] = useState<string | null>(null);
   const tabbed = useRef(false);
   useEffect(() => {
@@ -153,27 +183,75 @@ export function RiverMap({ site, lang, words, selected, onSelect }: Props) {
       window.removeEventListener('pointerdown', onPointer, true);
     };
   }, []);
-  const endHover = () => {
-    window.clearTimeout(timer.current);
-    setHover(null);
-    setSmall(null);
-  };
+  const endHover = () => setHover(null);
   /** 올린 緣(key = 'from→to')과 올린 자리 — 메모 말풍선은 거기서부터 마우스를 따라간다 */
   const [edgeHover, setEdgeHover] = useState<{ key: string; x: number; y: number } | null>(null);
   const edgeByKey = useMemo(() => new Map(shown.edges.map((e) => [`${e.from}→${e.to}`, e])), [shown]);
   /** 가장자리 스크롤로 지도가 흐르는 중 — 칩·선이 마우스 밑을 지나갈 뿐이니 아무것도 안 띄운다 */
   const flowing = (edge.moving === -1 && edge.canLeft) || (edge.moving === 1 && edge.canRight);
-  useEffect(() => () => window.clearTimeout(timer.current), []);
 
   const onScroll = () => {
     const el = scroller.current;
     if (!el) return;
     const max = el.scrollWidth - el.clientWidth;
     ratio.current = max > 0 ? el.scrollLeft / max : 1;
-    // 지도가 밀리면 칩이 마우스 밑에서 빠져나가니까 올리기는 처음부터
-    if (hover || small) endHover();
+    // 지도가 밀리면 칩이 마우스 밑에서 빠져나가니까 올리기는 처음부터. 든 땅은 마우스 자리에서 다시 센다
+    if (hover) endHover();
     if (edgeHover) setEdgeHover(null);
+    if (pointer.current) enterLand(landAt(pointer.current.x, pointer.current.y));
+    placeTags();
   };
+
+  // ── 구역 땅 · 이름표 ──
+  const lands: LandBox[] = layout.regions.map((r) => {
+    const k = maxDepth - r.depth;
+    const pad = { top: LAND_PAD.top + k * LAND_PAD.topStep, bottom: padBottom + k * LAND_PAD.bottomStep };
+    return {
+      id: r.id,
+      title: byId.get(r.id)?.text[lang].title ?? r.id,
+      x: X(r.x) - 10,
+      y: Y(r.laneTop) - pad.top,
+      w: X(r.xEnd) - X(r.x) + 20,
+      h: Y(r.laneBottom) - Y(r.laneTop) + pad.top + pad.bottom,
+      inner: r.depth >= 2,
+    };
+  });
+  /** 마우스가 든 땅 (겹치면 위에 그려진 안쪽). 칩·緣 위여도 땅 안이면 든 것 — 그래서 칩 사이를 지나도 안 깜빡인다 */
+  const [inLand, setInLand] = useState<string | null>(null);
+  const inLandNow = useRef<string | null>(null);
+  const enterLand = (id: string | null) => {
+    if (id === inLandNow.current) return;
+    inLandNow.current = id;
+    setInLand(id);
+  };
+  /** 마우스 화면 좌표 (지도 위에 있을 때만) */
+  const pointer = useRef<{ x: number; y: number } | null>(null);
+  const svg = useRef<SVGSVGElement>(null);
+  const landAt = (cx: number, cy: number) => {
+    const b = svg.current?.getBoundingClientRect();
+    if (!b) return null;
+    const [px, py] = [cx - b.left, cy - b.top];
+    return lands.findLast((l) => px >= l.x && px <= l.x + l.w && py >= l.y && py <= l.y + l.h)?.id ?? null;
+  };
+  /**
+   * 이름표를 땅에서 지금 보이는 부분의 가운데로 (땅 양끝 안에서). 스크롤마다 다시 그리지 않고 DOM 위치만 옮긴다.
+   * 땅이 다 보이면 그냥 땅 가운데
+   */
+  const tags = useRef<SVGGElement>(null);
+  const placeTags = () => {
+    const el = scroller.current;
+    if (!el || !tags.current) return;
+    const lo = el.scrollLeft + LAND_TAG.inset.left;
+    const hi = el.scrollLeft + el.clientWidth - LAND_TAG.inset.right;
+    for (const g of tags.current.children) {
+      const { x, w, tw } = (g as SVGGElement).dataset;
+      const [left, right, half] = [Number(x), Number(x) + Number(w), Number(tw) / 2 + LAND_TAG.margin];
+      const mid = (Math.max(left, lo) + Math.min(right, hi)) / 2;
+      const cx = right - left < half * 2 ? (left + right) / 2 : Math.min(right - half, Math.max(left + half, mid));
+      g.setAttribute('transform', `translate(${cx},0)`);
+    }
+  };
+  useLayoutEffect(placeTags);
 
   const lit = hover?.id ?? selected ?? null;
   /** 아무것도 안 골랐을 때 진하게 남길 것: 대표작들의 계보 */
@@ -183,20 +261,26 @@ export function RiverMap({ site, lang, words, selected, onSelect }: Props) {
   }, [shown]);
   /** 올린 緣 (노드를 올리고 있으면 그쪽이 먼저) */
   const litEdge = !hover && edgeHover ? edgeByKey.get(edgeHover.key) : undefined;
-  /** 진하게 남길 노드: 올린 緣의 두 끝, 올리거나 고른 노드의 계보 전체 (구역이면 품은 것 전부). 없으면 대표작 계보 */
-  const related = useMemo(
-    () => (litEdge ? new Set([litEdge.from, litEdge.to]) : lit && byId.has(lit) ? lineage(shown, lit) : featured),
-    [shown, byId, lit, litEdge, featured],
+  /** 지금 보는 것: 올린 緣의 두 끝, 올리거나 고른 노드의 계보 전체 (구역이면 품은 것 전부). 없으면 null */
+  const focus = useMemo(
+    () => (litEdge ? new Set([litEdge.from, litEdge.to]) : lit && byId.has(lit) ? lineage(shown, lit) : null),
+    [shown, byId, lit, litEdge],
   );
-  const dim = (id: string) => related !== null && !related.has(id);
-  /** 緣 진하기: 올린 緣 → 진하게. 계보 밖 → 흐리게. 노드를 올리거나 골라서 생긴 계보 안 → 진하게 */
+  /** 흐린 칩: 대표작 계보 밖이고 지금 보는 것도 아닌 것 */
+  const dim = (id: string) => featured !== null && !featured.has(id) && !focus?.has(id);
+  /** 떠오르는 칩: 지금 보는 계보 (올린·고른 칩 자신은 빼고 — 그건 눌리거나 고리를 두른다) */
+  const lifted = (id: string) => !!focus?.has(id) && id !== lit;
+  /** 구역 땅·이름표: 그 구역을 올리거나 골랐을 때만 진하게 */
+  const landFaded = (id: string) => !focus?.has(id);
+  /** 緣 진하기: 올린 緣 · 지금 보는 계보 안 → 진하게. 그 밖은 처음 상태 그대로 (대표작 계보 밖은 흐리게) */
   const edgeState = (key: string, e: PlacedEdge): 'idle' | 'on' | 'off' => {
-    if (litEdge && edgeHover?.key === key) return 'on';
-    if (related === null) return 'idle';
-    if (!related.has(e.from) || !related.has(e.to)) return 'off';
-    return lit ? 'on' : 'idle';
+    if (litEdge) return edgeHover?.key === key ? 'on' : featuredEdge(e);
+    if (focus?.has(e.from) && focus.has(e.to)) return 'on';
+    return featuredEdge(e);
   };
+  const featuredEdge = (e: PlacedEdge) => (featured && (!featured.has(e.from) || !featured.has(e.to)) ? 'off' : 'idle');
 
+  /** 누를 수 있는 것 (칩 · 구역 이름표) */
   const pressable = (id: string) => ({
     role: 'button',
     tabIndex: 0,
@@ -213,25 +297,15 @@ export function RiverMap({ site, lang, words, selected, onSelect }: Props) {
       }
     },
     onMouseEnter: (e: MouseEvent) => {
-      if (!canHover || flowing) return;
-      mouse.current = { x: e.clientX, y: e.clientY };
-      setHover({ id, ...mouse.current });
-      setSmall(null);
-      window.clearTimeout(timer.current);
-      timer.current = window.setTimeout(() => setSmall({ id, ...mouse.current }), SMALL_VIEW_DELAY_MS);
-    },
-    onMouseMove: (e: MouseEvent) => {
-      mouse.current = { x: e.clientX, y: e.clientY };
+      if (canHover && !flowing && !grab.current) setHover({ id, x: e.clientX, y: e.clientY });
     },
     onMouseLeave: endHover,
     // Tab으로 왔을 때만 바로 띄운다 (마우스로 눌러 생긴 포커스·모달 닫고 돌아온 포커스는 아님)
     onFocus: (e: FocusEvent<Element>) => {
       if (!tabbed.current) return;
       const r = e.currentTarget.getBoundingClientRect();
-      const at = { id, x: r.left + 8, y: r.top + CHIP.height };
       setFocused(id);
-      setHover(at);
-      setSmall(at);
+      setHover({ id, x: r.left + 8, y: r.top + CHIP.height });
     },
     onBlur: () => {
       setFocused(null);
@@ -239,59 +313,77 @@ export function RiverMap({ site, lang, words, selected, onSelect }: Props) {
     },
   });
 
-  /** 작게보기가 뜨면 미리보기는 걷는다 */
-  const previewNode = hover && !small ? byId.get(hover.id) : undefined;
-  const smallNode = small ? byId.get(small.id) : undefined;
+  const previewNode = hover ? byId.get(hover.id) : undefined;
 
   return (
     <>
       <div ref={scroller} onScroll={onScroll} className="map-scroll absolute inset-0 overflow-x-auto overflow-y-auto overscroll-x-contain">
-        <svg width={width} height={height} className="block select-none" aria-label={words.mapLabel}>
+        <svg
+          ref={svg}
+          width={width}
+          height={height}
+          className="block select-none"
+          aria-label={words.mapLabel}
+          onPointerMove={(e) => {
+            if (e.pointerType !== 'mouse') return;
+            pointer.current = { x: e.clientX, y: e.clientY };
+            enterLand(landAt(e.clientX, e.clientY));
+          }}
+          onPointerLeave={() => {
+            pointer.current = null;
+            enterLand(null);
+          }}
+        >
           <TimeRuler layout={layout} X={X} height={height} now={words.now} />
 
           {/* 구역 = 땅. 바깥부터 그려서 안쪽(한 톤 진한 땅)이 위에 */}
-          {layout.regions.map((r) => {
-            const k = maxDepth - r.depth;
-            return (
-              <Land
-                key={r.id}
-                region={r}
-                title={byId.get(r.id)?.text[lang].title ?? r.id}
-                pad={{ top: LAND_PAD.top + k * LAND_PAD.topStep, bottom: padBottom + k * LAND_PAD.bottomStep }}
-                X={X}
-                Y={Y}
-                on={lit === r.id}
-                faded={dim(r.id)}
-                pressable={pressable(r.id)}
-              />
-            );
-          })}
+          {lands.map((l) => (
+            <Land key={l.id} land={l} on={lit === l.id} near={inLand === l.id} faded={landFaded(l.id)} />
+          ))}
 
-          {/* 緣 — 칩 밑으로 지나가게 칩보다 먼저 */}
-          {layout.edges.map((e) => {
-            const key = `${e.from}→${e.to}`;
-            return (
-              <EdgeLine
-                key={key}
-                edge={e}
-                X={X}
-                Y={Y}
-                rowH={rowH}
-                state={edgeState(key, e)}
-                onEnter={(m) => {
-                  if (canHover && !flowing) setEdgeHover({ key, x: m.clientX, y: m.clientY });
-                }}
-                onLeave={() => setEdgeHover((cur) => (cur?.key === key ? null : cur))}
-              />
-            );
-          })}
+          {/*
+            緣 — 칩 밑으로 지나가게 칩보다 먼저. 칩(과 처음 쓴 기술 줄) 자리는 마스크로 지운다:
+            흐린 칩은 반투명이라 그냥 두면 밑으로 지나가는 선이 글자 위로 비친다. 불투명한 칩은 원래 가리므로 모습이 같다
+          */}
+          <mask id={chipMaskId} maskUnits="userSpaceOnUse" x={0} y={0} width={width} height={height}>
+            <rect width={width} height={height} fill="white" />
+            {layout.nodes.map((p) => {
+              const w = drawn.get(p.id)!.width;
+              const found = stacks.get(p.id);
+              return (
+                <g key={p.id} transform={`translate(${X(p.x)},${Y(p.lane)})`} fill="black">
+                  <rect x={0} y={-CHIP.height / 2} width={w} height={CHIP.height + CHIP.depth} rx={CHIP.radius} />
+                  {found && <rect x={0} y={STACK_ROW_Y - STACK.height / 2} width={stackRowWidth(found)} height={STACK.height} rx={STACK.radius} />}
+                </g>
+              );
+            })}
+          </mask>
+          <g mask={`url(#${chipMaskId})`}>
+            {layout.edges.map((e) => {
+              const key = `${e.from}→${e.to}`;
+              return (
+                <EdgeLine
+                  key={key}
+                  edge={e}
+                  X={X}
+                  Y={Y}
+                  rowH={rowH}
+                  state={edgeState(key, e)}
+                  offOpacity={EDGE_OFF}
+                  onEnter={(m) => {
+                    if (canHover && !flowing && !grab.current) setEdgeHover({ key, x: m.clientX, y: m.clientY });
+                  }}
+                  onLeave={() => setEdgeHover((cur) => (cur?.key === key ? null : cur))}
+                />
+              );
+            })}
+          </g>
 
           {/* 노드 = 기간만큼 늘어난 칩 + 처음 쓴 기술 */}
           {layout.nodes.map((p) => {
             const n = byId.get(p.id)!;
-            const label = labels.get(p.id) ?? p.id;
+            const { label, width: chipW } = drawn.get(p.id)!;
             const found = stacks.get(p.id);
-            const chipW = chipWidth(label, p.xEnd - p.x);
             return (
               <g
                 key={p.id}
@@ -305,19 +397,26 @@ export function RiverMap({ site, lang, words, selected, onSelect }: Props) {
                   label={label}
                   width={chipW}
                   period={p.xEnd - p.x}
+                  open={ongoing(p.id)}
                   ring={selected === p.id || focused === p.id}
-                  charging={hover?.id === p.id && focused !== p.id && SMALL_VIEW_DELAY_MS}
+                  lift={lifted(p.id)}
                   below={found && { width: stackRowWidth(found), height: STACK_ROW_BELOW }}
                 />
                 {found && <StackRow names={found} label={words.filter.stack} />}
               </g>
             );
           })}
+
+          {/* 구역 이름표 — 칩보다 위에 (칩 마우스 범위가 이름표 아래쪽을 덮지 않게). 자리는 placeTags가 */}
+          <g ref={tags}>
+            {lands.map((l) => (
+              <LandTag key={l.id} land={l} on={lit === l.id} near={inLand === l.id} faded={landFaded(l.id)} pressable={pressable(l.id)} />
+            ))}
+          </g>
         </svg>
       </div>
 
       {previewNode && hover && <HoverPreview node={previewNode} lang={lang} words={words} x={hover.x} y={hover.y} />}
-      {smallNode && small && <SmallView node={smallNode} lang={lang} words={words} x={small.x} y={small.y} />}
       {litEdge && edgeHover && (
         <EdgeTip
           edge={litEdge}
@@ -332,6 +431,7 @@ export function RiverMap({ site, lang, words, selected, onSelect }: Props) {
 
       <EdgeHint side="left" width={fade} show={edge.canLeft} active={edge.moving === -1} label={words.earlier} onPress={() => page(-1)} />
       <EdgeHint side="right" width={fade} show={edge.canRight} active={edge.moving === 1} label={words.later} onPress={() => page(1)} />
+      <MapScrollbar scroller={scroller} />
       <MapFilter value={filter} onChange={setFilter} counts={counts} words={words} />
     </>
   );
@@ -408,40 +508,65 @@ function TimeRuler({ layout, X, height, now }: { layout: ReturnType<typeof layou
   );
 }
 
+/** 구역 땅의 자리 (SVG 좌표) — 땅 · 이름표 · 마우스가 든 땅 찾기가 같이 쓴다 */
+type LandBox = { id: string; title: string; x: number; y: number; w: number; h: number; inner: boolean };
+
 type LandProps = {
-  region: PlacedRegion;
-  title: string;
-  pad: { top: number; bottom: number };
-  X(x: number): number;
-  Y(lane: number): number;
+  land: LandBox;
+  /** 이름표를 올리거나 골랐다 — 진한 테두리 */
   on: boolean;
+  /** 마우스가 이 땅 안에 있다 — 옅은 테두리 */
+  near: boolean;
   faded: boolean;
-  pressable: object;
 };
 
-/** 구역 땅: 평평한 옅은 면. 안쪽 구역은 한 톤 진하게. 이름(누르면 구역 모달)은 왼쪽 위 */
-function Land({ region: r, title, pad, X, Y, on, faded, pressable }: LandProps) {
-  const x = X(r.x) - 10;
-  const y = Y(r.laneTop) - pad.top;
-  const w = X(r.xEnd) - X(r.x) + 20;
-  const h = Y(r.laneBottom) - Y(r.laneTop) + pad.top + pad.bottom;
-  const inner = r.depth >= 2;
+/** 구역 땅: 평평한 옅은 면, 안쪽 구역은 한 톤 진하게. 배경일 뿐 누를 수 없다 (손잡이는 LandTag) */
+function Land({ land: l, on, near, faded }: LandProps) {
   return (
-    <g className="transition-opacity duration-200" opacity={faded ? 0.5 : 1}>
-      <rect
-        x={x}
-        y={y}
-        width={w}
-        height={h}
-        rx={18}
-        className={`${inner ? 'fill-surface-deep' : 'fill-surface'} ${on ? 'stroke-ink' : 'stroke-none'}`}
-        strokeWidth={1.25}
-      />
+    <rect
+      x={l.x}
+      y={l.y}
+      width={l.w}
+      height={l.h}
+      rx={18}
+      strokeWidth={1.25}
+      opacity={faded ? LAND_DIM : 1}
+      className={`transition-opacity duration-200 ${l.inner ? 'fill-surface-deep' : 'fill-surface'} ${
+        on ? 'stroke-ink' : near ? 'stroke-ink/30' : 'stroke-none'
+      }`}
+    />
+  );
+}
+
+/**
+ * 구역 이름표(알약) — 구역의 손잡이. 올리면 미리보기 + 품은 것만 진하게, 누르면 구역 크게보기.
+ * 가로 자리(transform)는 RiverMap placeTags가 정한다 (여기선 가운데 = 0). data-* = 그때 쓰는 땅 양끝·이름표 폭
+ */
+function LandTag({ land: l, on, near, faded, pressable }: LandProps & { pressable: object }) {
+  const tw = textWidth(l.title, LAND_TAG.font) + LAND_TAG.padX * 2;
+  const cy = l.y + LAND_TAG.cy;
+  const h = LAND_TAG.height;
+  return (
+    <g data-x={l.x} data-w={l.w} data-tw={tw} opacity={faded ? LAND_DIM : 1} className="transition-opacity duration-200">
       <g {...pressable} className="cursor-pointer outline-none">
-        {/* 이름 글자만으론 마우스 범위가 너무 좁아서 둘레로 넉넉히 */}
-        <rect x={x + 6} y={y + 3} width={textWidth(title, 11) + 16} height={20} rx={10} fill="transparent" />
-        <text x={x + 14} y={y + 17} className={`text-[11px] font-semibold ${on ? 'fill-ink' : 'fill-ink-faint hover:fill-ink-soft'}`}>
-          {title}
+        <rect
+          x={-tw / 2}
+          y={cy - h / 2}
+          width={tw}
+          height={h}
+          rx={h / 2}
+          strokeWidth={1}
+          className={`fill-paper ${on ? 'stroke-ink' : near ? 'stroke-ink-faint' : 'stroke-line'}`}
+        />
+        <text
+          x={0}
+          y={cy + 0.5}
+          textAnchor="middle"
+          dominantBaseline="central"
+          fontSize={LAND_TAG.font}
+          className={`font-semibold ${on || near ? 'fill-ink' : 'fill-ink-mute'}`}
+        >
+          {l.title}
         </text>
       </g>
     </g>
@@ -454,6 +579,8 @@ type EdgeProps = {
   Y(lane: number): number;
   rowH: number;
   state: 'idle' | 'on' | 'off';
+  /** 'off'일 때 투명도 */
+  offOpacity: number;
   onEnter(e: MouseEvent): void;
   onLeave(): void;
 };
@@ -465,7 +592,7 @@ const EDGE_HIT = 12;
  * 緣 한 가닥. 같은 줄은 곧게, 사이에 남이 있으면 넘어가는 호, 갈래·병합은 곡선, 파생은 점선.
  * 위에 같은 모양의 투명한 굵은 선을 겹쳐 마우스를 받는다 (칩보다 먼저 그려서 칩 위에선 칩이 이긴다)
  */
-function EdgeLine({ edge: e, X, Y, rowH, state, onEnter, onLeave }: EdgeProps) {
+function EdgeLine({ edge: e, X, Y, rowH, state, offOpacity, onEnter, onLeave }: EdgeProps) {
   const [x1, y1, x2, y2] = [X(e.x1), Y(e.lane1), X(e.x2), Y(e.lane2)];
   const far = e.shape === 'branch' && x2 - x1 > 240;
   const d =
@@ -484,7 +611,7 @@ function EdgeLine({ edge: e, X, Y, rowH, state, onEnter, onLeave }: EdgeProps) {
         strokeLinecap="round"
         strokeDasharray={e.kind === 'spawn' ? '4 3' : undefined}
         className={`pointer-events-none transition-opacity duration-200 ${cls}`}
-        opacity={state === 'off' ? 0.15 : 1}
+        opacity={state === 'off' ? offOpacity : 1}
       />
       <path d={d} fill="none" stroke="transparent" strokeWidth={EDGE_HIT} pointerEvents="stroke" onMouseEnter={onEnter} onMouseLeave={onLeave} />
     </g>

@@ -66,6 +66,7 @@ export function MapFilter({ value, onChange, counts, words }: Props) {
     { key: 'featured', mark: <ChipSample kind="featured" />, label: words.kinds.featured },
     { key: 'unfinished', mark: <ChipSample kind="unfinished" />, label: words.kinds.unfinished },
     { key: 'period', mark: <ChipSample kind="project" bar={13} />, label: t.period },
+    { key: 'ongoing', mark: <ChipSample kind="project" open />, label: t.ongoing },
     {
       key: 'region',
       mark: (

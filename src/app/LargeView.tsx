@@ -20,7 +20,7 @@ type Props = {
  * 크게보기 — 노드를 누르면 뜨는 모달 (<dialog>: 포커스 가두기 · Esc · 닫으면 포커스 되돌리기를 브라우저가 한다).
  * 끝낸 프로젝트 = 주소 /<base>/<id> + 본문까지. 활동·미완·구역 = 주소 없이, 앞뒤 흐름까지.
  * 바깥(어두운 곳)을 눌러도, 뒤로가기로도 닫힌다.
- * (미리보기 · 작게보기는 지도 쪽: map/HoverPreview.tsx · map/SmallView.tsx)
+ * (미리보기는 지도 쪽: map/HoverPreview.tsx)
  */
 export function LargeView({ node, site, byId, lang, words, onClose, onSelect }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);

@@ -254,7 +254,10 @@
       "period": {
         "from": "2022-04",
         "to": "2022-05"
-      }
+      },
+      "stack": [
+        "Python"
+      ]
     },
     {
       "id": "llm-dictionary-expansion",
@@ -380,6 +383,9 @@
         "from": "2022-06",
         "to": "2022-11"
       },
+      "stack": [
+        "MySQL"
+      ],
       "links": {
         "paper": "https://www.dbpia.co.kr/journal/articleDetail?nodeId=NODE11184002"
       }

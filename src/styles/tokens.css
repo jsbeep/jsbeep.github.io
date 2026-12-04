@@ -4,7 +4,8 @@
   --color-paper: #ffffff; /* 바탕 */
   --color-ink: #18181b; /* 글자 · 대표작 칩 */
   --color-ink-soft: #52525b;
-  --color-ink-faint: #a1a1aa;
+  --color-ink-mute: #66666e; /* 글자로 쓰는 가장 옅은 회색 — 흰 바탕 5.7:1 · 구역 땅 4.7:1 이상 (접근성 기준 4.5:1) */
+  --color-ink-faint: #a1a1aa; /* 장식·테두리용. 글자로 쓰면 대비 2.6:1 */
   --color-line: #e4e4e7; /* 테두리 · 구분선 */
   --color-surface: #f4f4f5; /* 옅은 면 — 활동 칩 · 바깥 구역 땅 */
   --color-surface-deep: #e9e9ec; /* 안쪽 구역 땅 (한 층 진하게) */
