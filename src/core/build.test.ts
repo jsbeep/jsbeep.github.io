@@ -30,7 +30,7 @@ describe('build', () => {
       { from: 'b', to: 'c' },
       { from: 'a', to: 'c' },
     ]);
-    m.texts.ko.c = text('C', { body: '## 因\n\n**굵게**', took: { a: '가져온 것' } });
+    m.texts.ko.c = text('C', { body: '## 왜\n\n**굵게**', took: { a: '가져온 것' } });
     const { site, issues } = build(m);
     const c = site.nodes.find((n) => n.id === 'c')!;
     expect(site.nodes.map((n) => n.id)).toEqual(['a', 'b', 'c']);

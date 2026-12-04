@@ -6,10 +6,10 @@ took:
   rotary-dial: GitHub Pages 정적 배포
 ---
 
-## 因
+## 왜
 
 
 ## 만든 것
 
 
-## 果
+## 남은 것

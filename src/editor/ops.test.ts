@@ -7,7 +7,7 @@ const empty = (): ContentModel => ({ graph: { nodes: [], edges: [] }, texts: emp
 describe('에디터 변경', () => {
   it('노드를 더하면 ko 글 뼈대가 생기고, 지워도 글은 남는다', () => {
     let m = addNode(empty(), 'a', '2026-01');
-    expect(m.texts.ko.a.body).toContain('因');
+    expect(m.texts.ko.a.body).toContain('## 왜');
     m = removeNode(connect(addNode(m, 'b', '2026-02'), 'a', 'b'), 'a');
     expect(m.graph.nodes.map((n) => n.id)).toEqual(['b']);
     expect(m.graph.edges).toEqual([]);

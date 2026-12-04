@@ -1,6 +1,8 @@
 import { StrictMode, Suspense, lazy } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './app/App';
+// 글꼴: Pretendard 가변 글꼴. 글자 묶음(unicode-range)별로 쪼개져 있어서 화면에 나온 글자 조각만 받는다
+import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
 import './styles/index.css';
 
 /**

@@ -6,10 +6,10 @@ took:
   rotary-dial: zustand 상태관리, framer-motion
 ---
 
-## 因
+## 왜
 
 
 ## 만든 것
 
 
-## 果
+## 남은 것

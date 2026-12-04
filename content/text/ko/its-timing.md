@@ -5,10 +5,10 @@ took:
   calcularm: Expo·React Native로 앱을 만드는 흐름
 ---
 
-## 因
+## 왜
 
 
 ## 만든 것
 
 
-## 果
+## 남은 것

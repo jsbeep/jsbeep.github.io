@@ -21,8 +21,8 @@ export const CHIP = {
   press: 1.5,
   padX: 11,
   fontSize: 12.5,
-  /** 이름 최대 폭 (한글 글자 수). 넘으면 … */
-  labelMax: 14,
+  /** 이름 최대 폭 (em — map/text.ts 어림 단위, 한글 14자쯤). 넘으면 … */
+  labelMax: 12.2,
   /**
    * 마우스가 '올린' 걸로 치는 범위 — 칩 둘레로 가로·세로 이만큼 더.
    * 줄 간격(RiverMap ROW_H)의 빈틈보다 작게: 위아래 칩 범위가 겹치지 않도록

@@ -6,10 +6,10 @@ took:
   mongolive-legacy: changeStream-websocket 클라이언트 경로 구독 기반 MongoDB 실시간 감시
 ---
 
-## 因
+## 왜
 
 
 ## 만든 것
 
 
-## 果
+## 남은 것

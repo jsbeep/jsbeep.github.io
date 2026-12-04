@@ -9,7 +9,7 @@ describe('md ⇄ 글', () => {
       context: '캡스톤디자인',
       role: '부팀장 — 웹부터 하드웨어까지',
       took: { 'json-explorer': '밀러 컬럼', 'mongolive-legacy': 'changeStream' },
-      body: '## 因\n\n왜 만들었나',
+      body: '## 왜\n\n왜 만들었나',
     });
     const { text, problems } = parseText(raw);
     expect(problems).toEqual([]);

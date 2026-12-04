@@ -18,6 +18,7 @@
   --color-indigo: #2e4766;
   --color-moss: #5f6b48;
 
-  --font-sans: 'Pretendard', 'Noto Sans KR', system-ui, sans-serif;
+  /* Pretendard Variable = main.tsx에서 싣는 웹 글꼴. 못 받으면 기기 글꼴 */
+  --font-sans: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, 'Noto Sans KR', sans-serif;
   --font-serif: 'Noto Serif KR', 'Nanum Myeongjo', serif; /* 에디터에 남은 곳만 */
 }

@@ -5,10 +5,10 @@ took:
   study-room-kiosk: Firestore의 실시간 감지·패널 UI — MongoDB에서도 쓰고 싶어서 시작
 ---
 
-## 因
+## 왜
 
 
 ## 만든 것
 
 
-## 果
+## 남은 것

@@ -6,10 +6,10 @@ took:
   json-explorer: 컬럼 애니메이션 · goSibling 탐색 패턴
 ---
 
-## 因
+## 왜
 
 
 ## 만든 것
 
 
-## 果
+## 남은 것

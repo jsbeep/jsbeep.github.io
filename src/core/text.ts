@@ -7,7 +7,7 @@ const FRONT = /^---\r?\n(?:([\s\S]*?)\r?\n)?---[ \t]*(?:\r?\n|$)/;
 
 /** 새 노드 본문 뼈대: 왜 시작했나 / 내가 한 일과 결정 / 결과와 다음으로 가져간 것 */
 export const BODY_TEMPLATE: Record<Lang, string> = {
-  ko: '## 因\n\n\n## 만든 것\n\n\n## 果\n',
+  ko: '## 왜\n\n\n## 만든 것\n\n\n## 남은 것\n',
   en: '## Why\n\n\n## What I built\n\n\n## What came of it\n',
 };
 
