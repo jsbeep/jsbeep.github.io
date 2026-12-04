@@ -221,4 +221,32 @@ describe('지도 배치', () => {
     expect(at('goal').reach).toBe(2); // 병합은 영향에서 뺀다 (goal→tool→builder)
     expect(at('builder').reach).toBe(0);
   });
+
+  it('고정한 노드는 그 줄에 (구역 규칙·가운데 맞춤보다 먼저), 하류는 따라오고 남은 비켜 간다', () => {
+    const nodes = [
+      node('school', '2022-01', '2023-12', { kind: 'region' }),
+      node('lab', '2022-01', '2023-12', { kind: 'region' }),
+      node('p1', '2022-03', '2022-06'),
+      node('p2', '2022-03', '2022-06'),
+      node('p3', '2022-03', '2022-06'),
+      node('r1', '2025-01', '2025-03', { lane: 5 }),
+      node('r1-next', '2025-05'),
+      node('r2', '2025-01', '2025-03'),
+      node('q', '2022-04', '2022-05', { lane: 0 }),
+      node('in-lab', '2022-04', '2022-05', { lane: 2 }),
+    ];
+    const edges = [
+      { from: 'school', to: 'lab' },
+      ...['p1', 'p2', 'p3', 'in-lab'].map((to) => ({ from: 'lab', to })),
+      { from: 'r1', to: 'r1-next' },
+    ];
+    const l = layoutMap({ nodes, edges }, opts);
+    const lane = lanes(l);
+    expect(lane.r1).toBe(5); // 가운데 맞춤도 안 옮긴다
+    expect(lane['r1-next']).toBe(5); // 하류는 이어 잡는다
+    expect(lane['in-lab']).toBe(2); // 깊은 구역 노드도 고정이 이긴다 (위쪽 규칙 무시)
+    expect(lane.q).toBe(0);
+    expect(new Set([lane.p1, lane.p2, lane.p3, lane.q, lane['in-lab']]).size).toBe(5); // 같은 때 남은 다른 줄로
+    expect(l.laneBottom).toBeGreaterThanOrEqual(5);
+  });
 });

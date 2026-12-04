@@ -87,7 +87,7 @@ const en: Words = {
   stacks: { title: 'Main stack', used: (n: number) => `used in ${n}`, recent: 'Latest:', others: 'Also' },
   toMap: 'See the map',
   featuredLabel: 'Featured',
-  resume: 'Résumé (PDF)',
+  resume: 'Resume (PDF)',
   blog: 'Blog',
   newTab: 'opens in a new tab',
   copyEmail: 'Copy email address',

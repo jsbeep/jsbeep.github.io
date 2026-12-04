@@ -1,11 +1,16 @@
-/* React Flow 기본색을 종이·먹 토큰으로 (에디터에서만 불러옴) */
+/* React Flow 기본색을 흰 바탕 · 단색 토큰으로 (에디터에서만 불러옴, 12-04 심플 모던) */
 .editor-canvas .react-flow {
   --xy-background-color-default: var(--color-paper);
-  --xy-background-pattern-color-default: color-mix(in srgb, var(--color-ink) 18%, transparent);
-  --xy-edge-stroke-default: var(--color-indigo);
-  --xy-edge-stroke-selected-default: var(--color-seal);
-  --xy-handle-background-color-default: var(--color-indigo);
+  --xy-edge-stroke-default: var(--color-ink-faint);
+  --xy-edge-stroke-selected-default: var(--color-ink);
+  --xy-handle-background-color-default: var(--color-ink);
   --xy-handle-border-color-default: var(--color-paper);
-  --xy-connectionline-stroke-default: var(--color-seal);
+  --xy-connectionline-stroke-default: var(--color-ink);
   --xy-controls-button-background-color-default: var(--color-paper);
+}
+
+/* 체크박스 · 라디오: 브라우저 파랑 대신 먹색 */
+.editor-root input[type='checkbox'],
+.editor-root input[type='radio'] {
+  accent-color: var(--color-ink);
 }

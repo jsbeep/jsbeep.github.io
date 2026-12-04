@@ -30,7 +30,7 @@ export function MediaSection({ id, files, used, upload, insert }: Props) {
         돼요.
       </p>
       {names.length > 0 && (
-        <ul className="divide-y divide-ink/10 rounded-[3px] border border-ink/15">
+        <ul className="divide-y divide-line rounded-lg border border-line">
           {names.map((name) => {
             const info = files![name];
             const kind = mediaKind(name);

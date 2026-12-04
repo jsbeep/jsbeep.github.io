@@ -3,8 +3,9 @@ import { LANGS, type Lang } from '../core/model';
 
 /** 에디터 공용 작은 부품들 */
 
-const INPUT =
-  'w-full rounded-[3px] border border-ink/20 bg-white/50 px-2 py-1 focus:border-indigo focus:outline-none disabled:opacity-40';
+/** 글 칸 — 흰 바탕 · 둥근 모서리 · 옅은 테두리, 올리면 한 톤, 쓰는 중이면 먹색 테두리 + 옅은 고리 (12-04 심플 모던) */
+export const INPUT =
+  'w-full rounded-lg border border-line bg-paper px-3 py-2 text-sm text-ink placeholder:text-ink-faint transition-[border-color,box-shadow] hover:border-ink-faint focus:border-ink focus:ring-3 focus:ring-ink/8 focus:outline-none disabled:bg-surface disabled:opacity-60';
 
 type FieldProps = {
   label: string;
@@ -22,7 +23,7 @@ type FieldProps = {
 };
 
 export function Field({ label, value, onChange, rows, mono, type = 'text', placeholder, options, onFiles }: FieldProps) {
-  const cls = `${INPUT} ${mono ? 'font-mono text-[12px] leading-relaxed' : ''}`;
+  const cls = `${INPUT} ${rows ? 'resize-y leading-relaxed' : ''} ${mono ? 'font-mono text-[12.5px] leading-relaxed' : ''}`;
   const listId = useId();
   const takeFiles = (files: FileList, e: { preventDefault(): void; currentTarget: HTMLTextAreaElement }) => {
     if (!onFiles || !files.length) return;
@@ -31,7 +32,7 @@ export function Field({ label, value, onChange, rows, mono, type = 'text', place
   };
   return (
     <label className="block">
-      <span className="mb-1 block text-xs text-ink-soft">{label}</span>
+      <span className="mb-1.5 block text-xs font-medium text-ink-soft">{label}</span>
       {rows ? (
         <textarea
           className={cls}
@@ -82,7 +83,7 @@ export function MonthInput({ value, onChange, disabled }: { value: string; onCha
 export function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="space-y-2">
-      <h3 className="font-serif text-xs tracking-widest text-ink-faint">{title}</h3>
+      <h3 className="text-xs font-semibold text-ink-mute">{title}</h3>
       {children}
     </section>
   );
@@ -90,12 +91,12 @@ export function Section({ title, children }: { title: string; children: ReactNod
 
 export function LangTabs({ value, onChange }: { value: Lang; onChange(lang: Lang): void }) {
   return (
-    <div className="flex gap-1">
+    <div className="flex gap-0.5 rounded-full border border-line p-0.5">
       {LANGS.map((lang) => (
         <button
           key={lang}
           onClick={() => onChange(lang)}
-          className={`rounded-[3px] px-2 py-0.5 text-xs ${lang === value ? 'bg-ink text-paper' : 'text-ink-soft hover:bg-ink/5'}`}
+          className={`rounded-full px-3 py-0.5 text-xs font-medium transition-colors ${lang === value ? 'bg-ink text-paper' : 'text-ink-soft hover:text-ink'}`}
         >
           {lang}
         </button>
@@ -119,8 +120,8 @@ export function Button({
     <button
       onClick={onClick}
       disabled={disabled}
-      className={`rounded-[3px] border px-2.5 py-1 disabled:opacity-40 ${
-        strong ? 'border-seal text-seal' : 'border-ink/20 hover:bg-ink/5'
+      className={`rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-40 ${
+        strong ? 'border-ink bg-ink text-paper hover:bg-ink/85' : 'border-line bg-paper text-ink hover:border-ink-faint hover:bg-surface'
       }`}
     >
       {children}

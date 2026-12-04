@@ -14,7 +14,6 @@
         "from": "2026-07",
         "to": "2026-07"
       },
-      "lane": 9,
       "team": 1,
       "links": {
         "demo": "https://jsbeep.github.io/advanced-notion-export/",
@@ -70,7 +69,6 @@
         "from": "2026-07",
         "to": "2026-07"
       },
-      "lane": 6,
       "team": 1,
       "links": {
         "repo": "https://github.com/jsbeep/blog-explorer"
@@ -83,7 +81,6 @@
         "from": "2025-03",
         "to": "2025-04"
       },
-      "lane": 2,
       "team": 1,
       "stack": [
         "React Native",
@@ -100,15 +97,13 @@
       "period": {
         "from": "2022-06",
         "to": "2022-07"
-      },
-      "lane": 4
+      }
     },
     {
       "id": "dumpster",
       "period": {
         "from": "2026-11"
       },
-      "lane": 4,
       "team": 1,
       "links": {
         "demo": "https://jsbeep.github.io/",
@@ -137,7 +132,6 @@
         "from": "2023-03",
         "to": "2023-06"
       },
-      "lane": 6,
       "team": 4,
       "stack": [
         "React",
@@ -190,7 +184,6 @@
         "from": "2025-04",
         "to": "2025-06"
       },
-      "lane": 0,
       "team": 2,
       "stack": [
         "React",
@@ -254,7 +247,6 @@
         "from": "2026-05",
         "to": "2026-07"
       },
-      "lane": 3,
       "team": 1,
       "links": {
         "demo": "https://jsbeep.github.io/Json-explorer/",
@@ -302,7 +294,6 @@
         "from": "2023-09",
         "to": "2023-12"
       },
-      "lane": 6,
       "team": 3,
       "featured": true,
       "stack": [
@@ -323,7 +314,6 @@
       "period": {
         "from": "2026-11"
       },
-      "lane": 2,
       "team": 1,
       "featured": true,
       "stack": [
@@ -344,7 +334,6 @@
         "from": "2025-01",
         "to": "2026-05"
       },
-      "lane": 8,
       "team": 1,
       "stack": [
         "React",
@@ -380,7 +369,6 @@
         "from": "2022-09",
         "to": "2022-12"
       },
-      "lane": 8,
       "team": 2,
       "stack": [
         "Python",
@@ -400,7 +388,6 @@
         "from": "2022-07",
         "to": "2022-07"
       },
-      "lane": 7,
       "team": 1,
       "stack": [
         "Python"
@@ -426,7 +413,6 @@
         "from": "2022-11",
         "to": "2022-11"
       },
-      "lane": 9,
       "team": 1,
       "stack": [
         "Python"
@@ -466,8 +452,7 @@
       "period": {
         "from": "2023-01",
         "to": "2023-01"
-      },
-      "lane": 5
+      }
     },
     {
       "id": "study-room-kiosk",
@@ -475,7 +460,6 @@
         "from": "2024-09",
         "to": "2024-12"
       },
-      "lane": 5,
       "team": 4,
       "stack": [
         "React",
@@ -519,7 +503,6 @@
         "from": "2026-06",
         "to": "2026-06"
       },
-      "lane": 2,
       "team": 1,
       "links": {
         "repo": "https://github.com/jsb0315/tmi-graph"
@@ -570,7 +553,6 @@
       "period": {
         "from": "2026-12"
       },
-      "lane": 6,
       "team": 1
     },
     {

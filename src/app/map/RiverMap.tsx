@@ -1,5 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type FocusEvent, type KeyboardEvent, type MouseEvent } from 'react';
-import { layoutMap, type PlacedEdge } from '../../core/layout';
+import type { Layout, PlacedEdge } from '../../core/layout';
 import type { Lang } from '../../core/model';
 import { currentMonth } from '../../core/month';
 import type { Site } from '../../core/site';
@@ -8,8 +8,9 @@ import type { Words } from '../words';
 import { EdgeTip } from './EdgeTip';
 import { HoverPreview } from './HoverPreview';
 import { ALL_ON, MapFilter, applyFilter, type MapFilterState } from './MapFilter';
-import { CHIP, NodeChip, chipKind, chipLabel, chipLabelIn, chipWidth } from './NodeChip';
+import { CHIP, NodeChip, chipKind } from './NodeChip';
 import { STACK, STACK_ROW_BELOW, STACK_ROW_Y, StackRow, stackRowWidth } from './StackChip';
+import { landBoxes, mapLayout } from './mapLayout';
 import { textWidth } from './text';
 import { EDGE_HINT_ATTR, edgeZoneWidth, useEdgeScroll, useSize, type EdgeZone } from './useEdgeScroll';
 import { MapScrollbar } from './MapScrollbar';
@@ -36,8 +37,6 @@ import { useGrabScroll } from './useGrabScroll';
  * 모달로 연 노드(selected)는 지도 뒤에서도 보이게 가로 스크롤을 그쪽으로 옮겨 둔다.
  */
 
-/** 줄 간격 — 기술 칩을 그릴 땐 칩 아래 한 줄만큼 더. 줄끼리 세로로 너무 붙어서 48·60 → 60·76 (12-04 다듬기) */
-const ROW_H = { plain: 60, withStacks: 76 };
 /** 오른쪽 위 보기 패널이 가리는 폭 — 고른 칩을 이 왼쪽 가운데로 데려온다 */
 const FILTER_W = 220;
 /** 지도 양끝 여백. 오른쪽 = 보기 패널 자리 + '지금' 뒤로 숨 쉴 자리 (끝까지 가도 안 답답하게) */
@@ -55,8 +54,6 @@ const RULER_Y = 40;
 /** 첫 줄 위 최소 여백 (자 + 구역 땅 위쪽 패딩·이름) · 마지막 줄 아래 최소 여백 */
 const TOP_MIN = RULER_Y + 84;
 const BOTTOM_MIN = 76;
-/** 구역 땅이 품은 줄 위아래로 나가는 폭 — 안쪽 구역은 작게, 한 겹 바깥마다 더 */
-const LAND_PAD = { top: 36, topStep: 26, bottom: { plain: 28, withStacks: 40 }, bottomStep: 18 };
 /**
  * 흐리게: 대표작 계보 밖 칩 · 緣 (처음 화면부터 늘 같다). 올리거나 고르면 그 계보만 진하게 되돌리고 나머지는 그대로.
  * ~~올렸을 때 계보 밖을 0.2로 더 흐리기~~는 칩을 오갈 때마다 지도 전체가 깜빡여서 뺐다 (12-04, 대신 계보 칩이 떠오른다)
@@ -87,28 +84,9 @@ export function RiverMap({ site, lang, words, selected, onSelect }: Props) {
   const byId = useMemo(() => new Map(shown.nodes.map((n) => [n.id, n])), [shown]);
   /** 흐르는 중 (끝 달이 없음) — 칩 오른쪽 끝을 열어 둔다 */
   const ongoing = (id: string) => byId.get(id)?.period.to === undefined;
-  const labels = useMemo(() => new Map(shown.nodes.map((n) => [n.id, chipLabel(n.text[lang].title)])), [shown, lang]);
-  /** 노드마다 처음 쓴 기술 — 지금 보이는 노드 기준 (활동을 꺼도 프로젝트끼리 다시 센다) */
-  const stacks = useMemo(() => (filter.stack ? firstStacks(shown.nodes) : new Map<string, string[]>()), [shown, filter.stack]);
-  const layout = useMemo(
-    () =>
-      layoutMap(shown, {
-        now,
-        extent: (id) => Math.max(chipWidth(labels.get(id) ?? id, 0, ongoing(id)), stackRowWidth(stacks.get(id) ?? [])) + 4,
-      }),
-    [shown, labels, stacks, now],
-  );
-  /** 그리는 칩: 이름(기간이 넉넉하면 더 길게)과 폭 — 칩과 緣 마스크가 같이 쓴다 */
-  const drawn = useMemo(
-    () =>
-      new Map(
-        layout.nodes.map((p) => {
-          const label = chipLabelIn(byId.get(p.id)?.text[lang].title ?? p.id, p.xEnd - p.x);
-          return [p.id, { label, width: chipWidth(label, p.xEnd - p.x, ongoing(p.id)) }];
-        }),
-      ),
-    [layout, byId, lang],
-  );
+  /** 배치 · 처음 쓴 기술 · 그리는 칩 — 에디터 캔버스와 같은 계산 (mapLayout.ts) */
+  const map = useMemo(() => mapLayout(shown, lang, filter.stack, now), [shown, lang, filter.stack, now]);
+  const { layout, stacks, drawn, rowH } = map;
   const counts = useMemo(
     () => ({
       project: site.nodes.filter((n) => n.kind === 'project').length,
@@ -128,8 +106,6 @@ export function RiverMap({ site, lang, words, selected, onSelect }: Props) {
   /** 한 화면만큼(의 6할) 그쪽으로 — 가장자리 표시를 누르거나 키보드로 */
   const page = (dir: -1 | 1) => scroller.current?.scrollBy({ left: dir * scroller.current.clientWidth * 0.6, behavior: 'smooth' });
 
-  const rowH = filter.stack ? ROW_H.withStacks : ROW_H.plain;
-  const padBottom = filter.stack ? LAND_PAD.bottom.withStacks : LAND_PAD.bottom.plain;
   const natural = TOP_MIN + (layout.laneBottom - layout.laneTop) * rowH + BOTTOM_MIN;
   /** 화면이 더 높으면 줄들을 세로 가운데로 */
   const top = TOP_MIN + Math.max(0, (view.height - natural) / 2);
@@ -137,7 +113,6 @@ export function RiverMap({ site, lang, words, selected, onSelect }: Props) {
   const Y = (lane: number) => top + (lane - layout.laneTop) * rowH;
   const width = MARGIN.left + layout.width + MARGIN.right;
   const height = Math.max(view.height, natural);
-  const maxDepth = Math.max(0, ...layout.regions.map((r) => r.depth));
 
   /**
    * 가로 위치는 비율로 기억해 둔다 — 보기를 바꿔 지도 폭이 달라져도 보던 때 근처에 머물게.
@@ -203,19 +178,7 @@ export function RiverMap({ site, lang, words, selected, onSelect }: Props) {
   };
 
   // ── 구역 땅 · 이름표 ──
-  const lands: LandBox[] = layout.regions.map((r) => {
-    const k = maxDepth - r.depth;
-    const pad = { top: LAND_PAD.top + k * LAND_PAD.topStep, bottom: padBottom + k * LAND_PAD.bottomStep };
-    return {
-      id: r.id,
-      title: byId.get(r.id)?.text[lang].title ?? r.id,
-      x: X(r.x) - 10,
-      y: Y(r.laneTop) - pad.top,
-      w: X(r.xEnd) - X(r.x) + 20,
-      h: Y(r.laneBottom) - Y(r.laneTop) + pad.top + pad.bottom,
-      inner: r.depth >= 2,
-    };
-  });
+  const lands: LandBox[] = landBoxes(map, X, Y).map((b) => ({ ...b, title: byId.get(b.id)?.text[lang].title ?? b.id }));
   /** 마우스가 든 땅 (겹치면 위에 그려진 안쪽). 칩·緣 위여도 땅 안이면 든 것 — 그래서 칩 사이를 지나도 안 깜빡인다 */
   const [inLand, setInLand] = useState<string | null>(null);
   const inLandNow = useRef<string | null>(null);
@@ -481,7 +444,7 @@ function EdgeHint({ side, width, show, active, label, onPress }: EdgeHintProps) 
 }
 
 /** 위쪽 자: 해마다 옅은 띠 + 연도 + 달 눈금(달 폭이 다르니 눈금 간격이 곧 그때의 밀도) + 지금 */
-function TimeRuler({ layout, X, height, now }: { layout: ReturnType<typeof layoutMap>; X(x: number): number; height: number; now: string }) {
+function TimeRuler({ layout, X, height, now }: { layout: Layout; X(x: number): number; height: number; now: string }) {
   const ruler = RULER_Y;
   return (
     <g>

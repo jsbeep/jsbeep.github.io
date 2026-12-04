@@ -67,7 +67,8 @@ export function disconnect(m: ContentModel, from: string, to: string): ContentMo
   };
 }
 
-export const setLane = (m: ContentModel, id: string, lane: number) => mapNode(m, id, (n) => ({ ...n, lane }));
+/** 줄 고정 (배포 지도에서도 그 줄). undefined = 풀기 → 자동 배치 */
+export const setLane = (m: ContentModel, id: string, lane: number | undefined) => mapNode(m, id, (n) => ({ ...n, lane }));
 
 /** 종류·인원·대표·기술 등 graph.json 칸. undefined로 주면 그 칸을 비운다 */
 export const patchNode = (m: ContentModel, id: string, patch: Partial<Omit<GraphNode, 'id'>>) =>

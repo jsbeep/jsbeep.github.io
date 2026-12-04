@@ -38,7 +38,9 @@ function Workspace({ state, update, save, reload, uploadMedia }: WorkspaceProps)
   const selection = validSelection(rawSelection, model);
 
   // 고칠 때마다 빌드 검사를 다시 돌린다 (노드 수십 개면 충분히 빠름)
-  const issues = useMemo(() => build(model, { index: media, url: (id, name) => `${MEDIA_API}/${id}/${name}` }).issues, [model, media]);
+  // 화면이 받는 것(site)도 같이 — 캔버스가 배포 지도와 같은 배치를 그린다
+  const built = useMemo(() => build(model, { index: media, url: (id, name) => `${MEDIA_API}/${id}/${name}` }), [model, media]);
+  const issues = built.issues;
   const errorCount = issues.filter((i) => i.level === 'error').length;
 
   useEffect(() => {
@@ -79,9 +81,9 @@ function Workspace({ state, update, save, reload, uploadMedia }: WorkspaceProps)
   };
 
   return (
-    <div className="grid h-dvh grid-rows-[auto_1fr] text-sm">
-      <header className="flex items-center gap-2 border-b border-ink/15 px-4 py-2">
-        <strong className="mr-2 font-serif text-base">{SITE_NAME} 에디터</strong>
+    <div className="editor-root grid h-dvh grid-rows-[auto_1fr] text-sm">
+      <header className="flex items-center gap-2 border-b border-line px-4 py-2.5">
+        <strong className="mr-2 text-base font-semibold">{SITE_NAME} 에디터</strong>
         <Button onClick={onAdd}>+ 노드</Button>
         <Button onClick={() => void save()} disabled={!readable} strong={dirty}>
           {dirty ? '저장 ●' : '저장'}
@@ -91,14 +93,14 @@ function Workspace({ state, update, save, reload, uploadMedia }: WorkspaceProps)
         <button className="ml-auto shrink-0 text-xs text-ink-soft hover:text-ink" onClick={() => setSelection(null)}>
           오류 <b className={errorCount ? 'text-seal' : ''}>{errorCount}</b> · 경고 {issues.length - errorCount}
         </button>
-        <a href={import.meta.env.BASE_URL} target="_blank" rel="noreferrer" className="shrink-0 text-xs text-indigo">
+        <a href={import.meta.env.BASE_URL} target="_blank" rel="noreferrer" className="shrink-0 text-xs font-medium text-ink-soft hover:text-ink">
           사이트 ↗
         </a>
       </header>
 
       <div className="grid min-h-0 grid-cols-[1fr_minmax(320px,420px)]">
-        <Canvas model={model} selection={selection} onSelect={setSelection} update={update} />
-        <aside className="min-h-0 overflow-y-auto border-l border-ink/15 bg-paper">
+        <Canvas model={model} site={built.site} selection={selection} onSelect={setSelection} update={update} />
+        <aside className="min-h-0 overflow-y-auto border-l border-line bg-paper">
           {selection?.kind === 'node' ? (
             <NodePanel
               model={model}

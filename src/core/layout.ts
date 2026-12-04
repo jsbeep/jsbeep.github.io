@@ -18,10 +18,18 @@ import { monthIndex } from './month.ts';
  *        구역 노드를 먼저 놓아 땅을 정하고, 바깥 노드는 그다음에 남의 땅(과 위아래 한 줄)을 피해서 놓는다.
  * 緣 = 줄기 위의 한 점에서 한 점으로 (PlacedEdge). 노드는 시작(정거장)부터 끝까지 줄기를 갖는다.
  *
- * 에디터에서 끌어 정한 `lane`은 여기선 안 쓴다 (에디터 캔버스 전용).
+ * 고정 = 에디터 캔버스(같은 배치를 그린다)에서 끌어 정한 `lane`. 그 노드는 맨 먼저 그 줄에 놓고 4)의 가운데 맞춤에서도 안 옮긴다.
+ *        하류는 이어 잡기로 따라온다. 구역 노드의 lane은 안 쓴다 (땅은 품은 것으로 정해짐)
  */
 
-export type LayoutNode = { id: string; kind: NodeKind; period: Period; featured?: boolean };
+export type LayoutNode = {
+  id: string;
+  kind: NodeKind;
+  period: Period;
+  featured?: boolean;
+  /** 고정한 줄 (에디터에서 끌어 정함). 없으면 자동 */
+  lane?: number;
+};
 export type LayoutEdge = { from: string; to: string; kind?: EdgeKind };
 
 export type LayoutOptions = {
@@ -216,6 +224,7 @@ export function layoutMap(
   };
 
   const place = (n: LayoutNode, allowed: (lane: number, x: number) => boolean) => {
+    if (placed.has(n.id)) return;
     const x = slot.get(n.id)!;
     const xEnd = Math.max(x, xEndOf(n.period));
     const right = Math.max(xEnd, x + extent(n.id));
@@ -234,6 +243,17 @@ export function layoutMap(
       return;
     }
   };
+
+  // 0) 고정한 노드: 그 줄 그대로 (구역·남과 겹쳐도 — 에디터에서 보고 정한 것)
+  const pinned = new Set(nodes.filter((n) => n.lane !== undefined).map((n) => n.id));
+  for (const n of order) {
+    if (!pinned.has(n.id)) continue;
+    const x = slot.get(n.id)!;
+    const xEnd = Math.max(x, xEndOf(n.period));
+    const right = Math.max(xEnd, x + extent(n.id));
+    take(n.lane!, [x, right + gap]);
+    placed.set(n.id, { id: n.id, x, xEnd, right, lane: n.lane!, reach: reach.get(n.id)! });
+  }
 
   // 1) 구역에 든 노드 먼저: 깊은 구역 것은 위(-1, -2, …), 바깥 구역만 든 것은 0번 줄부터 아래
   for (const n of order) {
@@ -285,10 +305,22 @@ export function layoutMap(
   if (regions.length) {
     const landEnd = Math.max(...regions.map((r) => r.xEnd));
     const all = [...placed.values()];
-    const starts = [...new Set(all.filter((p) => p.x > landEnd).map((p) => p.x))].sort((a, b) => a - b);
+    /** 고정한 노드와 그 줄로 이어진 줄기는 안 옮긴다 (rest에 남아 부딪힘·높이 계산에만 낀다) */
+    const stay = new Set(pinned);
+    for (let grew = true; grew; ) {
+      grew = false;
+      for (const e of lines) {
+        const [a, b] = [placed.get(e.from), placed.get(e.to)];
+        if (!a || !b || a.lane !== b.lane || stay.has(a.id) === stay.has(b.id)) continue;
+        stay.add(a.id).add(b.id);
+        grew = true;
+      }
+    }
+    const movable = all.filter((p) => !stay.has(p.id));
+    const starts = [...new Set(movable.filter((p) => p.x > landEnd).map((p) => p.x))].sort((a, b) => a - b);
     for (const from of starts) {
-      const tail = all.filter((p) => p.x >= from);
-      const rest = all.filter((p) => p.x < from);
+      const tail = movable.filter((p) => p.x >= from);
+      const rest = all.filter((p) => !tail.includes(p));
       const fixed = [0, ...rest.map((p) => p.lane), ...regions.flatMap((r) => [r.laneTop, r.laneBottom])];
       const lanes = tail.map((p) => p.lane);
       const [top, bottom] = [Math.min(...fixed), Math.max(...fixed)];

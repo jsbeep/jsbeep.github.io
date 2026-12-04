@@ -14,8 +14,8 @@ import {
 import { currentMonth } from '../core/month';
 import { blankText } from '../core/text';
 import { MediaSection } from './MediaSection';
-import { patchNode, patchPeriod, patchText, setLink, setTook, type Update } from './ops';
-import { Field, LangTabs, MonthInput, Section } from './ui';
+import { patchNode, patchPeriod, patchText, setLane, setLink, setTook, type Update } from './ops';
+import { Button, Field, INPUT, LangTabs, MonthInput, Section } from './ui';
 
 const KIND_LABELS: Record<NodeKind, string> = {
   project: '프로젝트',
@@ -87,7 +87,7 @@ export function NodePanel({ model, id, lang, onLang, update, onRemove, media, up
   return (
     <div className="space-y-6 p-4">
       <header>
-        <h2 className="font-serif text-lg">{titleOf(id)}</h2>
+        <h2 className="text-lg font-semibold">{titleOf(id)}</h2>
         <p className="text-xs text-ink-faint">
           id <code>{id}</code> ·{' '}
           {hasFullView(node)
@@ -121,6 +121,21 @@ export function NodePanel({ model, id, lang, onLang, update, onRemove, media, up
         )}
       </Section>
 
+      {node.kind !== 'region' && (
+        <Section title="지도 줄">
+          {node.lane === undefined ? (
+            <p className="text-xs text-ink-faint">자동 — 캔버스에서 위아래로 끌면 그 줄에 고정 (배포 지도도 그 자리)</p>
+          ) : (
+            <div className="flex items-center gap-2 text-xs text-ink-soft">
+              <span>
+                <b className="text-seal">{node.lane}</b>번 줄에 고정
+              </span>
+              <Button onClick={() => update((m) => setLane(m, id, undefined))}>고정 풀기</Button>
+            </div>
+          )}
+        </Section>
+      )}
+
       <Section title="기간">
         <div className="flex items-center gap-2">
           <MonthInput value={node.period.from} onChange={(from) => update((m) => patchPeriod(m, id, { from }))} />
@@ -147,16 +162,16 @@ export function NodePanel({ model, id, lang, onLang, update, onRemove, media, up
           {project && (
             <div className="flex items-end gap-4">
               <label className="block w-24">
-                <span className="mb-1 block text-xs text-ink-soft">인원 (1 = 개인)</span>
+                <span className="mb-1.5 block text-xs font-medium text-ink-soft">인원 (1 = 개인)</span>
                 <input
                   type="number"
                   min={1}
-                  className="w-full rounded-[3px] border border-ink/20 bg-white/50 px-2 py-1 focus:border-indigo focus:outline-none"
+                  className={INPUT}
                   value={node.team ?? ''}
                   onChange={(e) => update((m) => patchNode(m, id, { team: e.target.value ? Number(e.target.value) : undefined }))}
                 />
               </label>
-              <label className="flex items-center gap-1.5 pb-1.5 text-xs text-ink-soft">
+              <label className="flex items-center gap-1.5 pb-2.5 text-xs text-ink-soft">
                 <input
                   type="checkbox"
                   checked={!!node.featured}

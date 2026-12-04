@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { canConnect, canSetKind, findCycle } from './dag.ts';
 import { parseGraph, serializeGraph } from './graph-file.ts';
-import { assignLanes } from './lanes.ts';
 
 describe('graph.json', () => {
   it('id 순·하류 순으로 쓰고, 빈 링크·undefined는 뺀다', () => {
@@ -73,23 +72,5 @@ describe('緣 계산', () => {
   it('순환을 경로로 찾는다', () => {
     expect(findCycle(['a', 'b', 'c'], edges)).toBeNull();
     expect(findCycle(['a', 'b', 'c'], [...edges, { from: 'c', to: 'a' }])).toEqual(['a', 'b', 'c', 'a']);
-  });
-});
-
-describe('줄 배정', () => {
-  it('정한 줄은 그대로, 나머지는 안 겹치는 가장 위 줄', () => {
-    const lanes = assignLanes(
-      [
-        { id: 'fixed', from: '2026-01', to: '2026-12', lane: 0 },
-        { id: 'x', from: '2026-03', to: '2026-04' },
-        { id: 'y', from: '2026-05', to: '2026-06' },
-        { id: 'z', from: '2026-04', to: '2026-05' },
-      ],
-      { now: '2026-12' },
-    );
-    expect(lanes.get('fixed')).toBe(0);
-    expect(lanes.get('x')).toBe(1);
-    expect(lanes.get('z')).toBe(2); // x와 4월이 겹침
-    expect(lanes.get('y')).toBe(1);
   });
 });

@@ -20,7 +20,7 @@ export function EdgePanel({ model, from, to, update, onRemove }: Props) {
   return (
     <div className="space-y-6 p-4">
       <header>
-        <h2 className="font-serif text-lg">
+        <h2 className="text-lg font-semibold">
           {titleOf(from)} {kind === 'spawn' ? '⇢' : '→'} {titleOf(to)}
         </h2>
         <p className="text-xs text-ink-faint">緣 메모는 하류 글(text/언어/{to}.md)의 took에 저장돼요.</p>
