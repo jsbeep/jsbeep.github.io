@@ -5,13 +5,14 @@ import { currentMonth } from '../../core/month';
 import type { Site } from '../../core/site';
 import { firstStacks } from '../../core/stacks';
 import type { Words } from '../words';
+import { EdgeTip } from './EdgeTip';
 import { HoverPreview } from './HoverPreview';
 import { SMALL_VIEW_DELAY_MS, SmallView } from './SmallView';
 import { ALL_ON, MapFilter, applyFilter, type MapFilterState } from './MapFilter';
 import { CHIP, NodeChip, chipKind, chipLabel, chipMinWidth, chipWidth } from './NodeChip';
 import { STACK_ROW_BELOW, StackRow, stackRowWidth } from './StackChip';
 import { textWidth } from './text';
-import { EDGE_HINT_ATTR, useEdgeScroll, useSize } from './useEdgeScroll';
+import { EDGE_HINT_ATTR, edgeZoneWidth, useEdgeScroll, useSize, type EdgeZone } from './useEdgeScroll';
 
 /**
  * 지도. 평면 위에 두께 있는 칩(노드)이 놓인 2.5D. 배치는 core/layout.ts가 하고 여기선 그리기만 한다.
@@ -20,6 +21,7 @@ import { EDGE_HINT_ATTR, useEdgeScroll, useSize } from './useEdgeScroll';
  *
  * 노드 = 기간만큼 늘어난 칩 (NodeChip). 그 노드에서 처음 쓴 기술은 칩 아래 작은 칩 (StackChip).
  * 緣 = 칩 밑으로 지나가는 선. 이어받음은 실선, 파생은 점선, 멀리 가는 갈래는 옅게.
+ *       선에 올리면 그 緣만 진하게 + 메모(가져온 것) 말풍선 (EdgeTip). 선보다 넓은 투명 선이 마우스를 받는다.
  *
  * 노드를 보는 세 단계:
  *   hover        → 미리보기 (HoverPreview, 마우스를 따라다님) + 앞뒤 계보만 진하게 + 칩이 차오르기 시작
@@ -34,8 +36,13 @@ const ROW_H = { plain: 48, withStacks: 60 };
 const FILTER_W = 220;
 /** 지도 양끝 여백. 오른쪽 = 보기 패널 자리 + '지금' 뒤로 숨 쉴 자리 (끝까지 가도 안 답답하게) */
 const MARGIN = { left: 56, right: FILTER_W + 180 };
-/** 양끝에서 이만큼(px) 안에 마우스를 두면 그쪽으로 흐른다 — 바래는 띠도 이 폭 */
-const EDGE_ZONE = 150;
+/**
+ * 양끝에서 이 범위 안에 마우스를 두면 그쪽으로 흐른다 (PC 마우스만 — 터치는 밀어서).
+ * 지도 폭의 20%, 단 96~320px: 1440px 화면 ≈ 275px, 좁은 창은 96px까지만 줄고, 넓은 화면은 320px에서 멈춘다
+ */
+const EDGE_ZONE: EdgeZone = { ratio: 0.3, min: 96, max: 380 };
+/** 바래는 띠 폭 — 범위가 넓어도 지도를 너무 가리지 않게 이 이상은 안 넓힌다 */
+const EDGE_FADE = 150;
 /** 위쪽 자(연도·달 눈금) */
 const RULER_Y = 40;
 /** 첫 줄 위 최소 여백 (자 + 구역 땅 위쪽 패딩·이름) · 마지막 줄 아래 최소 여백 */
@@ -82,7 +89,8 @@ export function RiverMap({ site, lang, words, selected, onSelect }: Props) {
 
   const scroller = useRef<HTMLDivElement>(null);
   const view = useSize(scroller);
-  const edge = useEdgeScroll(scroller, { edge: EDGE_ZONE });
+  const edge = useEdgeScroll(scroller, { zone: EDGE_ZONE });
+  const fade = Math.min(EDGE_FADE, edgeZoneWidth(view.width, EDGE_ZONE));
   /** 한 화면만큼(의 6할) 그쪽으로 — 가장자리 표시를 누르거나 키보드로 */
   const page = (dir: -1 | 1) => scroller.current?.scrollBy({ left: dir * scroller.current.clientWidth * 0.6, behavior: 'smooth' });
 
@@ -150,6 +158,11 @@ export function RiverMap({ site, lang, words, selected, onSelect }: Props) {
     setHover(null);
     setSmall(null);
   };
+  /** 올린 緣(key = 'from→to')과 올린 자리 — 메모 말풍선은 거기서부터 마우스를 따라간다 */
+  const [edgeHover, setEdgeHover] = useState<{ key: string; x: number; y: number } | null>(null);
+  const edgeByKey = useMemo(() => new Map(shown.edges.map((e) => [`${e.from}→${e.to}`, e])), [shown]);
+  /** 가장자리 스크롤로 지도가 흐르는 중 — 칩·선이 마우스 밑을 지나갈 뿐이니 아무것도 안 띄운다 */
+  const flowing = (edge.moving === -1 && edge.canLeft) || (edge.moving === 1 && edge.canRight);
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
   const onScroll = () => {
@@ -159,6 +172,7 @@ export function RiverMap({ site, lang, words, selected, onSelect }: Props) {
     ratio.current = max > 0 ? el.scrollLeft / max : 1;
     // 지도가 밀리면 칩이 마우스 밑에서 빠져나가니까 올리기는 처음부터
     if (hover || small) endHover();
+    if (edgeHover) setEdgeHover(null);
   };
 
   const lit = hover?.id ?? selected ?? null;
@@ -167,9 +181,21 @@ export function RiverMap({ site, lang, words, selected, onSelect }: Props) {
     const ids = shown.nodes.filter((n) => n.featured).map((n) => n.id);
     return ids.length ? new Set(ids.flatMap((id) => [...lineage(shown, id)])) : null;
   }, [shown]);
-  /** 진하게 남길 노드: 올리거나 고른 노드의 계보 전체 (구역이면 품은 것 전부). 없으면 대표작 계보 */
-  const related = useMemo(() => (lit && byId.has(lit) ? lineage(shown, lit) : featured), [shown, byId, lit, featured]);
+  /** 올린 緣 (노드를 올리고 있으면 그쪽이 먼저) */
+  const litEdge = !hover && edgeHover ? edgeByKey.get(edgeHover.key) : undefined;
+  /** 진하게 남길 노드: 올린 緣의 두 끝, 올리거나 고른 노드의 계보 전체 (구역이면 품은 것 전부). 없으면 대표작 계보 */
+  const related = useMemo(
+    () => (litEdge ? new Set([litEdge.from, litEdge.to]) : lit && byId.has(lit) ? lineage(shown, lit) : featured),
+    [shown, byId, lit, litEdge, featured],
+  );
   const dim = (id: string) => related !== null && !related.has(id);
+  /** 緣 진하기: 올린 緣 → 진하게. 계보 밖 → 흐리게. 노드를 올리거나 골라서 생긴 계보 안 → 진하게 */
+  const edgeState = (key: string, e: PlacedEdge): 'idle' | 'on' | 'off' => {
+    if (litEdge && edgeHover?.key === key) return 'on';
+    if (related === null) return 'idle';
+    if (!related.has(e.from) || !related.has(e.to)) return 'off';
+    return lit ? 'on' : 'idle';
+  };
 
   const pressable = (id: string) => ({
     role: 'button',
@@ -187,8 +213,6 @@ export function RiverMap({ site, lang, words, selected, onSelect }: Props) {
       }
     },
     onMouseEnter: (e: MouseEvent) => {
-      // 가장자리 스크롤로 지도가 흐르는 중이면 칩이 마우스 밑을 지나갈 뿐이니 안 띄운다
-      const flowing = (edge.moving === -1 && edge.canLeft) || (edge.moving === 1 && edge.canRight);
       if (!canHover || flowing) return;
       mouse.current = { x: e.clientX, y: e.clientY };
       setHover({ id, ...mouse.current });
@@ -244,16 +268,23 @@ export function RiverMap({ site, lang, words, selected, onSelect }: Props) {
           })}
 
           {/* 緣 — 칩 밑으로 지나가게 칩보다 먼저 */}
-          {layout.edges.map((e) => (
-            <EdgeLine
-              key={`${e.from}→${e.to}`}
-              edge={e}
-              X={X}
-              Y={Y}
-              rowH={rowH}
-              state={related === null ? 'idle' : !(related.has(e.from) && related.has(e.to)) ? 'off' : lit ? 'on' : 'idle'}
-            />
-          ))}
+          {layout.edges.map((e) => {
+            const key = `${e.from}→${e.to}`;
+            return (
+              <EdgeLine
+                key={key}
+                edge={e}
+                X={X}
+                Y={Y}
+                rowH={rowH}
+                state={edgeState(key, e)}
+                onEnter={(m) => {
+                  if (canHover && !flowing) setEdgeHover({ key, x: m.clientX, y: m.clientY });
+                }}
+                onLeave={() => setEdgeHover((cur) => (cur?.key === key ? null : cur))}
+              />
+            );
+          })}
 
           {/* 노드 = 기간만큼 늘어난 칩 + 처음 쓴 기술 */}
           {layout.nodes.map((p) => {
@@ -273,6 +304,7 @@ export function RiverMap({ site, lang, words, selected, onSelect }: Props) {
                   kind={chipKind(n)}
                   label={label}
                   width={chipW}
+                  period={p.xEnd - p.x}
                   ring={selected === p.id || focused === p.id}
                   charging={hover?.id === p.id && focused !== p.id && SMALL_VIEW_DELAY_MS}
                   below={found && { width: stackRowWidth(found), height: STACK_ROW_BELOW }}
@@ -286,26 +318,37 @@ export function RiverMap({ site, lang, words, selected, onSelect }: Props) {
 
       {previewNode && hover && <HoverPreview node={previewNode} lang={lang} words={words} x={hover.x} y={hover.y} />}
       {smallNode && small && <SmallView node={smallNode} lang={lang} words={words} x={small.x} y={small.y} />}
+      {litEdge && edgeHover && (
+        <EdgeTip
+          edge={litEdge}
+          from={byId.get(litEdge.from)}
+          to={byId.get(litEdge.to)}
+          lang={lang}
+          words={words}
+          x={edgeHover.x}
+          y={edgeHover.y}
+        />
+      )}
 
-      <EdgeHint side="left" show={edge.canLeft} active={edge.moving === -1} label={words.earlier} onPress={() => page(-1)} />
-      <EdgeHint side="right" show={edge.canRight} active={edge.moving === 1} label={words.later} onPress={() => page(1)} />
+      <EdgeHint side="left" width={fade} show={edge.canLeft} active={edge.moving === -1} label={words.earlier} onPress={() => page(-1)} />
+      <EdgeHint side="right" width={fade} show={edge.canRight} active={edge.moving === 1} label={words.later} onPress={() => page(1)} />
       <MapFilter value={filter} onChange={setFilter} counts={counts} words={words} />
     </>
   );
 }
 
-type EdgeHintProps = { side: 'left' | 'right'; show: boolean; active: boolean; label: string; onPress(): void };
+type EdgeHintProps = { side: 'left' | 'right'; width: number; show: boolean; active: boolean; label: string; onPress(): void };
 
 /**
  * 가장자리 표시: 그쪽으로 더 있으면 지도가 바탕색으로 바래 들어가고 화살표가 뜬다.
  * 마우스를 끝에 두면 흐르고(useEdgeScroll), 화살표를 누르면 한 화면쯤 건너뛴다 (터치·키보드)
  */
-function EdgeHint({ side, show, active, label, onPress }: EdgeHintProps) {
+function EdgeHint({ side, width, show, active, label, onPress }: EdgeHintProps) {
   const left = side === 'left';
   return (
     <div
       aria-hidden={!show}
-      style={{ width: EDGE_ZONE }}
+      style={{ width }}
       className={`pointer-events-none absolute inset-y-0 z-[5] from-paper to-transparent transition-opacity duration-300 ${
         left ? 'left-0 bg-linear-to-r' : 'right-0 bg-linear-to-l'
       } ${show ? 'opacity-100' : 'opacity-0'}`}
@@ -411,10 +454,18 @@ type EdgeProps = {
   Y(lane: number): number;
   rowH: number;
   state: 'idle' | 'on' | 'off';
+  onEnter(e: MouseEvent): void;
+  onLeave(): void;
 };
 
-/** 緣 한 가닥. 같은 줄은 곧게, 사이에 남이 있으면 넘어가는 호, 갈래·병합은 곡선, 파생은 점선 */
-function EdgeLine({ edge: e, X, Y, rowH, state }: EdgeProps) {
+/** 緣에 마우스가 닿는 굵기 (보이는 선은 1.25px) */
+const EDGE_HIT = 12;
+
+/**
+ * 緣 한 가닥. 같은 줄은 곧게, 사이에 남이 있으면 넘어가는 호, 갈래·병합은 곡선, 파생은 점선.
+ * 위에 같은 모양의 투명한 굵은 선을 겹쳐 마우스를 받는다 (칩보다 먼저 그려서 칩 위에선 칩이 이긴다)
+ */
+function EdgeLine({ edge: e, X, Y, rowH, state, onEnter, onLeave }: EdgeProps) {
   const [x1, y1, x2, y2] = [X(e.x1), Y(e.lane1), X(e.x2), Y(e.lane2)];
   const far = e.shape === 'branch' && x2 - x1 > 240;
   const d =
@@ -425,15 +476,18 @@ function EdgeLine({ edge: e, X, Y, rowH, state }: EdgeProps) {
         : `M${x1},${y1} C${(x1 + x2) / 2},${y1} ${(x1 + x2) / 2},${y2} ${x2},${y2}`;
   const cls = state === 'on' ? 'stroke-ink' : far ? 'stroke-ink/20' : 'stroke-ink/40';
   return (
-    <path
-      d={d}
-      fill="none"
-      strokeWidth={state === 'on' ? 1.75 : 1.25}
-      strokeLinecap="round"
-      strokeDasharray={e.kind === 'spawn' ? '4 3' : undefined}
-      className={`transition-opacity duration-200 ${cls}`}
-      opacity={state === 'off' ? 0.15 : 1}
-    />
+    <g>
+      <path
+        d={d}
+        fill="none"
+        strokeWidth={state === 'on' ? 1.75 : 1.25}
+        strokeLinecap="round"
+        strokeDasharray={e.kind === 'spawn' ? '4 3' : undefined}
+        className={`pointer-events-none transition-opacity duration-200 ${cls}`}
+        opacity={state === 'off' ? 0.15 : 1}
+      />
+      <path d={d} fill="none" stroke="transparent" strokeWidth={EDGE_HIT} pointerEvents="stroke" onMouseEnter={onEnter} onMouseLeave={onLeave} />
+    </g>
   );
 }
 

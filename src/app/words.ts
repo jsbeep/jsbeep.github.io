@@ -25,6 +25,10 @@ const ko = {
     stack: '처음 쓴 기술',
     flow: '이어받음',
     spawn: '파생',
+    /** 칩이 이름보다 짧은 기간일 때 칩 안의 옅은 막대 */
+    period: '실제 기간',
+    /** 접힌 보기 패널의 점 (읽어 주는 말) */
+    someOff: '꺼 둔 것 있음',
   },
   /** 작게보기 아래 안내 */
   clickToOpen: '눌러서 크게 보기',
@@ -67,6 +71,8 @@ const en: Words = {
     stack: 'First-used tech',
     flow: 'Carried over',
     spawn: 'Spun off',
+    period: 'Actual duration',
+    someOff: 'Some hidden',
   },
   clickToOpen: 'Click to open',
   stats: { projects: 'Projects', activities: 'Activities', stacks: 'Tech stack' },

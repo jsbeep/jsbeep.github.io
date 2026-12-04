@@ -11,16 +11,22 @@ export type EdgeScroll = {
 /** 이 속성이 붙은 요소(가장자리 표시) 위에서도 가장자리 스크롤이 이어진다 */
 export const EDGE_HINT_ATTR = 'data-edge-hint';
 
+/** 가장자리 범위 = 스크롤 영역 폭의 ratio, 단 min~max px. 좁은 창에선 비율보다 덜 줄고, 넓은 화면에선 더 안 커진다 */
+export type EdgeZone = { ratio: number; min: number; max: number };
+
+export const edgeZoneWidth = (width: number, { ratio, min, max }: EdgeZone) => Math.min(max, Math.max(min, width * ratio));
+
 /**
  * 가로 지도의 가장자리 스크롤.
- * 마우스가 스크롤 영역의 왼쪽·오른쪽 끝 `edge`px 안에 있으면 그쪽으로 흐른다 — 끝에 가까울수록 빠르게 (최대 maxSpeed px/s).
+ * 마우스가 스크롤 영역의 왼쪽·오른쪽 끝 범위(zone) 안에 있으면 그쪽으로 흐른다 — 끝에 가까울수록 빠르게 (최대 maxSpeed px/s).
  * 마우스가 멈춰 있어도 계속 흐르고, 영역 밖(머리글·지도표·패널 위)으로 가거나 창을 벗어나면 멈춘다.
- * 터치·펜은 대상이 아니다 (밀면 되니까).
+ * 터치·펜은 대상이 아니다 (밀면 되니까) — 폰에선 이 훅이 아무것도 안 한다.
  */
 export function useEdgeScroll(
   ref: RefObject<HTMLElement | null>,
-  { edge = 88, maxSpeed = 900 }: { edge?: number; maxSpeed?: number } = {},
+  { zone, maxSpeed = 900 }: { zone: EdgeZone; maxSpeed?: number },
 ): EdgeScroll {
+  const { ratio, min, max } = zone;
   const [state, setState] = useState<EdgeScroll>({ canLeft: false, canRight: false, moving: 0 });
 
   useEffect(() => {
@@ -66,8 +72,9 @@ export function useEdgeScroll(
       const target = e.target instanceof Element ? e.target : null;
       const inside = !!target && (el.contains(target) || !!target.closest(`[${EDGE_HINT_ATTR}]`));
       if (!inside) return setSpeed(0);
-      const { left, right } = el.getBoundingClientRect();
-      /** 가장자리까지 거리 d → 속도. 영역 경계에서 0, 끝에서 maxSpeed (제곱으로 부드럽게) */
+      const { left, right, width } = el.getBoundingClientRect();
+      const edge = edgeZoneWidth(width, { ratio, min, max });
+      /** 가장자리까지 거리 d → 속도. 범위 경계에서 0, 끝에서 maxSpeed (제곱으로 부드럽게 — 범위 안쪽은 느리게 흐른다) */
       const pull = (d: number) => (d < edge ? maxSpeed * ((edge - Math.max(0, d)) / edge) ** 2 : 0);
       setSpeed(pull(right - e.clientX) - pull(e.clientX - left));
     };
@@ -92,7 +99,7 @@ export function useEdgeScroll(
       el.removeEventListener('scroll', sync);
       resize.disconnect();
     };
-  }, [ref, edge, maxSpeed]);
+  }, [ref, ratio, min, max, maxSpeed]);
 
   return state;
 }

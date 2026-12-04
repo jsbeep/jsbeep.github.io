@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import type { Lang } from '../../core/model';
 import { formatPeriod } from '../../core/month';
 import type { SiteNode } from '../../core/site';
@@ -9,6 +9,7 @@ import type { Words } from '../words';
  *   미리보기   hover 하자마자          HoverPreview (이 파일) — 마우스를 따라다니는 작은 말풍선
  *   작게보기   hover를 SMALL_VIEW_DELAY_MS 유지 (칩이 다 차오르면)   SmallView (./SmallView.tsx)
  *   크게보기   클릭                    LargeView (../LargeView.tsx) — 모달
+ * 緣(선)에 올리면 그 緣의 메모가 같은 말풍선(FollowTip)으로 뜬다 — EdgeTip (./EdgeTip.tsx)
  */
 
 export type HoverProps = {
@@ -24,9 +25,24 @@ export const kindOf = (n: SiteNode) => (n.unfinished ? 'unfinished' : n.kind ===
 
 /**
  * 미리보기 — 이름 전체 · 종류 · 기간. 누를 수 없고 마우스를 따라다닌다.
- * 따라다닐 땐 다시 그리지 않고 DOM 위치만 옮긴다 (지도 전체를 다시 그리지 않게). 화면 끝에 가까우면 반대쪽으로
  */
 export function HoverPreview({ node, lang, words, x, y }: HoverProps) {
+  return (
+    <FollowTip key={node.id} x={x} y={y}>
+      <p className="text-[13px] leading-snug font-semibold">{node.text[lang].title}</p>
+      <p className="mt-0.5 text-[11px] text-paper/60">
+        {words.kinds[kindOf(node)]} · {formatPeriod(node.period, words.ongoing)}
+      </p>
+    </FollowTip>
+  );
+}
+
+/**
+ * 마우스를 따라다니는 검은 말풍선 (노드 미리보기 · 緣 메모가 같이 쓴다). 누를 수 없다.
+ * 따라다닐 땐 다시 그리지 않고 DOM 위치만 옮긴다 (지도 전체를 다시 그리지 않게). 화면 끝에 가까우면 반대쪽으로.
+ * 내용이 바뀌면 key를 바꿔서 새로 띄운다 (크기를 다시 잰다)
+ */
+export function FollowTip({ x, y, children }: { x: number; y: number; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const el = ref.current;
@@ -42,18 +58,11 @@ export function HoverPreview({ node, lang, words, x, y }: HoverProps) {
     const onMove = (e: PointerEvent) => place(e.clientX, e.clientY);
     window.addEventListener('pointermove', onMove, { passive: true });
     return () => window.removeEventListener('pointermove', onMove);
-  }, [x, y, node.id]);
+  }, [x, y]);
 
   return (
-    <div
-      ref={ref}
-      role="tooltip"
-      className="tip-in pointer-events-none fixed top-0 left-0 z-30 max-w-72 rounded-xl bg-ink px-3 py-2 text-paper shadow-lg"
-    >
-      <p className="text-[13px] leading-snug font-semibold">{node.text[lang].title}</p>
-      <p className="mt-0.5 text-[11px] text-paper/60">
-        {words.kinds[kindOf(node)]} · {formatPeriod(node.period, words.ongoing)}
-      </p>
+    <div ref={ref} role="tooltip" className="tip-in pointer-events-none fixed top-0 left-0 z-30 max-w-72 rounded-xl bg-ink px-3 py-2 text-paper shadow-lg">
+      {children}
     </div>
   );
 }
