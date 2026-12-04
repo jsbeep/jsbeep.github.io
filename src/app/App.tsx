@@ -16,7 +16,7 @@ import { WORDS } from './words';
  * 크게보기는 끝낸 프로젝트면 주소가 바뀌고(<base>/<id>), 활동·미완·구역이면 주소 없이 뜬다.
  * 어느 쪽이든 방문 기록에 한 칸 → 뒤로가기로 닫힌다 (route.ts).
  *
- * 모달이 떠 있으면 그 뒤는 늘 지도 화면이다 — 공유 링크로 바로 들어와도, 대표작 카드를 눌러도 같은 모습.
+ * 모달이 떠 있으면 그 뒤는 늘 지도 화면이다 — 공유 링크로 바로 들어와도, 대표 카드를 눌러도 같은 모습.
  */
 export default function App() {
   const site = useSite();
@@ -48,7 +48,7 @@ export default function App() {
   const close = () => {
     if (shown) closeOpen(route, go);
   };
-  /** 대표작 카드: 지도 화면까지 내려간 다음 모달 — 공유 링크로 들어온 모습과 같게 */
+  /** 첫 화면(대표 카드 · 주력 기술): 지도 화면까지 내려간 다음 모달 — 공유 링크로 들어온 모습과 같게 */
   const openFromIntro = (id: string) => scrollToMap(() => open(id));
 
   // 모달이 뜨면 그 뒤를 지도 화면으로 (공유 링크·앞으로가기로 들어온 경우). 이미 지도면 그대로.

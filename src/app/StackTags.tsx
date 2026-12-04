@@ -1,4 +1,4 @@
-/** 기술 목록 — 작은 알약들 (미리보기 · 모달 · 대표작 카드) */
+/** 기술 목록 — 작은 알약들 (미리보기 · 모달 · 대표 카드) */
 export function StackTags({ stack, className = '' }: { stack: readonly string[]; className?: string }) {
   if (!stack.length) return null;
   return (

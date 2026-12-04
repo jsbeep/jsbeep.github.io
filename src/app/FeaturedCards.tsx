@@ -5,7 +5,7 @@ import { StackTags } from './StackTags';
 import type { Words } from './words';
 
 type Props = {
-  /** 대표작 (최근 것부터) */
+  /** 대표 (최근 것부터) */
   nodes: SiteNode[];
   lang: Lang;
   words: Words;
@@ -14,7 +14,7 @@ type Props = {
 };
 
 /**
- * 대표작 카드 — 첫 화면(소개) 안. 지도까지 안 내려가는 사람도 대표작에 바로 들어가게.
+ * 대표 카드 — 첫 화면(소개) 안. 지도까지 안 내려가는 사람도 대표 프로젝트에 바로 들어가게.
  * 카드 전체가 버튼이고 데모 링크만 그 위에 따로 눌린다. 아래 두께가 있는 버튼식(지도 칩과 같은 말투).
  */
 export function FeaturedCards({ nodes, lang, words, onOpen }: Props) {

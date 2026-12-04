@@ -10,7 +10,7 @@ const ko = {
   links: { demo: '데모', repo: '코드', paper: '논문', slides: '발표 자료', video: '영상', devlog: '작업기' },
   team: (n: number) => (n === 1 ? '개인' : `${n}인 팀`),
   /** 노드 종류 (미리보기·크게보기 맨 위, 범례) */
-  kinds: { featured: '대표작', project: '프로젝트', activity: '활동', unfinished: '미완', region: '구역' },
+  kinds: { featured: '대표', project: '프로젝트', activity: '활동', unfinished: '미완', region: '구역' },
   mapTitle: '지도',
   mapHint: '가로는 시간 (일이 몰린 때는 넓게) · 칩은 기간 · 선은 이어받은 것',
   mapLabel: '프로젝트 지도 — 가로는 시간(일이 몰린 때는 넓게), 칩은 기간, 선은 이어받은 것',
@@ -37,9 +37,10 @@ const ko = {
   },
   /** 미리보기 아래 안내 */
   clickToOpen: '눌러서 크게 보기',
-  stats: { projects: '프로젝트', activities: '활동', stacks: '기술 스택' },
+  /** 첫 화면 주력 기술 (대표 아래) */
+  stacks: { title: '주력 기술', used: (n: number) => `${n}곳`, recent: '최근', others: '그 밖에' },
   toMap: '지도 보기',
-  featuredLabel: '대표작',
+  featuredLabel: '대표',
   resume: '이력서 PDF',
   blog: '블로그',
   /** 바로가기 링크 (화면엔 아이콘만, 읽어 주는 말) */
@@ -83,9 +84,9 @@ const en: Words = {
     someOff: 'Some hidden',
   },
   clickToOpen: 'Click to open',
-  stats: { projects: 'Projects', activities: 'Activities', stacks: 'Tech stack' },
+  stacks: { title: 'Main stack', used: (n: number) => `used in ${n}`, recent: 'Latest:', others: 'Also' },
   toMap: 'See the map',
-  featuredLabel: 'Featured work',
+  featuredLabel: 'Featured',
   resume: 'Résumé (PDF)',
   blog: 'Blog',
   newTab: 'opens in a new tab',

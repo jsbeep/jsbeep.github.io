@@ -2,9 +2,9 @@ import { useMemo } from 'react';
 import type { Lang } from '../core/model';
 import { compareText } from '../core/month';
 import type { Site } from '../core/site';
-import { firstStacks } from '../core/stacks';
 import { FeaturedCards } from './FeaturedCards';
 import { PROFILE } from './profile';
+import { StackSummary } from './StackSummary';
 import { useToast } from './Toast';
 import type { Words } from './words';
 
@@ -15,12 +15,13 @@ type Props = {
   /** 언어 바꾸기 링크 (주소 · 누를 때) */
   langHref: string;
   onLang(): void;
-  /** 대표작 카드 → 크게 보기 */
+  /** 대표 카드 · 주력 기술의 쓴 곳 → 크게 보기 */
   onOpen(id: string): void;
 };
 
 /**
- * 첫 화면(100%) = 소개와 개요. 누구인지 · 한 줄 · 이력서와 연락처 · 숫자로 본 개요 · 대표작.
+ * 첫 화면(100%) = 소개와 개요. 누구인지 · 한 줄 · 이력서와 연락처 · 대표 · 주력 기술.
+ * (~~숫자로 본 개요~~ 12-04 뺌 — 프로젝트·활동·기술 개수는 빈약해서 주력 기술 요약으로)
  * 아래 화면이 지도 (App의 #map).
  */
 export function Intro({ site, lang, words, langHref, onLang, onOpen }: Props) {
@@ -28,14 +29,6 @@ export function Intro({ site, lang, words, langHref, onLang, onOpen }: Props) {
     () => site.nodes.filter((n) => n.featured).sort((a, b) => compareText(b.period.from, a.period.from)),
     [site],
   );
-  const stats = useMemo(() => {
-    const work = site.nodes.filter((n) => n.kind !== 'region');
-    return [
-      { label: words.stats.projects, value: work.filter((n) => n.kind === 'project').length },
-      { label: words.stats.activities, value: work.filter((n) => n.kind === 'activity').length },
-      { label: words.stats.stacks, value: [...firstStacks(work).values()].flat().length },
-    ];
-  }, [site, words]);
 
   const toast = useToast();
   const copyEmail = async () => toast.show((await copyText(PROFILE.email)) ? words.copied : words.copyFailed);
@@ -85,21 +78,13 @@ export function Intro({ site, lang, words, langHref, onLang, onOpen }: Props) {
           </li>
         </ul>
 
-        <dl className="mt-12 grid grid-cols-3 gap-px overflow-hidden rounded-2xl border border-line bg-line">
-          {stats.map(({ label, value }) => (
-            <div key={label} className="bg-paper px-5 py-4">
-              <dt className="text-xs text-ink-faint">{label}</dt>
-              <dd className="mt-1 text-2xl font-semibold tabular-nums">{value}</dd>
-            </div>
-          ))}
-        </dl>
-
         {featured.length > 0 && (
           <section aria-label={words.featuredLabel} className="mt-12">
             <h2 className="mb-3 text-sm font-semibold text-ink-faint">{words.featuredLabel}</h2>
             <FeaturedCards nodes={featured} lang={lang} words={words} onOpen={onOpen} />
           </section>
         )}
+        <StackSummary site={site} lang={lang} words={words} onOpen={onOpen} />
       </div>
 
       <a

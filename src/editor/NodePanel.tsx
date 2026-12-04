@@ -141,7 +141,7 @@ export function NodePanel({ model, id, lang, onLang, update, onRemove, media, up
         </label>
       </Section>
 
-      {/* 기술은 활동에도 (연구실 세미나에서 처음 쓴 Python처럼) — 인원·대표작은 프로젝트만 */}
+      {/* 기술은 활동에도 (연구실 세미나에서 처음 쓴 Python처럼) — 인원·대표는 프로젝트만 */}
       {(project || node.kind === 'activity') && (
         <Section title="한눈에">
           {project && (
@@ -162,7 +162,7 @@ export function NodePanel({ model, id, lang, onLang, update, onRemove, media, up
                   checked={!!node.featured}
                   onChange={(e) => update((m) => patchNode(m, id, { featured: e.target.checked || undefined }))}
                 />
-                대표작
+                대표
               </label>
             </div>
           )}

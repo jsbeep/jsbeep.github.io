@@ -1,0 +1,35 @@
+/**
+ * 기술 이름 → 아이콘 파일 (`stack-icons/<파일>.svg`). 대소문자는 안 가린다. 여기 없으면 첫 글자 칸.
+ * 새 기술은 graph.json에 적은 이름 그대로 한 줄 + svg 파일 하나 (README 참고).
+ */
+export const STACK_ICON_FILES: Record<string, string> = {
+  React: 'react',
+  'React Native': 'react',
+  Python: 'python',
+  MySQL: 'mysql',
+  'Node.js': 'nodedotjs',
+  TypeScript: 'typescript',
+  JavaScript: 'javascript',
+  Arduino: 'arduino',
+  Express: 'express',
+  Figma: 'figma',
+  MongoDB: 'mongodb',
+  'Socket.IO': 'socketdotio',
+  'Tailwind CSS': 'tailwindcss',
+  'Android (Java)': 'android',
+  Axios: 'axios',
+  'C++': 'cplusplus',
+  CSS: 'css',
+  Expo: 'expo',
+  Firebase: 'firebase',
+  Flask: 'flask',
+  'framer-motion': 'motion',
+  'GIPHY API': 'giphy',
+  HTML: 'html5',
+  Java: 'java',
+  PHP: 'php',
+  Redis: 'redis',
+  Selenium: 'selenium',
+  'Vercel Serverless': 'vercel',
+  '카카오톡 공유': 'kakaotalk',
+};
