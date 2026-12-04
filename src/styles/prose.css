@@ -49,9 +49,18 @@
   background: none;
   padding: 0;
 }
+/* width·height 속성(빌드가 적음) + height:auto → 그림이 늦게 떠도 자리가 미리 잡힌다 */
 .prose-ink img {
+  display: block;
   max-width: 100%;
+  height: auto;
+  margin-inline: auto;
+  border: 1px solid var(--color-line);
   border-radius: 8px;
+}
+/* 한 문단에 줄줄이 넣은 그림 사이 */
+.prose-ink img + img {
+  margin-top: 0.75em;
 }
 .prose-ink blockquote {
   border-left: 2px solid var(--color-line);

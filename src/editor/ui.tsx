@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { LANGS, type Lang } from '../core/model';
 
 /** 에디터 공용 작은 부품들 */
@@ -15,17 +15,52 @@ type FieldProps = {
   mono?: boolean;
   type?: 'text' | 'url';
   placeholder?: string;
+  /** 한 줄 칸 자동완성 후보 */
+  options?: readonly string[];
+  /** 여러 줄 칸에 파일을 붙여넣거나 끌어놓으면. at = 커서 자리 */
+  onFiles?(files: File[], at: number): void;
 };
 
-export function Field({ label, value, onChange, rows, mono, type = 'text', placeholder }: FieldProps) {
+export function Field({ label, value, onChange, rows, mono, type = 'text', placeholder, options, onFiles }: FieldProps) {
   const cls = `${INPUT} ${mono ? 'font-mono text-[12px] leading-relaxed' : ''}`;
+  const listId = useId();
+  const takeFiles = (files: FileList, e: { preventDefault(): void; currentTarget: HTMLTextAreaElement }) => {
+    if (!onFiles || !files.length) return;
+    e.preventDefault();
+    onFiles([...files], e.currentTarget.selectionStart);
+  };
   return (
     <label className="block">
       <span className="mb-1 block text-xs text-ink-soft">{label}</span>
       {rows ? (
-        <textarea className={cls} rows={rows} value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} />
+        <textarea
+          className={cls}
+          rows={rows}
+          value={value}
+          placeholder={placeholder}
+          onChange={(e) => onChange(e.target.value)}
+          onPaste={(e) => takeFiles(e.clipboardData.files, e)}
+          onDragOver={(e) => onFiles && e.dataTransfer.types.includes('Files') && e.preventDefault()}
+          onDrop={(e) => takeFiles(e.dataTransfer.files, e)}
+        />
       ) : (
-        <input className={cls} type={type} value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} />
+        <>
+          <input
+            className={cls}
+            type={type}
+            value={value}
+            placeholder={placeholder}
+            list={options?.length ? listId : undefined}
+            onChange={(e) => onChange(e.target.value)}
+          />
+          {!!options?.length && (
+            <datalist id={listId}>
+              {options.map((o) => (
+                <option key={o} value={o} />
+              ))}
+            </datalist>
+          )}
+        </>
       )}
     </label>
   );

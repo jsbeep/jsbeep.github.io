@@ -94,6 +94,17 @@ export function LargeView({ node, site, byId, lang, words, onClose, onSelect }: 
             ))}
           </p>
         )}
+        {/* 영상 파일 = 이 자리 재생기. 열 때 앞부분(길이·첫 장면)만 받고 누르면 재생 */}
+        {node.video && (
+          <video
+            src={node.video}
+            controls
+            playsInline
+            preload="metadata"
+            aria-label={`${t.title} — ${words.links.video}`}
+            className="mt-5 max-h-[70dvh] w-full rounded-2xl border border-line bg-surface"
+          />
+        )}
 
         {full && t.fallback && <p className="mt-6 text-xs text-ink-faint">{words.fallback}</p>}
         <Flow title={words.upstream} ids={node.upstream} byId={byId} lang={lang} onSelect={onSelect} note={took} />

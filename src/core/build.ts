@@ -1,8 +1,10 @@
 import { Marked } from 'marked';
 import { findCycle, flowEdges, neighbors, spawnEdges } from './dag.ts';
 import { cleanLinks, cleanStack } from './graph-file.ts';
+import { fileRefName, isFileRef, mediaKind, type MediaIndex, type MediaInfo, type MediaKind } from './media.ts';
 import {
   DEFAULT_LANG,
+  FILE_LINKS,
   ID_PATTERN,
   hasFullView,
   LANGS,
@@ -14,21 +16,35 @@ import {
   type GraphNode,
   type Issue,
   type Lang,
+  type LinkKind,
+  type Links,
   type NodeText,
 } from './model.ts';
 import { compareText } from './month.ts';
 import type { Site, SiteText } from './site.ts';
 
-const markdown = new Marked({ gfm: true });
-
 type Report = (at: string, msg: string) => void;
+
+/** content/media/ 목록 + 파일 → 화면 주소 (개발 서버와 배포 빌드가 다르다) */
+export type MediaContext = {
+  index: MediaIndex;
+  url(id: string, name: string): string;
+};
+const NO_MEDIA: MediaContext = { index: {}, url: (id, name) => `${id}/${name}` };
+
+export type BuildResult = {
+  site: Site;
+  issues: Issue[];
+  /** 화면이 쓰는 미디어 `<id>/<파일>` — 배포 빌드는 이것만 복사한다 */
+  media: string[];
+};
 
 /**
  * 원본 → 화면용 데이터 + 문제 목록.
  * 오류가 있어도 만들 수 있는 만큼 만든다 (개발 중엔 화면이 떠 있어야 하니까).
  * 배포 빌드에서 오류를 막는 건 플러그인 몫.
  */
-export function build(model: ContentModel): { site: Site; issues: Issue[] } {
+export function build(model: ContentModel, media: MediaContext = NO_MEDIA): BuildResult {
   const issues: Issue[] = [];
   const error: Report = (at, msg) => issues.push({ level: 'error', at, msg });
   const warn: Report = (at, msg) => issues.push({ level: 'warn', at, msg });
@@ -45,6 +61,41 @@ export function build(model: ContentModel): { site: Site; issues: Issue[] } {
     if (n.kind === 'region' && !down.get(n.id)?.length) warn(`node:${n.id}`, '구역인데 품은 노드가 없음 (구역에서 나가는 緣 = 품은 것)');
   }
   checkTexts(model, nodes, up, warn);
+  const used = checkMedia(model, nodes, media.index, error, warn);
+
+  /** 미디어 파일 이름 → 주소. 없는 파일은 checkMedia가 이미 오류로 알렸다 */
+  const file = (id: string, ref: string) => {
+    const name = fileRefName(ref);
+    const info = media.index[id]?.[name];
+    return info && { info, url: media.url(id, name) };
+  };
+  const sizes = new Map<string, MediaInfo>();
+  const markdown = createMarkdown(sizes);
+  const render = (id: string, body: string) => {
+    const tokens = markdown.lexer(body);
+    markdown.walkTokens(tokens, (t) => {
+      if ((t.type !== 'image' && t.type !== 'link') || !isFileRef(t.href)) return;
+      const found = file(id, t.href);
+      if (!found) return;
+      t.href = found.url;
+      if (t.type === 'image') sizes.set(found.url, found.info);
+    });
+    return markdown.parser(tokens);
+  };
+  /** 링크의 파일 이름은 주소로. 영상 파일만 재생기 자리(video)로 빠진다 */
+  const siteLinks = (n: GraphNode): { links: Links; video?: string } => {
+    const links: Links = {};
+    let video: string | undefined;
+    for (const [kind, value] of Object.entries(cleanLinks(n.links) ?? {}) as [LinkKind, string][]) {
+      if (isWebUrl(value)) links[kind] = value;
+      else if (kind in FILE_LINKS && isFileRef(value)) {
+        const found = file(n.id, value);
+        if (found && kind === 'video') video = found.url;
+        else if (found) links[kind] = found.url;
+      }
+    }
+    return { links, video };
+  };
 
   /** 이 언어로 보여 줄 글: 제목이 있으면 그 언어, 없으면 기본 언어로 대신 */
   const pick = (lang: Lang, id: string): { text?: NodeText; fallback: boolean } => {
@@ -59,7 +110,7 @@ export function build(model: ContentModel): { site: Site; issues: Issue[] } {
       summary: text?.summary.trim() ?? '',
       context: text?.context.trim() ?? '',
       role: text?.role.trim() ?? '',
-      html: text?.body ? markdown.parse(text.body, { async: false }) : '',
+      html: text?.body ? render(id, text.body) : '',
       fallback,
     };
   };
@@ -82,7 +133,7 @@ export function build(model: ContentModel): { site: Site; issues: Issue[] } {
       featured: n.featured ?? false,
       unfinished: n.unfinished ?? false,
       stack: cleanStack(n.stack) ?? [],
-      links: cleanLinks(n.links) ?? {},
+      ...siteLinks(n),
       upstream: byRank(up.get(n.id) ?? []),
       downstream: byRank(down.get(n.id) ?? []),
       text: perLang((lang) => siteText(lang, n.id)),
@@ -96,7 +147,7 @@ export function build(model: ContentModel): { site: Site; issues: Issue[] } {
         took: perLang((lang) => pick(lang, e.to).text?.took[e.from]?.trim() ?? ''),
       })),
   };
-  return { site, issues };
+  return { site, issues, media: [...used].sort() };
 }
 
 function checkNodes(list: readonly GraphNode[], error: Report): Map<string, GraphNode> {
@@ -118,10 +169,6 @@ function checkNodes(list: readonly GraphNode[], error: Report): Map<string, Grap
     }
     if (n.team !== undefined && !(Number.isInteger(n.team) && n.team >= 1)) {
       error(at, `인원 "${n.team}" — 1 이상의 정수여야 함 (1 = 개인)`);
-    }
-    for (const kind of LINK_KINDS) {
-      const url = n.links?.[kind]?.trim();
-      if (url && !isWebUrl(url)) error(at, `${kind} 링크가 http(s) 주소가 아님: ${url}`);
     }
     nodes.set(n.id, n);
   }
@@ -207,5 +254,89 @@ function checkTexts(
     }
   }
 }
+
+/**
+ * 링크·본문이 가리키는 미디어 파일이 있나, 종류가 맞나 + 안 쓰는 파일.
+ * 돌려주는 것 = 쓰는 파일 `<id>/<파일>`
+ */
+function checkMedia(
+  model: ContentModel,
+  nodes: ReadonlyMap<string, GraphNode>,
+  index: MediaIndex,
+  error: Report,
+  warn: Report,
+): Set<string> {
+  const used = new Set<string>();
+  const use = (id: string, ref: string, at: string, want?: MediaKind) => {
+    const name = fileRefName(ref);
+    if (!index[id]?.[name]) return error(at, `미디어 파일 없음: media/${id}/${name}`);
+    if (want && mediaKind(name) !== want) return error(at, `${name} — ${KIND_WORDS[want]} 파일이어야 함`);
+    used.add(`${id}/${name}`);
+  };
+
+  for (const n of nodes.values()) {
+    for (const kind of LINK_KINDS) {
+      const value = n.links?.[kind]?.trim();
+      if (!value || isWebUrl(value)) continue;
+      const want = kind in FILE_LINKS ? FILE_LINKS[kind as keyof typeof FILE_LINKS] : undefined;
+      if (want && isFileRef(value)) use(n.id, value, `node:${n.id}`, want);
+      else error(`node:${n.id}`, `${kind} 링크가 http(s) 주소${want ? '도, 미디어 파일 이름도' : '가'} 아님: ${value}`);
+    }
+  }
+
+  const lexer = new Marked({ gfm: true });
+  for (const lang of LANGS) {
+    for (const [id, text] of Object.entries(model.texts[lang])) {
+      if (!nodes.has(id) || !text.body) continue;
+      const at = `text/${lang}/${id}.md`;
+      lexer.walkTokens(lexer.lexer(text.body), (t) => {
+        if ((t.type !== 'image' && t.type !== 'link') || !isFileRef(t.href)) return;
+        if (t.type === 'link') return use(id, t.href, at);
+        use(id, t.href, at, 'image');
+        if (!t.text.trim()) warn(at, `그림 설명(alt)이 비어 있음: ${fileRefName(t.href)}`);
+      });
+    }
+  }
+
+  for (const [id, files] of Object.entries(index)) {
+    if (!nodes.has(id)) {
+      warn(`media/${id}`, '그래프에 없는 노드의 미디어 폴더');
+      continue;
+    }
+    const unused = Object.keys(files).filter((name) => !used.has(`${id}/${name}`));
+    if (unused.length) warn(`media/${id}`, `안 쓰는 파일 (배포에 안 들어감): ${unused.join(', ')}`);
+  }
+  return used;
+}
+
+const KIND_WORDS: Record<MediaKind, string> = { image: '그림', pdf: 'PDF', video: '영상(mp4)' };
+
+/** 본문 마크다운. 그림은 크기를 미리 적고(늦게 떠도 안 덜컥거림) 보일 때만 받는다 */
+function createMarkdown(sizes: ReadonlyMap<string, MediaInfo>) {
+  return new Marked({
+    gfm: true,
+    renderer: {
+      image({ href, title, text, tokens }) {
+        const alt = tokens ? this.parser.parseInline(tokens, this.parser.textRenderer) : text;
+        const info = sizes.get(href);
+        const size = info?.width && info.height ? ` width="${info.width}" height="${info.height}"` : '';
+        const tip = title ? ` title="${escapeAttr(title)}"` : '';
+        return `<img src="${escapeAttr(safeUri(href))}" alt="${escapeAttr(alt)}"${tip}${size} loading="lazy" decoding="async">`;
+      },
+    },
+  });
+}
+
+/** marked 기본과 같게: 공백·한글은 %로, 이미 %인 건 그대로. 깨진 문자열은 손대지 않는다 */
+const safeUri = (s: string) => {
+  try {
+    return encodeURI(s).replace(/%25/g, '%');
+  } catch {
+    return s;
+  }
+};
+
+const escapeAttr = (s: string) =>
+  s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
 const isWebUrl = (s: string) => /^https?:\/\//.test(s) && URL.canParse(s);

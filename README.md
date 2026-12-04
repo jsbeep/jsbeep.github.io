@@ -21,8 +21,18 @@ pnpm test && pnpm typecheck
 |---|---|
 | `content/graph.json` | 노드 · 기간 · 링크 — 에디터로 |
 | `content/text/<ko\|en>/<id>.md` | 제목 · 한 줄 소개 메모(`took`) · 본문 — 에디터나 아무 편집기로 |
+| `content/media/<id>/` | 그림 · PDF · 영상 — 에디터 › 미디어로 올리기·교체 |
 
 노드 id는 주소(`/untitled/<id>`)가 되므로 정하면 바꾸지 않는다.
+
+### 미디어
+
+- 본문·링크엔 **파일 이름만** 쓴다. 주소는 빌드가 붙인다.
+  - 본문: `![설명](arch.webp)` · `[제안 발표](proposal.pdf)`
+  - 링크: `slides: slides.pdf` · `video: demo.mp4` (`paper`·`slides`·`video`는 주소 대신 파일 이름도 받는다. 영상 파일은 크게 보기 안 재생기로)
+- 에디터 본문 칸에 붙여넣기·끌어놓기하면 올리고 커서 자리에 `![](이름)`을 넣는다.
+- 그림은 브라우저가 1600px 안 WebP로 줄이고, 영상은 개발 서버가 **ffmpeg**로 720p로 줄인다 (ffmpeg가 있어야 영상을 올릴 수 있다).
+- 파일 이름은 소문자·숫자·하이픈 + `webp·png·jpg·gif·pdf·mp4`. 안 쓰는 파일은 경고만 하고 배포엔 안 들어간다.
 
 ## 이름이 정해지면
 

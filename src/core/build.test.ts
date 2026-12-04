@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { build } from './build.ts';
+import { build, type MediaContext } from './build.ts';
 import { emptyTexts, type ContentModel, type GraphEdge, type GraphNode, type NodeText } from './model.ts';
 
 const node = (id: string, from = '2026-01', to?: string): GraphNode => ({ id, period: { from, to } });
@@ -136,5 +136,63 @@ describe('build', () => {
     expect(messages(m, 'warn').filter((w) => w.startsWith('text/en '))).toEqual([
       'text/en 글 없음 (ko로 대신 보임): b',
     ]);
+  });
+});
+
+describe('build — 미디어', () => {
+  const media: MediaContext = {
+    index: {
+      a: {
+        'arch.webp': { bytes: 1, mtime: 1, width: 1600, height: 900 },
+        'slides.pdf': { bytes: 1, mtime: 1 },
+        'demo.mp4': { bytes: 1, mtime: 1 },
+        'spare.webp': { bytes: 1, mtime: 1, width: 1, height: 1 },
+      },
+      ghost: { 'x.webp': { bytes: 1, mtime: 1 } },
+    },
+    url: (id, name) => `/m/${id}/${name}`,
+  };
+  const issuesOf = (m: ContentModel, level: 'error' | 'warn') =>
+    build(m, media)
+      .issues.filter((i) => i.level === level)
+      .map((i) => `${i.at} ${i.msg}`);
+
+  it('본문 그림·파일 링크와 링크 칸의 파일 이름을 주소로 — 영상 파일은 재생기 자리로', () => {
+    const m = model([node('a')]);
+    m.graph.nodes[0].links = { repo: 'https://github.com/x', slides: 'slides.pdf', video: 'demo.mp4' };
+    m.texts.ko.a = text('A', { body: '![아키텍처](./arch.webp "구조")\n\n[발표](slides.pdf) · [밖](https://x.y)' });
+    const { site, issues, media: used } = build(m, media);
+    const a = site.nodes[0];
+    expect(a.links).toEqual({ repo: 'https://github.com/x', slides: '/m/a/slides.pdf' });
+    expect(a.video).toBe('/m/a/demo.mp4');
+    expect(a.text.ko.html).toContain(
+      '<img src="/m/a/arch.webp" alt="아키텍처" title="구조" width="1600" height="900" loading="lazy" decoding="async">',
+    );
+    expect(a.text.ko.html).toContain('<a href="/m/a/slides.pdf">발표</a>');
+    expect(a.text.ko.html).toContain('<a href="https://x.y">밖</a>');
+    expect(used).toEqual(['a/arch.webp', 'a/demo.mp4', 'a/slides.pdf']);
+    expect(issues.filter((i) => i.level === 'error')).toEqual([]);
+    expect(issues.map((i) => `${i.at} ${i.msg}`)).toContain('media/a 안 쓰는 파일 (배포에 안 들어감): spare.webp');
+  });
+
+  it('없는 파일 · 종류가 틀린 파일은 오류, 설명 없는 그림 · 노드 없는 폴더는 경고', () => {
+    const m = model([node('a')]);
+    m.graph.nodes[0].links = { slides: 'arch.webp', video: 'nope.mp4', demo: 'demo.mp4' };
+    m.texts.ko.a = text('A', { body: '![](demo.mp4)\n![](arch.webp)\n[x](gone.pdf)' });
+    const errors = issuesOf(m, 'error').join('\n');
+    expect(errors).toMatch(/node:a arch\.webp — PDF 파일이어야 함/);
+    expect(errors).toMatch(/node:a 미디어 파일 없음: media\/a\/nope\.mp4/);
+    expect(errors).toMatch(/node:a demo 링크가 http\(s\) 주소가 아님: demo\.mp4/);
+    expect(errors).toMatch(/text\/ko\/a\.md demo\.mp4 — 그림 파일이어야 함/);
+    expect(errors).toMatch(/text\/ko\/a\.md 미디어 파일 없음: media\/a\/gone\.pdf/);
+    const warns = issuesOf(m, 'warn').join('\n');
+    expect(warns).toMatch(/text\/ko\/a\.md 그림 설명\(alt\)이 비어 있음: arch\.webp/);
+    expect(warns).toMatch(/media\/ghost 그래프에 없는 노드의 미디어 폴더/);
+  });
+
+  it('미디어 목록 없이 부르면 (테스트·옛 호출) 파일 이름 링크는 없는 파일', () => {
+    const m = model([node('a')]);
+    m.graph.nodes[0].links = { slides: 'slides.pdf' };
+    expect(messages(m, 'error')).toEqual(['node:a 미디어 파일 없음: media/a/slides.pdf']);
   });
 });

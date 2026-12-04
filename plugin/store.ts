@@ -12,7 +12,8 @@ import { isBlank, parseText, serializeText } from '../src/core/text.ts';
 export const GRAPH_FILE = 'graph.json';
 const textPath = (lang: string, id: string) => path.posix.join('text', lang, `${id}.md`);
 
-export async function readContent(dir: string): Promise<LoadResult> {
+/** content/ 글·그래프 (미디어 목록은 media.ts readMedia) */
+export async function readContent(dir: string): Promise<Omit<LoadResult, 'media'>> {
   const files = new Map<string, string>();
   const problems: Issue[] = [];
   const texts = emptyTexts();

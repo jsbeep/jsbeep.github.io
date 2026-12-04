@@ -22,7 +22,10 @@ export type SiteNode = {
   /** 미완 — 크게 보기·주소가 없다 */
   unfinished: boolean;
   stack: string[];
+  /** 주소만 (미디어 파일 이름은 빌드가 주소로 바꿔 둔다). 영상 파일은 여기 없고 video에 */
   links: Links;
+  /** 크게 보기 안 재생기로 보일 영상 파일 주소 */
+  video?: string;
   /** 因 — 흘러든 노드 id (시작 순) */
   upstream: string[];
   /** 果 — 흘러간 노드 id (시작 순) */

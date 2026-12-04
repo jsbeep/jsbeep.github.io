@@ -3,6 +3,8 @@
  * 파일·API 값의 모양 검사(zod)는 schema.ts.
  */
 
+import type { MediaKind } from './media.ts';
+
 /** 사이트 이름 — 아직 미정이라 자리표시. 탭 제목·머리글에 쓴다. 배포 경로는 vite.config.ts `base` */
 export const SITE_NAME = 'untitled';
 
@@ -22,9 +24,14 @@ export const RESERVED_IDS: readonly string[] = [...LANGS, 'editor', 'assets'];
 export const MONTH_PATTERN = /^\d{4}-(?:0[1-9]|1[0-2])$/;
 
 /** 화면에 이 순서로 보인다 */
-export const LINK_KINDS = ['demo', 'repo', 'paper', 'devlog'] as const;
+export const LINK_KINDS = ['demo', 'repo', 'paper', 'slides', 'video', 'devlog'] as const;
 export type LinkKind = (typeof LINK_KINDS)[number];
 export type Links = Partial<Record<LinkKind, string>>;
+/**
+ * 주소 대신 미디어 파일 이름(content/media/<id>/)도 받는 링크 → 그 파일 종류.
+ * 영상 파일은 버튼이 아니라 크게 보기 안 재생기로 보인다 (주소면 버튼)
+ */
+export const FILE_LINKS = { paper: 'pdf', slides: 'pdf', video: 'video' } as const satisfies Partial<Record<LinkKind, MediaKind>>;
 
 // ── content/graph.json: 번역 안 하는 사실 (에디터가 씀) ──
 

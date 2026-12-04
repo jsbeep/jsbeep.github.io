@@ -2,6 +2,7 @@ import '@xyflow/react/dist/style.css';
 import './editor.css';
 import { useEffect, useMemo, useState } from 'react';
 import { build } from '../core/build';
+import { MEDIA_API } from '../core/content-api';
 import { DEFAULT_LANG, ID_PATTERN, RESERVED_IDS, SITE_NAME, type Lang } from '../core/model';
 import { currentMonth } from '../core/month';
 import { Canvas } from './Canvas';
@@ -15,10 +16,10 @@ import { useContentFile, type Ready } from './useContentFile';
 
 /** 노드·緣 편집기 — 개발 서버 전용 (<base>/editor). 저장하면 content/에 파일로 */
 export default function EditorApp() {
-  const { state, update, save, reload } = useContentFile();
+  const { state, update, save, reload, uploadMedia } = useContentFile();
   if (state.phase === 'loading') return <Message>불러오는 중…</Message>;
   if (state.phase === 'failed') return <Message>못 불러옴: {state.message}</Message>;
-  return <Workspace state={state} update={update} save={save} reload={reload} />;
+  return <Workspace state={state} update={update} save={save} reload={reload} uploadMedia={uploadMedia} />;
 }
 
 type WorkspaceProps = {
@@ -26,17 +27,18 @@ type WorkspaceProps = {
   update: Update;
   save(): Promise<void>;
   reload(): Promise<void>;
+  uploadMedia(id: string, file: File, replace?: string): Promise<string | null>;
 };
 
-function Workspace({ state, update, save, reload }: WorkspaceProps) {
-  const { model, saved, problems, readable, note } = state;
+function Workspace({ state, update, save, reload, uploadMedia }: WorkspaceProps) {
+  const { model, saved, problems, readable, note, media } = state;
   const dirty = model !== saved;
   const [rawSelection, setSelection] = useState<Selection>(null);
   const [lang, setLang] = useState<Lang>(DEFAULT_LANG);
   const selection = validSelection(rawSelection, model);
 
   // 고칠 때마다 빌드 검사를 다시 돌린다 (노드 수십 개면 충분히 빠름)
-  const issues = useMemo(() => build(model).issues, [model]);
+  const issues = useMemo(() => build(model, { index: media, url: (id, name) => `${MEDIA_API}/${id}/${name}` }).issues, [model, media]);
   const errorCount = issues.filter((i) => i.level === 'error').length;
 
   useEffect(() => {
@@ -105,6 +107,8 @@ function Workspace({ state, update, save, reload }: WorkspaceProps) {
               onLang={setLang}
               update={update}
               onRemove={() => update((m) => removeNode(m, selection.id))}
+              media={media}
+              upload={uploadMedia}
             />
           ) : selection?.kind === 'edge' ? (
             <EdgePanel

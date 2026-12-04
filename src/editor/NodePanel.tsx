@@ -1,5 +1,8 @@
+import { mediaKind, type MediaIndex } from '../core/media';
 import {
   DEFAULT_LANG,
+  FILE_LINKS,
+  LANGS,
   LINK_KINDS,
   NODE_KINDS,
   hasFullView,
@@ -10,6 +13,7 @@ import {
 } from '../core/model';
 import { currentMonth } from '../core/month';
 import { blankText } from '../core/text';
+import { MediaSection } from './MediaSection';
 import { patchNode, patchPeriod, patchText, setLink, setTook, type Update } from './ops';
 import { Field, LangTabs, MonthInput, Section } from './ui';
 
@@ -18,7 +22,17 @@ const KIND_LABELS: Record<NodeKind, string> = {
   activity: '활동 (미리보기까지만)',
   region: '구역 (학교·연구실처럼 품는 곳)',
 };
-const LINK_LABELS: Record<LinkKind, string> = { demo: '데모', repo: '코드', paper: '논문', devlog: '작업기 (블로그)' };
+const LINK_LABELS: Record<LinkKind, string> = {
+  demo: '데모',
+  repo: '코드',
+  paper: '논문',
+  slides: '발표 자료',
+  video: '영상 — 파일이면 크게 보기 안 재생기',
+  devlog: '작업기 (블로그)',
+};
+
+/** 본문에 넣을 마크다운: 그림은 `![](이름)` (설명은 직접), 나머지는 링크 */
+const snippet = (name: string) => (mediaKind(name) === 'image' ? `![](${name})` : `[${name}](${name})`);
 
 type Props = {
   model: ContentModel;
@@ -28,11 +42,41 @@ type Props = {
   onLang(lang: Lang): void;
   update: Update;
   onRemove(): void;
+  media: MediaIndex;
+  upload(id: string, file: File, replace?: string): Promise<string | null>;
 };
 
-export function NodePanel({ model, id, lang, onLang, update, onRemove }: Props) {
+export function NodePanel({ model, id, lang, onLang, update, onRemove, media, upload }: Props) {
   const node = model.graph.nodes.find((n) => n.id === id);
   if (!node) return null;
+
+  const files = media[id];
+  const names = Object.keys(files ?? {}).sort();
+  /** 본문(모든 언어)·링크에 이 이름이 있나 — 대충 보기용 (정확한 검사는 빌더) */
+  const used = (name: string) => {
+    const re = new RegExp(`(?<![a-z0-9-])(?:\\./)?${name.replace(/[.]/g, '\\.')}(?![a-z0-9.-])`);
+    return (
+      Object.values(node.links ?? {}).some((v) => v?.trim() === name) ||
+      LANGS.some((l) => re.test(model.texts[l][id]?.body ?? ''))
+    );
+  };
+  /** at 자리(없으면 끝)에 넣는다. 올리는 동안 고친 글이 있어도 지금 글에 넣는다 */
+  const insertAt = (text: string, at?: number) =>
+    update((m) => {
+      const body = m.texts[lang][id]?.body ?? '';
+      const i = Math.min(at ?? body.length, body.length);
+      const pad = at === undefined && body && !body.endsWith('\n\n') ? (body.endsWith('\n') ? '\n' : '\n\n') : '';
+      return patchText(m, lang, id, { body: body.slice(0, i) + pad + text + body.slice(i) });
+    });
+  const onFiles = async (list: File[], at: number) => {
+    for (const file of list) {
+      const name = await upload(id, file);
+      if (!name) continue;
+      const text = `${snippet(name)}\n`;
+      insertAt(text, at);
+      at += text.length;
+    }
+  };
 
   const text = model.texts[lang][id] ?? blankText();
   const titleOf = (nid: string) => model.texts[DEFAULT_LANG][nid]?.title || nid;
@@ -132,17 +176,29 @@ export function NodePanel({ model, id, lang, onLang, update, onRemove }: Props) 
       )}
 
       <Section title="링크">
-        {LINK_KINDS.map((kind) => (
-          <Field
-            key={kind}
-            label={LINK_LABELS[kind]}
-            type="url"
-            placeholder="https://"
-            value={node.links?.[kind] ?? ''}
-            onChange={(url) => update((m) => setLink(m, id, kind, url))}
-          />
-        ))}
+        {LINK_KINDS.map((kind) => {
+          const fileKind = kind in FILE_LINKS ? FILE_LINKS[kind as keyof typeof FILE_LINKS] : undefined;
+          return (
+            <Field
+              key={kind}
+              label={LINK_LABELS[kind]}
+              type={fileKind ? 'text' : 'url'}
+              placeholder={fileKind ? 'https:// 또는 미디어 파일 이름' : 'https://'}
+              options={fileKind && names.filter((n) => mediaKind(n) === fileKind)}
+              value={node.links?.[kind] ?? ''}
+              onChange={(url) => update((m) => setLink(m, id, kind, url))}
+            />
+          );
+        })}
       </Section>
+
+      <MediaSection
+        id={id}
+        files={files}
+        used={used}
+        upload={(file, replace) => upload(id, file, replace)}
+        insert={(name) => insertAt(`${snippet(name)}\n`)}
+      />
 
       <Section title="글">
         <LangTabs value={lang} onChange={onLang} />
@@ -178,11 +234,16 @@ export function NodePanel({ model, id, lang, onLang, update, onRemove }: Props) 
           />
         ))}
         <Field
-          label={hasFullView(node) ? '본문 — 마크다운 (노션에서 복사해 붙여넣기 OK)' : '본문 — 크게 보기가 없는 노드라 화면에 안 보임'}
+          label={
+            hasFullView(node)
+              ? '본문 — 마크다운 (노션에서 복사해 붙여넣기 OK · 그림·PDF는 붙여넣기/끌어놓기)'
+              : '본문 — 크게 보기가 없는 노드라 화면에 안 보임'
+          }
           rows={18}
           mono
           value={text.body}
           onChange={(body) => update((m) => patchText(m, lang, id, { body }))}
+          onFiles={(list, at) => void onFiles(list, at)}
         />
       </Section>
 

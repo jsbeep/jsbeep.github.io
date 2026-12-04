@@ -1,8 +1,9 @@
 /**
  * Vite 플러그인 — content/ ⇄ 앱 연결
  * 1. `virtual:site`: content/를 읽어 build() 결과(Site)를 모듈로. 파일이 바뀌면 HMR
- * 2. 개발 서버 전용 API (CONTENT_API): 에디터가 content/를 읽고 씀
+ * 2. 개발 서버 전용 API (CONTENT_API · MEDIA_API): 에디터가 content/를 읽고 씀, 미디어 올리기·보내기
  * 3. 배포 빌드: 오류가 있으면 멈춤 + 주소마다 index.html 사본 (GitHub Pages엔 SPA 되돌림이 없어서)
+ *    + 화면이 쓰는 미디어만 assets/media/로
  */
 
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
@@ -11,9 +12,11 @@ import path from 'node:path';
 import type { Logger, Plugin } from 'vite';
 import { toAddress } from '../src/core/address.ts';
 import { build } from '../src/core/build.ts';
-import { CONTENT_API, type ApiError, type SaveRequest } from '../src/core/content-api.ts';
+import { CONTENT_API, MEDIA_API, type ApiError, type LoadResult, type MediaSaveResult, type SaveRequest } from '../src/core/content-api.ts';
+import type { MediaIndex } from '../src/core/media.ts';
 import { DEFAULT_LANG, LANGS, SITE_NAME, hasFullView, type Issue, type Lang } from '../src/core/model.ts';
 import type { Site } from '../src/core/site.ts';
+import { MediaError, copyMedia, readMedia, saveMedia, serveMedia } from './media.ts';
 import { readContent, writeContent } from './store.ts';
 
 const VIRTUAL_ID = 'virtual:site';
@@ -22,8 +25,15 @@ const RESOLVED_ID = `\0${VIRTUAL_ID}`;
 export function contentPlugin(): Plugin {
   let dir = '';
   let isBuild = false;
+  let base = '/';
   let logger: Logger;
   let lastSite: Site | undefined;
+  /** 화면이 쓰는 미디어 `<id>/<파일>` — 배포 빌드 끝에 복사 */
+  let lastMedia: string[] = [];
+
+  /** 미디어 파일 → 화면 주소. 개발 중엔 API로 (고친 시각을 붙여서 교체하면 바로), 배포는 복사해 둔 자리 */
+  const mediaUrl = (index: MediaIndex) => (id: string, name: string) =>
+    isBuild ? `${base}assets/media/${id}/${name}` : `${MEDIA_API}/${id}/${name}?v=${index[id]?.[name]?.mtime ?? 0}`;
 
   return {
     name: 'site-content',
@@ -31,6 +41,7 @@ export function contentPlugin(): Plugin {
     configResolved(config) {
       dir = path.join(config.root, 'content');
       isBuild = config.command === 'build';
+      base = config.base;
       logger = config.logger;
     },
 
@@ -41,13 +52,15 @@ export function contentPlugin(): Plugin {
     async load(id) {
       if (id !== RESOLVED_ID) return;
       const loaded = await readContent(dir);
-      const { site, issues } = build(loaded.model);
-      const all = [...loaded.problems, ...issues];
+      const { media, problems } = await readMedia(dir);
+      const { site, issues, media: used } = build(loaded.model, { index: media, url: mediaUrl(media) });
+      const all = [...loaded.problems, ...problems, ...issues];
       if (all.length) logger.warn(formatIssues(all), { timestamp: true });
       if (isBuild && all.some((i) => i.level === 'error')) {
         this.error('content/에 오류가 있어 빌드를 멈춤 (위 목록 참고)');
       }
       lastSite = site;
+      lastMedia = used;
       return `export default ${JSON.stringify(site)};`;
     },
 
@@ -59,6 +72,7 @@ export function contentPlugin(): Plugin {
     },
 
     configureServer(server) {
+      server.middlewares.use(MEDIA_API, (req, res) => void handleMedia(dir, req, res));
       server.middlewares.use(CONTENT_API, (req, res) => void handleApi(dir, req, res));
     },
 
@@ -66,25 +80,36 @@ export function contentPlugin(): Plugin {
     transformIndexHtml: (html) => withHead(html, DEFAULT_LANG, SITE_NAME),
 
     async writeBundle(output) {
-      if (output.dir && lastSite) await writeShells(output.dir, lastSite);
+      if (!output.dir || !lastSite) return;
+      await writeShells(output.dir, lastSite);
+      await copyMedia(dir, output.dir, lastMedia);
     },
   };
 }
 
-async function handleApi(dir: string, req: IncomingMessage, res: ServerResponse) {
-  const send = (status: number, body: unknown) => {
-    res.statusCode = status;
-    res.setHeader('content-type', 'application/json; charset=utf-8');
-    res.end(JSON.stringify(body));
-  };
-  const fail = (status: number, message: string) => send(status, { message } satisfies ApiError);
+const sendJson = (res: ServerResponse, status: number, body: unknown) => {
+  res.statusCode = status;
+  res.setHeader('content-type', 'application/json; charset=utf-8');
+  res.end(JSON.stringify(body));
+};
 
-  // 다른 사이트가 브라우저를 빌려 content/를 못 쓰게
+/** 다른 사이트가 브라우저를 빌려 content/를 못 쓰게 */
+const sameOrigin = (req: IncomingMessage) => {
   const site = req.headers['sec-fetch-site'];
-  if (site && site !== 'same-origin' && site !== 'none') return fail(403, '같은 출처에서만 쓸 수 있음');
+  return !site || site === 'same-origin' || site === 'none';
+};
+
+async function handleApi(dir: string, req: IncomingMessage, res: ServerResponse) {
+  const send = (status: number, body: unknown) => sendJson(res, status, body);
+  const fail = (status: number, message: string) => send(status, { message } satisfies ApiError);
+  if (!sameOrigin(req)) return fail(403, '같은 출처에서만 쓸 수 있음');
 
   try {
-    if (req.method === 'GET') return send(200, await readContent(dir));
+    if (req.method === 'GET') {
+      const content = await readContent(dir);
+      const { media, problems } = await readMedia(dir);
+      return send(200, { ...content, problems: [...content.problems, ...problems], media } satisfies LoadResult);
+    }
     if (req.method !== 'PUT') return fail(405, 'GET·PUT만');
 
     const { base, model } = JSON.parse(await readBody(req)) as Partial<SaveRequest>;
@@ -97,6 +122,25 @@ async function handleApi(dir: string, req: IncomingMessage, res: ServerResponse)
     send(200, { ...result, version: after.version });
   } catch (e) {
     fail(400, e instanceof Error ? e.message : String(e));
+  }
+}
+
+/** `${MEDIA_API}/<id>/<파일>` — GET 보내기 · POST 새로 올리기 · PUT 교체 */
+async function handleMedia(dir: string, req: IncomingMessage, res: ServerResponse) {
+  const fail = (status: number, message: string) => sendJson(res, status, { message } satisfies ApiError);
+  try {
+    const parts = new URL(req.url ?? '/', 'http://x').pathname.split('/').filter(Boolean).map(decodeURIComponent);
+    if (parts.length !== 2) return fail(404, '주소는 <id>/<파일>');
+    const [id, name] = parts;
+    if (req.method === 'GET' || req.method === 'HEAD') return await serveMedia(dir, id, name, req, res);
+    if (req.method !== 'POST' && req.method !== 'PUT') return fail(405, 'GET·POST·PUT만');
+    if (!sameOrigin(req)) return fail(403, '같은 출처에서만 쓸 수 있음');
+
+    const declaredBytes = Number(req.headers['content-length']) || undefined;
+    const saved = await saveMedia(dir, id, name, req, { replace: req.method === 'PUT', declaredBytes });
+    sendJson(res, 200, { name: saved, media: (await readMedia(dir)).media } satisfies MediaSaveResult);
+  } catch (e) {
+    fail(e instanceof MediaError ? e.status : 400, e instanceof Error ? e.message : String(e));
   }
 }
 
