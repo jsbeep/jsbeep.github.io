@@ -25,13 +25,30 @@ export type HoverProps = {
 export const kindOf = (n: SiteNode) => (n.unfinished ? 'unfinished' : n.kind === 'project' && n.featured ? 'featured' : n.kind);
 
 /**
- * 미리보기 — 종류 · 이름 전체 · 기간·맥락·팀 · 요약 · 역할 · 기술. 누를 수 없고 마우스를 따라다닌다 (누르면 크게보기).
+ * 대표 미디어 — 카드 맨 위에 가장자리까지 꽉 차게. 16:9 고정이라 그림이 늦게 와도 카드 크기가 안 바뀐다
+ * (FollowTip은 뜰 때 한 번 재서 자리를 잡는다). 영상은 소리 없이 되풀이 (12-05)
+ */
+function Cover({ url, kind }: NonNullable<SiteNode['cover']>) {
+  return (
+    <div className="-mx-4 -mt-4 mb-3 aspect-video overflow-hidden rounded-t-2xl border-b border-line bg-surface">
+      {kind === 'video' ? (
+        <video src={url} className="size-full object-cover" muted autoPlay loop playsInline preload="auto" />
+      ) : (
+        <img src={url} alt="" className="size-full object-cover" decoding="async" />
+      )}
+    </div>
+  );
+}
+
+/**
+ * 미리보기 — (대표 미디어) · 종류 · 이름 전체 · 기간·맥락·팀 · 요약 · 역할 · 기술. 누를 수 없고 마우스를 따라다닌다 (누르면 크게보기).
  */
 export function HoverPreview({ node, lang, words, x, y }: HoverProps) {
   const t = node.text[lang];
   const meta = [formatPeriod(node.period, words.ongoing), t.context, node.team && words.team(node.team)].filter(Boolean);
   return (
     <FollowTip key={node.id} x={x} y={y} card>
+      {node.cover && <Cover {...node.cover} />}
       <p className="text-[11px] font-medium text-ink-faint">{words.kinds[kindOf(node)]}</p>
       <p className="mt-0.5 font-semibold text-ink">{t.title}</p>
       <p className="mt-0.5 text-xs text-ink-faint">{meta.join(' · ')}</p>

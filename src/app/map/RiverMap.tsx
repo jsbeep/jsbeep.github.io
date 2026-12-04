@@ -13,13 +13,16 @@ import { STACK, STACK_ROW_BELOW, STACK_ROW_Y, StackRow, stackRowWidth } from './
 import { landBoxes, mapLayout } from './mapLayout';
 import { textWidth } from './text';
 import { EDGE_HINT_ATTR, edgeZoneWidth, useEdgeScroll, useSize, type EdgeZone } from './useEdgeScroll';
-import { MapScrollbar } from './MapScrollbar';
+import { Scrollbar } from '../Scrollbar';
 import { useGrabScroll } from './useGrabScroll';
+import { PIN, WorldPins, WorldTip } from './WorldPins';
+import worldFile from '../../../content/world.json';
+import { placeWorld, readWorld } from '../../core/world';
 
 /**
  * 지도. 평면 위에 두께 있는 칩(노드)이 놓인 2.5D. 배치는 core/layout.ts가 하고 여기선 그리기만 한다.
  * 부모(지도 카드) 안을 꽉 채우는 가로 스크롤 영역이고, 보기 패널은 그 위 오른쪽에 떠 있다.
- * 옮기기: 마우스로 잡아 끌기(useGrabScroll) · 양끝에 두기(useEdgeScroll) · 아래 막대(MapScrollbar, 브라우저 막대 대신) · 휠·터치.
+ * 옮기기: 마우스로 잡아 끌기(useGrabScroll) · 양끝에 두기(useEdgeScroll) · 아래 막대(Scrollbar, 브라우저 막대 대신) · 휠·터치.
  * 세로로 넘치지 않게 그려서, 지도 위에서 휠을 굴려도 페이지가 위아래로 움직인다.
  *
  * 노드 = 기간만큼 늘어난 칩 (NodeChip). 그 노드에서 처음 쓴 기술은 칩 아래 작은 칩 (StackChip).
@@ -54,6 +57,8 @@ const RULER_Y = 40;
 /** 첫 줄 위 최소 여백 (자 + 구역 땅 위쪽 패딩·이름) · 마지막 줄 아래 최소 여백 */
 const TOP_MIN = RULER_Y + 84;
 const BOTTOM_MIN = 76;
+/** 세상 일 (content/world.json) — 깨진 줄은 빼고 (world.test가 파일을 검사한다) */
+const WORLD = readWorld(worldFile).events;
 /**
  * 흐리게: 대표작 계보 밖 칩 · 緣 (처음 화면부터 늘 같다). 올리거나 고르면 그 계보만 진하게 되돌리고 나머지는 그대로.
  * ~~올렸을 때 계보 밖을 0.2로 더 흐리기~~는 칩을 오갈 때마다 지도 전체가 깜빡여서 뺐다 (12-04, 대신 계보 칩이 떠오른다)
@@ -92,6 +97,7 @@ export function RiverMap({ site, lang, words, selected, onSelect }: Props) {
       project: site.nodes.filter((n) => n.kind === 'project').length,
       activity: site.nodes.filter((n) => n.kind === 'activity').length,
       stack: [...firstStacks(shown.nodes).values()].flat().length,
+      world: WORLD.length,
     }),
     [site, shown],
   );
@@ -106,9 +112,12 @@ export function RiverMap({ site, lang, words, selected, onSelect }: Props) {
   /** 한 화면만큼(의 6할) 그쪽으로 — 가장자리 표시를 누르거나 키보드로 */
   const page = (dir: -1 | 1) => scroller.current?.scrollBy({ left: dir * scroller.current.clientWidth * 0.6, behavior: 'smooth' });
 
-  const natural = TOP_MIN + (layout.laneBottom - layout.laneTop) * rowH + BOTTOM_MIN;
+  /** 세상 일 핀 (켰을 때) — 같은 달 폭 축 위에. 자와 첫 줄 사이를 그만큼 더 비운다 */
+  const pins = useMemo(() => (filter.world ? placeWorld(WORLD, layout) : []), [filter.world, layout]);
+  const topMin = TOP_MIN + (filter.world ? PIN.band : 0);
+  const natural = topMin + (layout.laneBottom - layout.laneTop) * rowH + BOTTOM_MIN;
   /** 화면이 더 높으면 줄들을 세로 가운데로 */
-  const top = TOP_MIN + Math.max(0, (view.height - natural) / 2);
+  const top = topMin + Math.max(0, (view.height - natural) / 2);
   const X = (x: number) => MARGIN.left + x;
   const Y = (lane: number) => top + (lane - layout.laneTop) * rowH;
   const width = MARGIN.left + layout.width + MARGIN.right;
@@ -161,6 +170,8 @@ export function RiverMap({ site, lang, words, selected, onSelect }: Props) {
   const endHover = () => setHover(null);
   /** 올린 緣(key = 'from→to')과 올린 자리 — 메모 말풍선은 거기서부터 마우스를 따라간다 */
   const [edgeHover, setEdgeHover] = useState<{ key: string; x: number; y: number } | null>(null);
+  /** 올린 세상 일 핀 (key)과 올린 자리 */
+  const [pinHover, setPinHover] = useState<{ key: string; x: number; y: number } | null>(null);
   const edgeByKey = useMemo(() => new Map(shown.edges.map((e) => [`${e.from}→${e.to}`, e])), [shown]);
   /** 가장자리 스크롤로 지도가 흐르는 중 — 칩·선이 마우스 밑을 지나갈 뿐이니 아무것도 안 띄운다 */
   const flowing = (edge.moving === -1 && edge.canLeft) || (edge.moving === 1 && edge.canRight);
@@ -173,6 +184,7 @@ export function RiverMap({ site, lang, words, selected, onSelect }: Props) {
     // 지도가 밀리면 칩이 마우스 밑에서 빠져나가니까 올리기는 처음부터. 든 땅은 마우스 자리에서 다시 센다
     if (hover) endHover();
     if (edgeHover) setEdgeHover(null);
+    if (pinHover) setPinHover(null);
     if (pointer.current) enterLand(landAt(pointer.current.x, pointer.current.y));
     placeTags();
   };
@@ -277,6 +289,7 @@ export function RiverMap({ site, lang, words, selected, onSelect }: Props) {
   });
 
   const previewNode = hover ? byId.get(hover.id) : undefined;
+  const litPin = pinHover ? pins.find((p) => p.key === pinHover.key) : undefined;
 
   return (
     <>
@@ -298,6 +311,18 @@ export function RiverMap({ site, lang, words, selected, onSelect }: Props) {
           }}
         >
           <TimeRuler layout={layout} X={X} height={height} now={words.now} />
+          <WorldPins
+            pins={pins}
+            X={X}
+            ruler={RULER_Y}
+            height={height}
+            lang={lang}
+            on={pinHover?.key ?? null}
+            onEnter={(key, x, y) => {
+              if (!flowing && !grab.current) setPinHover({ key, x, y });
+            }}
+            onLeave={(key) => setPinHover((cur) => (cur?.key === key ? null : cur))}
+          />
 
           {/* 구역 = 땅. 바깥부터 그려서 안쪽(한 톤 진한 땅)이 위에 */}
           {lands.map((l) => (
@@ -392,9 +417,11 @@ export function RiverMap({ site, lang, words, selected, onSelect }: Props) {
         />
       )}
 
+      {pinHover && litPin && <WorldTip pin={litPin} lang={lang} x={pinHover.x} y={pinHover.y} />}
+
       <EdgeHint side="left" width={fade} show={edge.canLeft} active={edge.moving === -1} label={words.earlier} onPress={() => page(-1)} />
       <EdgeHint side="right" width={fade} show={edge.canRight} active={edge.moving === 1} label={words.later} onPress={() => page(1)} />
-      <MapScrollbar scroller={scroller} />
+      <Scrollbar scroller={scroller} axis="x" className="inset-x-6 bottom-1" />
       <MapFilter value={filter} onChange={setFilter} counts={counts} words={words} />
     </>
   );

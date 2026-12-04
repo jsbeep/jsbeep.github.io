@@ -197,6 +197,23 @@ describe('build — 미디어', () => {
     expect(warns).toMatch(/media\/ghost 그래프에 없는 노드의 미디어 폴더/);
   });
 
+  it('대표 미디어 — 그림·영상은 주소로 (쓰는 파일로 셈), PDF·주소·없는 파일은 오류', () => {
+    const m = model([node('a')]);
+    m.graph.nodes[0].cover = 'spare.webp';
+    const { site, issues } = build(m, media);
+    expect(site.nodes[0].cover).toEqual({ url: '/m/a/spare.webp', kind: 'image' });
+    expect(issues.map((i) => i.msg).join('\n')).not.toMatch(/spare\.webp/);
+    m.graph.nodes[0].cover = 'demo.mp4';
+    expect(build(m, media).site.nodes[0].cover).toEqual({ url: '/m/a/demo.mp4', kind: 'video' });
+    for (const bad of ['slides.pdf', 'https://x.y/a.webp']) {
+      m.graph.nodes[0].cover = bad;
+      expect(issuesOf(m, 'error')).toEqual([`node:a 대표 미디어는 이 노드의 그림·영상 파일 이름이어야 함: ${bad}`]);
+      expect(build(m, media).site.nodes[0].cover).toBeUndefined();
+    }
+    m.graph.nodes[0].cover = 'gone.webp';
+    expect(issuesOf(m, 'error')).toEqual(['node:a 미디어 파일 없음: media/a/gone.webp']);
+  });
+
   it('미디어 목록 없이 부르면 (테스트·옛 호출) 파일 이름 링크는 없는 파일', () => {
     const m = model([node('a')]);
     m.graph.nodes[0].links = { slides: 'slides.pdf' };

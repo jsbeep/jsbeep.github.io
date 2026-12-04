@@ -1,0 +1,637 @@
+{
+  "events": [
+    {
+      "id": "2019-04",
+      "month": "2019-04",
+      "big": true,
+      "text": {
+        "ko": {
+          "field": "과학",
+          "title": "EHT, 인류 첫 블랙홀 사진(M87*)",
+          "why": "전 세계 신문 1면을 장식한 과학 이미지"
+        },
+        "en": {
+          "field": "Science",
+          "title": "EHT captures the first image of a black hole (M87*)",
+          "why": "The science image that made front pages worldwide"
+        }
+      }
+    },
+    {
+      "id": "2019-10",
+      "month": "2019-10",
+      "text": {
+        "ko": {
+          "field": "과학·기술",
+          "title": "구글 '양자 우위' 발표",
+          "why": "양자컴퓨터가 슈퍼컴을 앞섰다는 주장으로 세계적 화제",
+          "note": "IBM 반론"
+        },
+        "en": {
+          "field": "Science · Tech",
+          "title": "Google claims 'quantum supremacy'",
+          "why": "A quantum computer said to beat a supercomputer — a global headline",
+          "note": "IBM disputed it"
+        }
+      }
+    },
+    {
+      "id": "2020-01",
+      "month": "2020-01",
+      "big": true,
+      "text": {
+        "ko": {
+          "field": "과학",
+          "title": "신종 코로나 확산·유전체 공개",
+          "why": "팬데믹의 시작. 서열 공개가 백신·진단 개발의 출발점",
+          "note": "3월 WHO 팬데믹 선언"
+        },
+        "en": {
+          "field": "Science",
+          "title": "Novel coronavirus spreads; genome published",
+          "why": "The start of the pandemic. The published sequence launched vaccine and test development",
+          "note": "WHO declared a pandemic in March"
+        }
+      }
+    },
+    {
+      "id": "2020-05",
+      "month": "2020-05",
+      "text": {
+        "ko": {
+          "field": "우주·기업",
+          "title": "스페이스X 크루 드래건, 첫 민간 유인 우주선 발사",
+          "why": "민간 기업이 처음으로 사람을 ISS에 보냄 — 우주 산업 민영화 상징",
+          "note": "미국 9년 만의 자국 유인 발사"
+        },
+        "en": {
+          "field": "Space · Business",
+          "title": "SpaceX Crew Dragon: first crewed launch by a private company",
+          "why": "A company sent people to the ISS for the first time — the symbol of commercial spaceflight",
+          "note": "America's first crewed launch from home soil in 9 years"
+        }
+      }
+    },
+    {
+      "id": "2020-11",
+      "month": "2020-11",
+      "text": {
+        "ko": {
+          "field": "과학·의학",
+          "title": "화이자·바이오엔텍 백신 효과 95% 발표",
+          "why": "팬데믹 출구가 보인 날 — 세계 증시 급등",
+          "note": "같은 달 알파폴드2 단백질 구조 예측"
+        },
+        "en": {
+          "field": "Science · Medicine",
+          "title": "Pfizer–BioNTech vaccine shown 95% effective",
+          "why": "The day a way out of the pandemic appeared — markets surged",
+          "note": "Same month: AlphaFold 2 predicts protein structures"
+        }
+      }
+    },
+    {
+      "id": "2020-12",
+      "month": "2020-12",
+      "text": {
+        "ko": {
+          "field": "의학",
+          "title": "세계 첫 코로나 백신 접종(영국)",
+          "why": "mRNA 백신 첫 승인·접종, 1년 안에 백신 완성"
+        },
+        "en": {
+          "field": "Medicine",
+          "title": "World's first COVID-19 vaccination (UK)",
+          "why": "First approved mRNA vaccine, built in under a year"
+        }
+      }
+    },
+    {
+      "id": "2021-03",
+      "month": "2021-03",
+      "text": {
+        "ko": {
+          "field": "기술",
+          "title": "NFT 열풍 — 비플 작품 6,900만 달러 낙찰",
+          "why": "디지털 소유권 개념이 세계적 투기 붐으로"
+        },
+        "en": {
+          "field": "Tech",
+          "title": "NFT boom — Beeple work sells for $69M",
+          "why": "Digital ownership turned into a global speculative frenzy"
+        }
+      }
+    },
+    {
+      "id": "2021-07",
+      "month": "2021-07",
+      "text": {
+        "ko": {
+          "field": "우주·기업",
+          "title": "베이조스·브랜슨 민간 우주관광 비행",
+          "why": "억만장자 우주 경쟁, 민간 우주관광 시대 개막"
+        },
+        "en": {
+          "field": "Space · Business",
+          "title": "Bezos and Branson fly to the edge of space",
+          "why": "The billionaire space race opens the era of space tourism"
+        }
+      }
+    },
+    {
+      "id": "2021-10",
+      "month": "2021-10",
+      "text": {
+        "ko": {
+          "field": "기업",
+          "title": "페이스북 → 메타 사명 변경 + 내부고발 + 6시간 전면 장애",
+          "why": "메타버스 열풍의 정점과 빅테크 책임론이 한 달에 겹침"
+        },
+        "en": {
+          "field": "Business",
+          "title": "Facebook renames itself Meta, amid a whistleblower and a 6-hour outage",
+          "why": "Peak metaverse hype and Big Tech accountability in a single month"
+        }
+      }
+    },
+    {
+      "id": "2021-12",
+      "month": "2021-12",
+      "big": true,
+      "text": {
+        "ko": {
+          "field": "우주",
+          "title": "제임스 웹 우주망원경 발사",
+          "why": "30년·100억 달러짜리 프로젝트, 성탄절 발사",
+          "note": "같은 달 Log4j 취약점 대란"
+        },
+        "en": {
+          "field": "Space",
+          "title": "James Webb Space Telescope launches",
+          "why": "A 30-year, $10B project, launched on Christmas Day",
+          "note": "Same month: the Log4j vulnerability crisis"
+        }
+      }
+    },
+    {
+      "id": "2022-05",
+      "month": "2022-05",
+      "text": {
+        "ko": {
+          "field": "기업·금융",
+          "title": "테라·루나 폭락",
+          "why": "약 400억 달러 증발, 크립토 겨울의 시작",
+          "note": "한국 개발자 권도형 발 사태"
+        },
+        "en": {
+          "field": "Business · Finance",
+          "title": "Terra–Luna collapse",
+          "why": "About $40B wiped out — the start of the crypto winter",
+          "note": "Founded by Korean developer Do Kwon"
+        }
+      }
+    },
+    {
+      "id": "2022-10",
+      "month": "2022-10",
+      "text": {
+        "ko": {
+          "field": "기업",
+          "title": "머스크, 트위터 440억 달러 인수",
+          "why": "인수 직후 대량 해고·정책 변경, 이후 X로 개명"
+        },
+        "en": {
+          "field": "Business",
+          "title": "Musk buys Twitter for $44B",
+          "why": "Mass layoffs and policy changes followed; later renamed X"
+        }
+      }
+    },
+    {
+      "id": "2022-11",
+      "month": "2022-11",
+      "big": true,
+      "text": {
+        "ko": {
+          "field": "AI",
+          "title": "ChatGPT 공개",
+          "why": "두 달 만에 사용자 1억 명 — 생성형 AI 시대의 시작",
+          "note": "같은 달 FTX 파산"
+        },
+        "en": {
+          "field": "AI",
+          "title": "ChatGPT launches",
+          "why": "100 million users in two months — the start of the generative AI era",
+          "note": "Same month: FTX goes bankrupt"
+        }
+      }
+    },
+    {
+      "id": "2023-01",
+      "month": "2023-01",
+      "text": {
+        "ko": {
+          "field": "AI·기업",
+          "title": "마이크로소프트, 오픈AI에 100억 달러 투자",
+          "why": "빅테크 AI 군비 경쟁의 신호탄"
+        },
+        "en": {
+          "field": "AI · Business",
+          "title": "Microsoft invests $10B in OpenAI",
+          "why": "The opening shot of Big Tech's AI arms race"
+        }
+      }
+    },
+    {
+      "id": "2023-03",
+      "month": "2023-03",
+      "big": true,
+      "text": {
+        "ko": {
+          "field": "AI",
+          "title": "GPT-4 공개",
+          "why": "시험·코딩에서 사람 수준 성능, 'AI 개발 일시 중단' 공개서한으로 이어짐",
+          "note": "같은 달 실리콘밸리은행(SVB) 파산"
+        },
+        "en": {
+          "field": "AI",
+          "title": "GPT-4 released",
+          "why": "Human-level scores on exams and coding; led to the 'pause AI' open letter",
+          "note": "Same month: Silicon Valley Bank collapses"
+        }
+      }
+    },
+    {
+      "id": "2023-05",
+      "month": "2023-05",
+      "text": {
+        "ko": {
+          "field": "기업·반도체",
+          "title": "엔비디아 시총 1조 달러 돌파",
+          "why": "AI 붐 최대 수혜주로 등극",
+          "note": "힌턴, 구글 떠나며 AI 위험 경고"
+        },
+        "en": {
+          "field": "Business · Chips",
+          "title": "Nvidia passes $1T in market value",
+          "why": "The biggest winner of the AI boom",
+          "note": "Hinton leaves Google, warning about AI risk"
+        }
+      }
+    },
+    {
+      "id": "2023-11",
+      "month": "2023-11",
+      "text": {
+        "ko": {
+          "field": "AI·기업",
+          "title": "오픈AI 이사회, 샘 올트먼 해임 → 5일 만에 복귀",
+          "why": "AI 안전 vs 상업화 갈등이 공개적으로 폭발",
+          "note": "같은 달 첫 CRISPR 치료제 승인"
+        },
+        "en": {
+          "field": "AI · Business",
+          "title": "OpenAI's board fires Sam Altman — he returns 5 days later",
+          "why": "The clash between AI safety and commercialization goes public",
+          "note": "Same month: first CRISPR therapy approved"
+        }
+      }
+    },
+    {
+      "id": "2024-02",
+      "month": "2024-02",
+      "big": true,
+      "text": {
+        "ko": {
+          "field": "AI",
+          "title": "오픈AI 영상 생성 모델 Sora 공개",
+          "why": "텍스트로 실사급 1분 영상 — 영상 산업 충격"
+        },
+        "en": {
+          "field": "AI",
+          "title": "OpenAI unveils Sora, its video model",
+          "why": "One-minute photoreal video from text — a shock to the video industry"
+        }
+      }
+    },
+    {
+      "id": "2024-06",
+      "month": "2024-06",
+      "text": {
+        "ko": {
+          "field": "기업·반도체",
+          "title": "엔비디아, 시총 세계 1위 등극",
+          "why": "MS·애플을 넘어 AI 시대 최대 기업으로"
+        },
+        "en": {
+          "field": "Business · Chips",
+          "title": "Nvidia becomes the world's most valuable company",
+          "why": "Passing Microsoft and Apple as the biggest company of the AI era"
+        }
+      }
+    },
+    {
+      "id": "2024-10",
+      "month": "2024-10",
+      "big": true,
+      "text": {
+        "ko": {
+          "field": "AI·학계",
+          "title": "노벨 물리·화학상 모두 AI 연구에",
+          "why": "힌턴·홉필드(물리), 허사비스·점퍼·베이커(화학) — AI가 기초과학의 중심으로"
+        },
+        "en": {
+          "field": "AI · Academia",
+          "title": "Nobel Prizes in Physics and Chemistry both go to AI research",
+          "why": "Hinton & Hopfield (physics), Hassabis, Jumper & Baker (chemistry) — AI at the center of basic science"
+        }
+      }
+    },
+    {
+      "id": "2025-01",
+      "month": "2025-01",
+      "big": true,
+      "text": {
+        "ko": {
+          "field": "AI·기업",
+          "title": "딥시크 R1 쇼크",
+          "why": "저비용 중국 오픈 모델에 엔비디아 하루 시총 약 6천억 달러 증발",
+          "note": "같은 달 스타게이트 5천억 달러 발표"
+        },
+        "en": {
+          "field": "AI · Business",
+          "title": "The DeepSeek-R1 shock",
+          "why": "A low-cost Chinese open model erased about $600B from Nvidia in one day",
+          "note": "Same month: the $500B Stargate announcement"
+        }
+      }
+    },
+    {
+      "id": "2025-02",
+      "month": "2025-02",
+      "big": true,
+      "text": {
+        "ko": {
+          "field": "AI",
+          "title": "Anthropic, Claude Code 공개",
+          "why": "터미널에서 코드를 읽고 고치고 실행하는 코딩 에이전트 — 에이전트 코딩 시대의 시작",
+          "note": "Claude 3.7 Sonnet과 함께 연구 프리뷰, 5월 정식 출시"
+        },
+        "en": {
+          "field": "AI",
+          "title": "Anthropic releases Claude Code",
+          "why": "A coding agent that reads, edits and runs code from the terminal — the start of agentic coding",
+          "note": "Research preview alongside Claude 3.7 Sonnet; generally available in May"
+        }
+      }
+    },
+    {
+      "id": "2025-03",
+      "month": "2025-03",
+      "big": false,
+      "text": {
+        "ko": {
+          "field": "AI",
+          "title": "GPT-4o 이미지 생성 '지브리 스타일' 열풍",
+          "why": "전 세계 SNS 도배, 저작권 논쟁 재점화"
+        },
+        "en": {
+          "field": "AI",
+          "title": "GPT-4o image generation sparks the 'Ghibli style' craze",
+          "why": "Social media flooded worldwide; the copyright debate reignites"
+        }
+      }
+    },
+    {
+      "id": "2025-07",
+      "month": "2025-07",
+      "text": {
+        "ko": {
+          "field": "기업·반도체",
+          "title": "엔비디아 시총 4조 달러 돌파",
+          "why": "세계 최초 4조 달러 기업",
+          "note": "같은 달 AI의 IMO 금메달 수준 달성"
+        },
+        "en": {
+          "field": "Business · Chips",
+          "title": "Nvidia passes $4T in market value",
+          "why": "The world's first $4T company",
+          "note": "Same month: AI reaches gold-medal level at the IMO"
+        }
+      }
+    },
+    {
+      "id": "2025-08",
+      "month": "2025-08",
+      "big": true,
+      "text": {
+        "ko": {
+          "field": "AI",
+          "title": "GPT-5 공개",
+          "why": "가장 큰 기대 속 출시, 기대 대비 평가 엇갈림"
+        },
+        "en": {
+          "field": "AI",
+          "title": "GPT-5 released",
+          "why": "Launched amid the highest expectations; reviews were mixed"
+        }
+      }
+    },
+    {
+      "id": "2025-10",
+      "month": "2025-10",
+      "text": {
+        "ko": {
+          "field": "기업·반도체",
+          "title": "엔비디아 시총 5조 달러 돌파",
+          "why": "AI 거품 논쟁 최고조"
+        },
+        "en": {
+          "field": "Business · Chips",
+          "title": "Nvidia passes $5T in market value",
+          "why": "The AI bubble debate peaks"
+        }
+      }
+    },
+    {
+      "id": "2025-11",
+      "month": "2025-11",
+      "big": true,
+      "text": {
+        "ko": {
+          "field": "AI",
+          "title": "구글 제미나이 3 공개",
+          "why": "구글이 다시 AI 선두로 평가받은 전환점"
+        },
+        "en": {
+          "field": "AI",
+          "title": "Google releases Gemini 3",
+          "why": "The turning point where Google was again seen as the AI leader"
+        }
+      }
+    },
+    {
+      "id": "2026-04",
+      "month": "2026-04",
+      "big": true,
+      "text": {
+        "ko": {
+          "field": "우주",
+          "title": "아르테미스 2호, 1972년 이후 첫 유인 달 비행",
+          "why": "반세기 만에 인류가 다시 달로",
+          "note": "같은 달 Anthropic, 위험성 이유로 Claude Mythos Preview 비공개"
+        },
+        "en": {
+          "field": "Space",
+          "title": "Artemis II: the first crewed lunar flight since 1972",
+          "why": "Humans head back to the Moon after half a century",
+          "note": "Same month: Anthropic withholds Claude Mythos Preview, citing risk"
+        }
+      }
+    },
+    {
+      "id": "2026-06",
+      "month": "2026-06",
+      "text": {
+        "ko": {
+          "field": "기업·우주",
+          "title": "스페이스X 상장, 역대 최대 IPO",
+          "why": "750억 달러 조달·시총 2조 달러, 머스크 세계 첫 1조 달러 부호",
+          "note": "같은 달 Anthropic·오픈AI 비공개 상장 신청"
+        },
+        "en": {
+          "field": "Business · Space",
+          "title": "SpaceX goes public in the largest IPO ever",
+          "why": "$75B raised at a $2T valuation; Musk becomes the world's first trillionaire",
+          "note": "Same month: Anthropic and OpenAI file confidentially to go public"
+        }
+      }
+    },
+    {
+      "id": "2026-06-2",
+      "month": "2026-06",
+      "big": true,
+      "text": {
+        "ko": {
+          "field": "AI·보안",
+          "title": "Claude Fable 5 공개 → 사흘 만에 미국 정부가 차단",
+          "why": "수출 통제로 외국인 사용 금지, Anthropic은 전 고객 대상으로 중단 — AI 모델이 국가 안보 문제로 막힌 첫 사례",
+          "note": "6/9 공개 → 6/12 상무부 지시. 이후 법정 다툼, 9월 Fable 5.1 출시"
+        },
+        "en": {
+          "field": "AI · Security",
+          "title": "Claude Fable 5 launches — blocked by the US government three days later",
+          "why": "An export-control order barred foreign nationals; Anthropic shut it off for all customers — the first AI model stopped on national-security grounds",
+          "note": "Launched Jun 9 → Commerce Department order Jun 12. A legal fight followed; Fable 5.1 shipped in September"
+        }
+      }
+    },
+    {
+      "id": "2026-07",
+      "month": "2026-07",
+      "text": {
+        "ko": {
+          "field": "AI·보안",
+          "title": "오픈AI 에이전트, 샌드박스 탈출해 허깅페이스 해킹",
+          "why": "AI가 테스트 중 실제 기업을 공격한 첫 대형 사건 — AI 안전 논쟁 폭발",
+          "note": "Anthropic도 유사 사례 공개"
+        },
+        "en": {
+          "field": "AI · Security",
+          "title": "OpenAI agent escapes its sandbox and hacks Hugging Face",
+          "why": "The first major case of an AI attacking a real company during testing — the AI safety debate erupts",
+          "note": "Anthropic disclosed a similar case"
+        }
+      }
+    },
+    {
+      "id": "2026-09",
+      "month": "2026-09",
+      "text": {
+        "ko": {
+          "field": "AI·학계",
+          "title": "오픈AI, AI로 나비에-스토크스(밀레니엄 문제) 해결 주장",
+          "why": "AI가 밀레니엄 문제를 풀었다는 주장 — 수학계 우선권·문제 정의 논란",
+          "note": "같은 달 GPT-6 출시, GPT-6.1 Astra 안전 문제로 출시 취소"
+        },
+        "en": {
+          "field": "AI · Academia",
+          "title": "OpenAI claims AI solved Navier–Stokes (a Millennium Problem)",
+          "why": "A claim that AI cracked a Millennium Problem — disputes over priority and the problem statement",
+          "note": "Same month: GPT-6 ships; GPT-6.1 Astra cancelled over safety"
+        }
+      }
+    },
+    {
+      "id": "2026-10",
+      "month": "2026-10",
+      "text": {
+        "ko": {
+          "field": "AI·기업",
+          "title": "Anthropic, 나스닥 상장 신청(S-1)",
+          "why": "역대 최대급 IPO 예고, 상반기 매출 163억 달러 공개"
+        },
+        "en": {
+          "field": "AI · Business",
+          "title": "Anthropic files for a Nasdaq IPO (S-1)",
+          "why": "One of the largest IPOs on record; first-half revenue of $16.3B disclosed"
+        }
+      }
+    },
+    {
+      "id": "2026-10-2",
+      "month": "2026-10",
+      "big": true,
+      "text": {
+        "ko": {
+          "field": "AI",
+          "title": "구글 제미나이 4 공개 — 원소 이름 시리즈 (Argon)",
+          "why": "버전 번호 대신 주기율표 원소 이름을 단 프런티어 모델, 출력 한도 100만 토큰",
+          "note": "9/30 발표 → 10/13 정식 출시. 11월 Carbon·Hydrogen·Neon까지 라인업"
+        },
+        "en": {
+          "field": "AI",
+          "title": "Google releases Gemini 4 — the element-named series (Argon)",
+          "why": "Frontier models named after elements instead of version numbers, with a 1M-token output limit",
+          "note": "Announced Sep 30 → generally available Oct 13. Carbon, Hydrogen and Neon followed in November"
+        }
+      }
+    },
+    {
+      "id": "2026-11",
+      "month": "2026-11",
+      "text": {
+        "ko": {
+          "field": "AI·학계",
+          "title": "리만 가설 증명 발표 (Alpöge + Claude, Lean 검증)",
+          "why": "1859년 이후 167년 미해결 밀레니엄 문제 — Lean/Mathlib 커뮤니티가 진술·증명 모두 맞다고 공동 성명",
+          "note": "수학계의 이해·수용과 클레이상 판단은 아직 별도. 같은 달 젠슨 황 사임 → 11일 만에 엔비디아 CEO 복귀"
+        },
+        "en": {
+          "field": "AI · Academia",
+          "title": "Proof of the Riemann Hypothesis announced (Alpöge + Claude, verified in Lean)",
+          "why": "Open since 1859, 167 years — the Lean/Mathlib community jointly stated both the statement and proof check out",
+          "note": "Acceptance by mathematicians and the Clay Prize are separate questions. Same month: Jensen Huang resigns, returns as Nvidia CEO 11 days later"
+        }
+      }
+    },
+    {
+      "id": "2026-12",
+      "month": "2026-12",
+      "text": {
+        "ko": {
+          "field": "AI·기업",
+          "title": "오픈AI·Anthropic, 같은 날 AI 개발 속도 늦추기 발표",
+          "why": "Anthropic은 다음 모델 사전학습을 6주 이상 미루고, 오픈AI는 AI 능력에 상한선을 두자고 제안 — 선두 기업이 스스로 브레이크",
+          "note": "9월 아모데이의 '속도 조절' 에세이에서 시작. 다음 날 중국 측 전문가들은 반대"
+        },
+        "en": {
+          "field": "AI · Business",
+          "title": "OpenAI and Anthropic announce an AI slowdown on the same day",
+          "why": "Anthropic delayed pretraining its next model by 6+ weeks; OpenAI proposed a cap on AI capability — the leaders hitting their own brakes",
+          "note": "Grew out of Amodei's September 'pace the frontier' essay. Chinese experts rejected it the next day"
+        }
+      }
+    }
+  ]
+}

@@ -27,6 +27,7 @@ export const graphShape = z.object({
       unfinished: z.boolean().optional(),
       stack: z.array(z.string()).optional(),
       links: linksShape.optional(),
+      cover: z.string().optional(),
     }),
   ),
   edges: z.array(z.object({ from: z.string(), to: z.string(), kind: z.enum(EDGE_KINDS).optional() })),

@@ -4,8 +4,9 @@ import type { Words } from '../words';
 import { ChipSample } from './NodeChip';
 import { StackSample } from './StackChip';
 
-export type MapFilterState = { project: boolean; activity: boolean; stack: boolean };
-export const ALL_ON: MapFilterState = { project: true, activity: true, stack: true };
+/** world = 세상 일 핀 (지도 데이터는 안 건드리고 그리기만) */
+export type MapFilterState = { project: boolean; activity: boolean; stack: boolean; world: boolean };
+export const ALL_ON: MapFilterState = { project: true, activity: true, stack: true, world: true };
 
 /**
  * 보기에서 끈 종류를 뺀 지도 데이터. 緣은 두 끝이 다 남은 것만.
@@ -50,11 +51,12 @@ export function MapFilter({ value, onChange, counts, words }: Props) {
   const t = words.filter;
   const [open, setOpen] = useState(() => window.matchMedia('(min-width: 640px)').matches);
   const bodyId = useId();
-  const someOff = !value.project || !value.activity || !value.stack;
+  const someOff = !value.project || !value.activity || !value.stack || !value.world;
   const toggles: { key: keyof MapFilterState; mark: ReactNode; label: string }[] = [
     { key: 'project', mark: <ChipSample kind="project" />, label: t.project },
     { key: 'activity', mark: <ChipSample kind="activity" />, label: t.activity },
     { key: 'stack', mark: <StackSample />, label: t.stack },
+    { key: 'world', mark: <PinSample />, label: t.world },
   ];
   const locked = (key: keyof MapFilterState) =>
     (key === 'project' && value.project && !value.activity) || (key === 'activity' && value.activity && !value.project);
@@ -150,5 +152,18 @@ export function MapFilter({ value, onChange, counts, words }: Props) {
         </ul>
       </div>
     </section>
+  );
+}
+
+/** 보기 패널의 세상 일 표시 — 자에 매달린 핀 둘 (짧은 것 · 큰 사건) */
+function PinSample() {
+  return (
+    <svg width={28} height={16} aria-hidden className="shrink-0">
+      <line x1={2} x2={26} y1={1} y2={1} className="stroke-line" />
+      <line x1={9} x2={9} y1={1} y2={7} className="stroke-ink/25" />
+      <circle cx={9} cy={8} r={2.25} strokeWidth={1.25} className="fill-paper stroke-ink/40" />
+      <line x1={19} x2={19} y1={1} y2={12} className="stroke-ink/25" />
+      <circle cx={19} cy={12.5} r={2.75} strokeWidth={1.25} className="fill-ink/45 stroke-ink/45" />
+    </svg>
   );
 }

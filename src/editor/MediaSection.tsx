@@ -12,12 +12,15 @@ type Props = {
   upload(file: File, replace?: string): Promise<string | null>;
   /** 본문 끝에 `![](이름)` · `[이름](이름)` */
   insert(name: string): void;
+  /** 대표 미디어 (지도 미리보기 카드 맨 위) — 그림·영상 하나 */
+  cover?: string;
+  onCover(name: string | undefined): void;
 };
 
 const ACCEPT = 'image/png,image/jpeg,image/webp,image/gif,application/pdf,video/*';
 
 /** 노드의 미디어 (content/media/<id>/) — 올리기 · 교체 · 본문에 넣기. 지우기는 파일을 직접 (에디터는 아무것도 지우지 않는다) */
-export function MediaSection({ id, files, used, upload, insert }: Props) {
+export function MediaSection({ id, files, used, upload, insert, cover, onCover }: Props) {
   const add = useRef<HTMLInputElement>(null);
   const swap = useRef<HTMLInputElement>(null);
   const swapping = useRef<string | null>(null);
@@ -27,15 +30,39 @@ export function MediaSection({ id, files, used, upload, insert }: Props) {
     <Section title="미디어">
       <p className="text-xs text-ink-faint">
         <code>content/media/{id}/</code> — 그림은 WebP로 줄여서, 영상은 서버가 720p로 줄여서 저장돼요. 본문 칸에 붙여넣기·끌어놓기도
-        돼요.
+        돼요. ★ = 대표 — 지도 미리보기 카드 맨 위에 16:9로 떠요 (그림·영상 하나).
       </p>
+      {cover && !files?.[cover] && (
+        <p className="text-xs text-seal">
+          대표 <code>{cover}</code> 파일이 없어요 —{' '}
+          <button className="underline underline-offset-2" onClick={() => onCover(undefined)}>
+            대표 풀기
+          </button>
+        </p>
+      )}
       {names.length > 0 && (
         <ul className="divide-y divide-line rounded-lg border border-line">
           {names.map((name) => {
             const info = files![name];
             const kind = mediaKind(name);
+            const isCover = cover === name;
             return (
-              <li key={name} className="flex items-center gap-2 px-2 py-1.5 text-xs">
+              <li key={name} className={`flex items-center gap-2 px-2 py-1.5 text-xs ${isCover ? 'bg-surface' : ''}`}>
+                {kind === 'image' || kind === 'video' ? (
+                  <button
+                    aria-pressed={isCover}
+                    aria-label={isCover ? `${name} 대표 풀기` : `${name}을 대표로`}
+                    title={isCover ? '대표 풀기' : '대표로 — 지도 미리보기 카드 맨 위'}
+                    className={`grid size-5 shrink-0 place-items-center rounded text-sm leading-none transition-colors ${
+                      isCover ? 'text-ink' : 'text-ink-faint/50 hover:text-ink-soft'
+                    }`}
+                    onClick={() => onCover(isCover ? undefined : name)}
+                  >
+                    {isCover ? '★' : '☆'}
+                  </button>
+                ) : (
+                  <span className="size-5 shrink-0" />
+                )}
                 {kind === 'image' ? (
                   <img src={`${MEDIA_API}/${id}/${name}?v=${info.mtime}`} alt="" className="size-9 shrink-0 rounded-[2px] object-cover" />
                 ) : (

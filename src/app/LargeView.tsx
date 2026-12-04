@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef } from 'react';
 import { LINK_KINDS, hasFullView, type Lang } from '../core/model';
 import { formatPeriod } from '../core/month';
 import type { Site, SiteNode } from '../core/site';
+import { Scrollbar } from './Scrollbar';
 import { StackTags } from './StackTags';
 import type { Words } from './words';
 
@@ -70,7 +71,7 @@ export function LargeView({ node, site, byId, lang, words, onClose, onSelect }: 
         </svg>
       </button>
 
-      <div ref={body} className="max-h-[min(88dvh,60rem)] overflow-y-auto px-6 pt-7 pb-10 sm:px-10">
+      <div ref={body} className="hide-scrollbar max-h-[min(88dvh,60rem)] overflow-y-auto px-6 pt-7 pb-10 sm:px-10">
         <p className="text-xs font-medium text-ink-faint">{words.kinds[kind]}</p>
         <h2 className="mt-1 pr-10 text-2xl font-bold tracking-tight">{t.title}</h2>
         <p className="mt-1.5 text-sm text-ink-faint">{meta.join(' · ')}</p>
@@ -112,6 +113,8 @@ export function LargeView({ node, site, byId, lang, words, onClose, onSelect }: 
         {full && t.html && <div className="prose-ink mt-8 border-t border-line pt-2" dangerouslySetInnerHTML={{ __html: t.html }} />}
         <Flow title={words.downstream} ids={node.downstream} byId={byId} lang={lang} onSelect={onSelect} />
       </div>
+      {/* 브라우저 막대 대신 — 지도와 같은 알약. 닫기 버튼 아래부터 (12-05) */}
+      <Scrollbar scroller={body} axis="y" className="top-16 right-1 bottom-6" watch={node.id} />
     </dialog>
   );
 }

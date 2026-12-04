@@ -31,6 +31,16 @@ describe('지도 배치', () => {
     expect(l.width).toBe(300);
   });
 
+  it('yearsAfter: 지금 해 뒤로 빈 해를 더 그린다 (흐르는 노드 끝 · 지금은 그대로)', () => {
+    const nodes = [node('a', '2026-03')];
+    const base = layoutMap({ nodes, edges: [] }, opts);
+    const more = layoutMap({ nodes, edges: [] }, { ...opts, yearsAfter: 1 });
+    expect(more.years.map((y) => y.year)).toEqual([2026, 2027]);
+    expect(more.years[1].width).toBe(60); // 빈 달 12개
+    expect(more.nowX).toBe(base.nowX);
+    expect(more.nodes[0].xEnd).toBe(base.nodes[0].xEnd);
+  });
+
   it('같은 달에 시작한 노드는 칸을 나눠 갖고, 緣 순서대로 (파생 상류 먼저, 병합은 순서에 안 끼침)', () => {
     const l = layoutMap(
       {

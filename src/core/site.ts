@@ -28,6 +28,8 @@ export type SiteNode = {
   links: Links;
   /** 크게 보기 안 재생기로 보일 영상 파일 주소 */
   video?: string;
+  /** 대표 미디어 — 미리보기 카드 맨 위 */
+  cover?: { url: string; kind: 'image' | 'video' };
   /** 因 — 흘러든 노드 id (시작 순) */
   upstream: string[];
   /** 果 — 흘러간 노드 id (시작 순) */

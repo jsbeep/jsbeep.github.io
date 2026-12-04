@@ -4,7 +4,7 @@ import type { Lang } from '../core/model';
 const ko = {
   upstream: '흘러든 것',
   downstream: '흘러간 것',
-  ongoing: '흐르는 중',
+  ongoing: '현재',
   expand: '크게 보기',
   close: '닫기',
   links: { demo: '데모', repo: '코드', paper: '논문', slides: '발표 자료', video: '영상', devlog: '작업기' },
@@ -26,12 +26,14 @@ const ko = {
     project: '프로젝트',
     activity: '활동',
     stack: '처음 쓴 기술',
+    /** 위쪽 자에 꽂힌 그때의 큰 사건 (AI·우주·과학·제품) */
+    world: '세상 일',
     flow: '이어받음',
     spawn: '파생',
     /** 칩이 이름보다 짧은 기간일 때 칩 안의 옅은 막대 */
     period: '실제 기간',
     /** 오른쪽 끝이 열린 칩 */
-    ongoing: '흐르는 중',
+    ongoing: '현재',
     /** 접힌 보기 패널의 점 (읽어 주는 말) */
     someOff: '꺼 둔 것 있음',
   },
@@ -58,7 +60,7 @@ export type Words = typeof ko;
 const en: Words = {
   upstream: 'Came from',
   downstream: 'Led to',
-  ongoing: 'ongoing',
+  ongoing: 'Present',
   expand: 'Expand',
   close: 'Close',
   links: { demo: 'Demo', repo: 'Code', paper: 'Paper', slides: 'Slides', video: 'Video', devlog: 'Devlog' },
@@ -77,10 +79,11 @@ const en: Words = {
     project: 'Projects',
     activity: 'Activities',
     stack: 'First-used tech',
+    world: 'World events',
     flow: 'Carried over',
     spawn: 'Spun off',
     period: 'Actual duration',
-    ongoing: 'Ongoing',
+    ongoing: 'Present',
     someOff: 'Some hidden',
   },
   clickToOpen: 'Click to open',

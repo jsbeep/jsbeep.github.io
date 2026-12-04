@@ -1,4 +1,12 @@
 {
+  "stacks": [
+    "React",
+    "TypeScript",
+    "Node.js",
+    "MongoDB",
+    "Figma",
+    "Python"
+  ],
   "nodes": [
     {
       "id": "address-kg",
@@ -14,6 +22,7 @@
         "from": "2026-07",
         "to": "2026-07"
       },
+      "lane": -2,
       "team": 1,
       "links": {
         "demo": "https://jsbeep.github.io/advanced-notion-export/",
@@ -52,6 +61,7 @@
         "from": "2022-09",
         "to": "2022-11"
       },
+      "lane": 2,
       "team": 4,
       "stack": [
         "Java",
@@ -59,9 +69,11 @@
       ],
       "links": {
         "repo": "https://github.com/jsbeep/2022_Java_Project_BitTetris",
-        "slides": "slides.pdf",
-        "video": "demo.mp4"
-      }
+        "slides": "2.pdf",
+        "video": "demo.mp4",
+        "devlog": "https://app.notion.com/p/k-code/JAVA-PROJECT-bd851a2c812f4d309167716225369fec?source=copy_link"
+      },
+      "cover": "image.webp"
     },
     {
       "id": "blog-explorer",
@@ -69,6 +81,7 @@
         "from": "2026-07",
         "to": "2026-07"
       },
+      "lane": -1,
       "team": 1,
       "links": {
         "repo": "https://github.com/jsbeep/blog-explorer"
@@ -81,6 +94,7 @@
         "from": "2025-03",
         "to": "2025-04"
       },
+      "lane": -3,
       "team": 1,
       "stack": [
         "React Native",
@@ -148,6 +162,7 @@
       "period": {
         "from": "2026-06"
       },
+      "lane": -4,
       "team": 1,
       "featured": true,
       "stack": [
@@ -184,6 +199,7 @@
         "from": "2025-04",
         "to": "2025-06"
       },
+      "lane": -1,
       "team": 2,
       "stack": [
         "React",
@@ -197,6 +213,7 @@
         "from": "2020-04",
         "to": "2020-06"
       },
+      "lane": -2,
       "team": 1,
       "stack": [
         "HTML",
@@ -230,6 +247,7 @@
         "from": "2025-09",
         "to": "2026-03"
       },
+      "lane": -4,
       "team": 1,
       "featured": true,
       "stack": [
@@ -247,6 +265,7 @@
         "from": "2026-05",
         "to": "2026-07"
       },
+      "lane": 1,
       "team": 1,
       "links": {
         "demo": "https://jsbeep.github.io/Json-explorer/",
@@ -270,7 +289,8 @@
       "period": {
         "from": "2024-05",
         "to": "2024-05"
-      }
+      },
+      "lane": -4
     },
     {
       "id": "llm-patent-dictionary",
@@ -278,7 +298,8 @@
       "period": {
         "from": "2023-11",
         "to": "2023-11"
-      }
+      },
+      "lane": -3
     },
     {
       "id": "lowcode-detection-paper",
@@ -286,7 +307,8 @@
       "period": {
         "from": "2023-11",
         "to": "2023-11"
-      }
+      },
+      "lane": -1
     },
     {
       "id": "magic-conch",
@@ -314,6 +336,7 @@
       "period": {
         "from": "2026-11"
       },
+      "lane": 2,
       "team": 1,
       "featured": true,
       "stack": [
@@ -355,6 +378,7 @@
         "from": "2023-06",
         "to": "2023-07"
       },
+      "lane": -2,
       "team": 5,
       "stack": [
         "React",
@@ -436,6 +460,7 @@
         "from": "2026-04",
         "to": "2026-05"
       },
+      "lane": -1,
       "team": 1,
       "stack": [
         "React",
@@ -460,6 +485,7 @@
         "from": "2024-09",
         "to": "2024-12"
       },
+      "lane": 0,
       "team": 4,
       "stack": [
         "React",
@@ -489,6 +515,7 @@
         "from": "2019-05",
         "to": "2019-05"
       },
+      "lane": -1,
       "team": 3,
       "stack": [
         "C++"
@@ -503,6 +530,7 @@
         "from": "2026-06",
         "to": "2026-06"
       },
+      "lane": -3,
       "team": 1,
       "links": {
         "repo": "https://github.com/jsb0315/tmi-graph"
@@ -522,7 +550,8 @@
       "period": {
         "from": "2022-06",
         "to": "2022-12"
-      }
+      },
+      "lane": 3
     },
     {
       "id": "typechnologia",
@@ -531,6 +560,7 @@
         "from": "2025-08",
         "to": "2026-02"
       },
+      "lane": 0,
       "team": 1,
       "stack": [
         "TypeScript",
@@ -583,7 +613,7 @@
       "to": "andwae-inom"
     },
     {
-      "from": "ami-lab",
+      "from": "patent-paper",
       "to": "bit-tetris"
     },
     {
@@ -621,6 +651,10 @@
     {
       "from": "university",
       "to": "flow-planner"
+    },
+    {
+      "from": "its-timing",
+      "to": "giphytokakao"
     },
     {
       "from": "university",

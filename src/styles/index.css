@@ -22,13 +22,18 @@ html {
   scrollbar-width: thin;
   scrollbar-color: color-mix(in srgb, var(--color-ink) 22%, transparent) transparent;
 }
-/* 가로 지도: 브라우저 막대는 숨기고 MapScrollbar가 그린다. 잡아 끌 수 있다 (useGrabScroll) */
-.map-scroll {
+/* 브라우저 막대는 숨기고 Scrollbar가 그린다 — 가로 지도 · 크게보기 모달 */
+.map-scroll,
+.hide-scrollbar {
   scrollbar-width: none;
-  cursor: grab;
 }
-.map-scroll::-webkit-scrollbar {
+.map-scroll::-webkit-scrollbar,
+.hide-scrollbar::-webkit-scrollbar {
   display: none;
+}
+/* 가로 지도는 잡아 끌 수 있다 (useGrabScroll) */
+.map-scroll {
+  cursor: grab;
 }
 html.grabbing,
 html.grabbing * {

@@ -11,6 +11,7 @@ import { NodePanel } from './NodePanel';
 import { Overview } from './Overview';
 import { addNode, disconnect, removeNode, type Update } from './ops';
 import { validSelection, type Selection } from './selection';
+import { usePolished } from './usePolished';
 import { Button, Message } from './ui';
 import { useContentFile, type Ready } from './useContentFile';
 
@@ -36,6 +37,8 @@ function Workspace({ state, update, save, reload, uploadMedia }: WorkspaceProps)
   const [rawSelection, setSelection] = useState<Selection>(null);
   const [lang, setLang] = useState<Lang>(DEFAULT_LANG);
   const selection = validSelection(rawSelection, model);
+  const { polished, setPolished } = usePolished();
+  const polishedCount = model.graph.nodes.filter((n) => polished.has(n.id)).length;
 
   // 고칠 때마다 빌드 검사를 다시 돌린다 (노드 수십 개면 충분히 빠름)
   // 화면이 받는 것(site)도 같이 — 캔버스가 배포 지도와 같은 배치를 그린다
@@ -90,7 +93,19 @@ function Workspace({ state, update, save, reload, uploadMedia }: WorkspaceProps)
         </Button>
         <Button onClick={onReload}>다시 불러오기</Button>
         <span className="min-w-0 truncate text-xs text-ink-faint">{note}</span>
-        <button className="ml-auto shrink-0 text-xs text-ink-soft hover:text-ink" onClick={() => setSelection(null)}>
+        {/* 임시 (12-05): 손 다 본 노드 — 캔버스에 초록 ✓ */}
+        <span className="ml-auto flex shrink-0 items-center gap-2 text-xs text-ink-soft" title="손 다 본 노드 (이 브라우저에만 저장)">
+          <span className="h-1.5 w-20 overflow-hidden rounded-full bg-surface-deep">
+            <span
+              className="block h-full rounded-full bg-emerald-500 transition-[width]"
+              style={{ width: `${(polishedCount / Math.max(1, model.graph.nodes.length)) * 100}%` }}
+            />
+          </span>
+          <span>
+            다듬음 <b className="text-ink tabular-nums">{polishedCount}</b>/{model.graph.nodes.length}
+          </span>
+        </span>
+        <button className="ml-3 shrink-0 text-xs text-ink-soft hover:text-ink" onClick={() => setSelection(null)}>
           오류 <b className={errorCount ? 'text-seal' : ''}>{errorCount}</b> · 경고 {issues.length - errorCount}
         </button>
         <a href={import.meta.env.BASE_URL} target="_blank" rel="noreferrer" className="shrink-0 text-xs font-medium text-ink-soft hover:text-ink">
@@ -99,7 +114,7 @@ function Workspace({ state, update, save, reload, uploadMedia }: WorkspaceProps)
       </header>
 
       <div className="grid min-h-0 grid-cols-[1fr_minmax(320px,420px)]">
-        <Canvas model={model} site={built.site} selection={selection} onSelect={setSelection} update={update} />
+        <Canvas model={model} site={built.site} selection={selection} onSelect={setSelection} update={update} polished={polished} />
         <aside className="min-h-0 overflow-y-auto border-l border-line bg-paper">
           {selection?.kind === 'node' ? (
             <NodePanel
@@ -111,6 +126,8 @@ function Workspace({ state, update, save, reload, uploadMedia }: WorkspaceProps)
               onRemove={() => update((m) => removeNode(m, selection.id))}
               media={media}
               upload={uploadMedia}
+              polished={polished.has(selection.id)}
+              onPolished={(on) => setPolished(selection.id, on)}
             />
           ) : selection?.kind === 'edge' ? (
             <EdgePanel

@@ -47,6 +47,8 @@ export type LayoutOptions = {
   regionPad?: number;
   /** 갈래·병합 곡선이 가로로 차지하는 폭 */
   bend?: number;
+  /** 지금이 든 해 뒤로 축을 더 그릴 해 수 (빈 해 — 앞으로도 이어진다는 느낌) */
+  yearsAfter?: number;
 };
 
 export type PlacedNode = {
@@ -105,7 +107,7 @@ export function layoutMap(
   input: { nodes: readonly LayoutNode[]; edges: readonly LayoutEdge[] },
   opts: LayoutOptions,
 ): Layout {
-  const { now, extent, monthMin = 6, perNode = 44, gap = 20, regionPad = 12, bend = 32 } = opts;
+  const { now, extent, monthMin = 6, perNode = 44, gap = 20, regionPad = 12, bend = 32, yearsAfter = 0 } = opts;
   const isRegion = new Set(input.nodes.filter((n) => n.kind === 'region').map((n) => n.id));
   const nodes = input.nodes.filter((n) => !isRegion.has(n.id));
   const regionNodes = input.nodes.filter((n) => isRegion.has(n.id));
@@ -160,7 +162,7 @@ export function layoutMap(
   const nowIndex = month(now) ?? 0;
   const starts = input.nodes.map((n) => month(n.period.from)).filter((m) => m !== undefined);
   const first = Math.floor(Math.min(nowIndex, ...starts) / 12) * 12;
-  const last = Math.floor(Math.max(nowIndex, ...starts) / 12) * 12 + 11;
+  const last = Math.floor(Math.max(nowIndex + yearsAfter * 12, ...starts) / 12) * 12 + 11;
   const startOf = (n: LayoutNode) => Math.min(last, Math.max(first, month(n.period.from) ?? first));
 
   // 같은 달 안의 순서 = 緣 순서 (병합 뺀 緣으로 위상 정렬)

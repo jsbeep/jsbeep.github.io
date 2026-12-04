@@ -21,7 +21,7 @@ import {
   type NodeText,
 } from './model.ts';
 import { compareText } from './month.ts';
-import type { Site, SiteText } from './site.ts';
+import type { Site, SiteNode, SiteText } from './site.ts';
 
 type Report = (at: string, msg: string) => void;
 
@@ -99,6 +99,13 @@ export function build(model: ContentModel, media: MediaContext = NO_MEDIA): Buil
     }
     return { links, video };
   };
+  /** 대표 미디어 → 주소. 그림·영상만 (checkMedia가 종류를 본다) */
+  const siteCover = (n: GraphNode): SiteNode['cover'] => {
+    const name = n.cover?.trim();
+    const kind = name && mediaKind(name);
+    const found = name && isFileRef(name) ? file(n.id, name) : undefined;
+    return found && (kind === 'image' || kind === 'video') ? { url: found.url, kind } : undefined;
+  };
 
   /** 이 언어로 보여 줄 글: 제목이 있으면 그 언어, 없으면 기본 언어로 대신 */
   const pick = (lang: Lang, id: string): { text?: NodeText; fallback: boolean } => {
@@ -138,6 +145,7 @@ export function build(model: ContentModel, media: MediaContext = NO_MEDIA): Buil
       unfinished: n.unfinished ?? false,
       stack: cleanStack(n.stack) ?? [],
       ...siteLinks(n),
+      cover: siteCover(n),
       upstream: byRank(up.get(n.id) ?? []),
       downstream: byRank(down.get(n.id) ?? []),
       text: perLang((lang) => siteText(lang, n.id)),
@@ -285,6 +293,13 @@ function checkMedia(
       const want = kind in FILE_LINKS ? FILE_LINKS[kind as keyof typeof FILE_LINKS] : undefined;
       if (want && isFileRef(value)) use(n.id, value, `node:${n.id}`, want);
       else error(`node:${n.id}`, `${kind} 링크가 http(s) 주소${want ? '도, 미디어 파일 이름도' : '가'} 아님: ${value}`);
+    }
+    const cover = n.cover?.trim();
+    if (cover) {
+      const kind = mediaKind(cover);
+      if (!isFileRef(cover) || (kind !== 'image' && kind !== 'video'))
+        error(`node:${n.id}`, `대표 미디어는 이 노드의 그림·영상 파일 이름이어야 함: ${cover}`);
+      else use(n.id, cover, `node:${n.id}`);
     }
   }
 

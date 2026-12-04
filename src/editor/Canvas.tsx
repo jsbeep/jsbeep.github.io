@@ -30,8 +30,8 @@ import type { Selection } from './selection';
  * (12-04: 시간 비례 축 + 단순 줄 배정이던 캔버스를 갈아엎음 — 에디터와 배포 화면 배치가 달라서)
  */
 
-type ChipData = { kind: ChipKind; label: string; width: number; period: number; open: boolean; stacks: string[]; pinned: boolean };
-type TagData = { title: string };
+type ChipData = { kind: ChipKind; label: string; width: number; period: number; open: boolean; stacks: string[]; pinned: boolean; polished: boolean };
+type TagData = { title: string; polished: boolean };
 type LandData = { w: number; h: number; inner: boolean };
 type GuideData = { layout: Layout; top: number; rows: number; rowH: number; now: string };
 type CanvasNode = Node<ChipData, 'chip'> | Node<TagData, 'tag'> | Node<LandData, 'land'> | Node<GuideData, 'guides'>;
@@ -43,6 +43,8 @@ type Props = {
   selection: Selection;
   onSelect(sel: Selection): void;
   update: Update;
+  /** 임시: 손 다 본 노드 — 초록 ✓ (usePolished) */
+  polished: ReadonlySet<string>;
 };
 
 /** 끌어 놓을 수 있게 위아래로 더 그려 두는 빈 줄 */
@@ -52,7 +54,7 @@ const TAG = { dx: 14, dy: 3, height: 18 };
 
 const edgeId = (from: string, to: string) => `${from}→${to}`;
 
-export function Canvas({ model, site, selection, onSelect, update }: Props) {
+export function Canvas({ model, site, selection, onSelect, update, polished }: Props) {
   /** 끄는 중인 칩의 세로 위치 (놓으면 줄로 바꿔 모델에) */
   const [dragY, setDragY] = useState<Record<string, number>>({});
   const now = currentMonth();
@@ -96,7 +98,7 @@ export function Canvas({ model, site, selection, onSelect, update }: Props) {
           position: { x: l.x + TAG.dx, y: l.y + TAG.dy },
           draggable: false,
           selected: isSelected(l.id),
-          data: { title: byId.get(l.id)?.text[DEFAULT_LANG].title ?? l.id },
+          data: { title: byId.get(l.id)?.text[DEFAULT_LANG].title ?? l.id, polished: polished.has(l.id) },
         }),
       ),
       ...layout.nodes.map((p): CanvasNode => {
@@ -115,11 +117,12 @@ export function Canvas({ model, site, selection, onSelect, update }: Props) {
             open: n.period.to === undefined,
             stacks: stacks.get(p.id) ?? [],
             pinned: pinned.has(p.id),
+            polished: polished.has(p.id),
           },
         };
       }),
     ];
-  }, [site, model.graph.nodes, map, layout, drawn, stacks, rowH, Y, dragY, selection, now]);
+  }, [site, model.graph.nodes, map, layout, drawn, stacks, rowH, Y, dragY, selection, now, polished]);
 
   const edges = useMemo<Edge[]>(() => {
     const regions = new Set(site.nodes.filter((n) => n.kind === 'region').map((n) => n.id));
@@ -209,6 +212,7 @@ function ChipView({ data, selected }: NodeProps<Node<ChipData, 'chip'>>) {
   const h = CHIP.height;
   return (
     <div className="group relative cursor-ns-resize" style={{ width: data.width, height: h }}>
+      {data.polished && <Polished />}
       <svg width={data.width} height={h} overflow="visible" className="absolute top-0 left-0">
         <g transform={`translate(0,${h / 2})`}>
           <NodeChip kind={data.kind} label={data.label} width={data.width} period={data.period} open={data.open} ring={selected} />
@@ -228,16 +232,32 @@ function ChipView({ data, selected }: NodeProps<Node<ChipData, 'chip'>>) {
   );
 }
 
+/** 임시: 손 다 본 칩 — 초록 테두리 + 오른쪽 위 ✓ (usePolished) */
+function Polished() {
+  return (
+    <>
+      <span aria-hidden className="pointer-events-none absolute -inset-[6px] rounded-full bg-emerald-400/25 ring-[3px] ring-emerald-500" />
+      <span
+        title="손 다 봄"
+        className="absolute -top-3 -right-3 z-10 grid size-6 place-items-center rounded-full bg-emerald-500 text-sm leading-none font-bold text-white shadow"
+      >
+        ✓
+      </span>
+    </>
+  );
+}
+
 /** 구역 이름표 — 지도의 LandTag 모양. 구역을 고르고 緣을 잇는 손잡이 */
 function TagView({ data, selected }: NodeProps<Node<TagData, 'tag'>>) {
   return (
     <div
       style={{ height: TAG.height }}
-      className={`flex items-center rounded-full border bg-paper px-2.5 text-[11px] font-semibold whitespace-nowrap ${
-        selected ? 'border-seal text-ink ring-1 ring-seal' : 'border-line text-ink-mute'
+      className={`relative flex items-center rounded-full border bg-paper px-2.5 text-[11px] font-semibold whitespace-nowrap ${
+        selected ? 'border-seal text-ink ring-1 ring-seal' : data.polished ? 'border-emerald-500 text-ink' : 'border-line text-ink-mute'
       }`}
     >
       <Handle type="target" position={Position.Left} />
+      {data.polished && <span className="mr-1 text-emerald-600">✓</span>}
       {data.title}
       <Handle type="source" position={Position.Right} />
     </div>

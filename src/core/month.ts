@@ -13,7 +13,7 @@ export function currentMonth(date = new Date()): string {
 /** 2026-05 → 2026.05 */
 export const dotted = (month: string) => month.replace('-', '.');
 
-/** 2026.05 – 2026.07 · 2026.11 – (흐르는 중) */
+/** 2026.05 – 2026.07 · 2026.11 – 현재 (Present) */
 export function formatPeriod(period: Period, ongoing: string): string {
   return `${dotted(period.from)} – ${period.to ? dotted(period.to) : ongoing}`;
 }

@@ -34,6 +34,7 @@ export function serializeGraph(graph: Graph): string {
       featured: n.featured || undefined,
       stack: cleanStack(n.stack),
       links: cleanLinks(n.links),
+      cover: n.cover?.trim() || undefined,
     }));
   const edges = [...graph.edges]
     .sort((a, b) => compareText(a.to, b.to) || compareText(a.from, b.from))

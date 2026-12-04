@@ -34,6 +34,8 @@ export function mapLayout(shown: Pick<Site, 'nodes' | 'edges'>, lang: Lang, with
   const stacks = withStacks ? firstStacks(shown.nodes) : new Map<string, string[]>();
   const layout = layoutMap(shown, {
     now,
+    // 지금 해 다음 해까지 축을 그린다 (12-04: 2026 끝에서 끊겨 보여서 2027도)
+    yearsAfter: 1,
     extent: (id) => Math.max(chipWidth(chipLabel(title(id)), 0, ongoing(id)), stackRowWidth(stacks.get(id) ?? [])) + 4,
   });
   const drawn = new Map(

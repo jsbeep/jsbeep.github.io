@@ -13,7 +13,10 @@ import {
 } from '../core/model';
 import { currentMonth } from '../core/month';
 import { blankText } from '../core/text';
+import { STACK_ICON_FILES } from '../app/stack-icons/names';
 import { MediaSection } from './MediaSection';
+import { StackInput } from './StackInput';
+import { stackPool } from './stackPick';
 import { patchNode, patchPeriod, patchText, setLane, setLink, setTook, type Update } from './ops';
 import { Button, Field, INPUT, LangTabs, MonthInput, Section } from './ui';
 
@@ -44,9 +47,12 @@ type Props = {
   onRemove(): void;
   media: MediaIndex;
   upload(id: string, file: File, replace?: string): Promise<string | null>;
+  /** 임시: 손 다 봄 (usePolished) */
+  polished: boolean;
+  onPolished(on: boolean): void;
 };
 
-export function NodePanel({ model, id, lang, onLang, update, onRemove, media, upload }: Props) {
+export function NodePanel({ model, id, lang, onLang, update, onRemove, media, upload, polished, onPolished }: Props) {
   const node = model.graph.nodes.find((n) => n.id === id);
   if (!node) return null;
 
@@ -56,6 +62,7 @@ export function NodePanel({ model, id, lang, onLang, update, onRemove, media, up
   const used = (name: string) => {
     const re = new RegExp(`(?<![a-z0-9-])(?:\\./)?${name.replace(/[.]/g, '\\.')}(?![a-z0-9.-])`);
     return (
+      node.cover === name ||
       Object.values(node.links ?? {}).some((v) => v?.trim() === name) ||
       LANGS.some((l) => re.test(model.texts[l][id]?.body ?? ''))
     );
@@ -87,6 +94,16 @@ export function NodePanel({ model, id, lang, onLang, update, onRemove, media, up
   return (
     <div className="space-y-6 p-4">
       <header>
+        {/* 임시 (12-05): 하나씩 다듬으며 어디까지 했나 — 이 브라우저에만 저장 */}
+        <label
+          className={`mb-3 flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium transition-colors ${
+            polished ? 'border-emerald-500 bg-emerald-50 text-emerald-800' : 'border-line text-ink-soft hover:border-ink-faint'
+          }`}
+        >
+          <input type="checkbox" className="size-4 accent-emerald-600!" checked={polished} onChange={(e) => onPolished(e.target.checked)} />
+          손 다 봄
+          <span className="ml-auto text-xs font-normal text-ink-faint">임시 · 이 브라우저에만</span>
+        </label>
         <h2 className="text-lg font-semibold">{titleOf(id)}</h2>
         <p className="text-xs text-ink-faint">
           id <code>{id}</code> ·{' '}
@@ -152,7 +169,7 @@ export function NodePanel({ model, id, lang, onLang, update, onRemove, media, up
             checked={ongoing}
             onChange={(e) => update((m) => patchPeriod(m, id, { to: e.target.checked ? undefined : currentMonth() }))}
           />
-          흐르는 중
+          현재
         </label>
       </Section>
 
@@ -181,11 +198,11 @@ export function NodePanel({ model, id, lang, onLang, update, onRemove, media, up
               </label>
             </div>
           )}
-          <Field
-            label="기술 — 내가 맡은 부분만, 쉼표로, 중요한 순서로 4–5개"
-            placeholder="React, Firebase"
-            value={(node.stack ?? []).join(', ')}
-            onChange={(v) => update((m) => patchNode(m, id, { stack: v ? v.split(/, ?/) : undefined }))}
+          <StackInput
+            label="기술 — 내가 맡은 부분만, 중요한 순서로 4–5개 (끌어서 순서)"
+            value={node.stack ?? []}
+            pool={stackPool(model.graph.nodes, Object.keys(STACK_ICON_FILES))}
+            onChange={(stack) => update((m) => patchNode(m, id, { stack: stack.length ? stack : undefined }))}
           />
         </Section>
       )}
@@ -213,6 +230,8 @@ export function NodePanel({ model, id, lang, onLang, update, onRemove, media, up
         used={used}
         upload={(file, replace) => upload(id, file, replace)}
         insert={(name) => insertAt(`${snippet(name)}\n`)}
+        cover={node.cover}
+        onCover={(cover) => update((m) => patchNode(m, id, { cover }))}
       />
 
       <Section title="글">
