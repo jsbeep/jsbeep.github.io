@@ -1,14 +1,41 @@
 ---
-title: MongoLive (legacy)
-summary: FireStore UI 4 MongoDB
+title: MongoLive — MongoDB용 Firestore UI
+summary: MongoDB의 컬렉션·문서·중첩 필드와 참조 데이터를 탐색하고 변경을 실시간 반영하는 웹 기반 관리 도구
+context: 2024년 12월 시작한 MongoDB 학습·셀프 호스팅 개인 프로젝트
+role: React UI, Node.js 서버, MongoDB 실시간 연동 구현
 took:
   study-room-kiosk: Firestore의 실시간 감지·패널 UI — MongoDB에서도 쓰고 싶어서 시작
 ---
 
 ## 왜
 
+Firebase/Firestore의 실시간 변경 감지와 직관적인 데이터 탐색은 편리했지만, MongoDB와 자체 서버 구성을 익히고 관리형 서비스 의존도와 비용을 줄이고 싶었다. MongoDB를 Firestore처럼 살펴볼 수 있는 관리 UI를 만들기 시작했다.
 
 ## 만든 것
 
+- MongoDB의 데이터 구조(Database → Collection → Document → Field)를 웹에서 탐색하는 대시보드
+- DB·컬렉션·문서를 고르고, 중첩 필드와 참조 데이터를 단계적으로 따라가는 JSON 탐색 UI
+- React 클라이언트와 Node.js 서버를 Socket.IO로 연결하고, MongoDB Change Stream 변경을 클라이언트 화면에 반영하는 흐름
+- 문서 목록·JSON 상세 보기와 REST `PUT` 기반 수정 프로토타입
+- 쿼리와 프로젝션 입력으로 결과를 좁히고, 탭별 검색 상태를 `sessionStorage`에 보존하는 기능
+- 서버에서는 소켓 ID별 쿼리를 `Map`에 저장해 변경 이벤트 때 각 클라이언트의 조건에 맞춰 데이터를 다시 전달
+- 초기 JavaScript·MUI 프로토타입을 TypeScript와 Tailwind CSS로 옮기며 컴포넌트 데이터 구조와 화면 스타일을 정리
+
+Change Stream을 쓰기 위해 MongoDB를 단일 노드 Replica Set으로 구성했다. 이 구성은 변경 감지 기능을 쓰기 위한 것이며, 여러 노드 간 복제나 고가용성을 제공하는 구성은 아니다.
 
 ## 남은 것
+
+**탐색과 편집**  
+중첩 필드와 참조를 따라가는 기본 구조는 잡았지만, 참조 탐색과 필드 추가·수정·삭제를 일관된 경험으로 마무리하는 일은 남아 있다. 깊이별 패널을 슬라이드시키는 UI도 자동 생성된 초기 시안만으로 끝나지 않아 직접 동작 로직을 다듬어야 했다.
+
+**검증과 보안**  
+쿼리와 프로젝션을 JSON 문자열로 직접 입력하는 방식이라 형식 검증과 권한 처리가 필요하다. 실제 관리 도구로 쓰려면 사용자 인증, 입력 검증, 안전한 수정 규칙을 갖춰야 한다.
+
+**성능과 상태**  
+변경이 생길 때 전체 문서를 다시 읽고 보내는 흐름은 데이터가 커질수록 비효율적이다. 관심 있는 데이터만 갱신하고, 동시 요청과 서버 부하도 제어해야 한다.
+
+**환경 구성**  
+Raspberry Pi에 MongoDB를 직접 설치하는 과정에서 OS 라이브러리와 MongoDB 패키지 버전 호환 문제를 겪었다. 구버전 설치 메모는 현재 환경에서 그대로 재사용하기 어렵고, Docker를 이용한 실행이 더 현실적인 경로라는 점을 정리했다.
+
+**배운 점**  
+Firestore의 편리함을 MongoDB에 그대로 옮길 수는 없었다. DB 구조와 참조 방식에 맞춰 탐색 모델을 다시 설계해야 했고, Change Stream·쿼리 상태·클라이언트별 데이터 전달처럼 경계가 맞닿는 부분은 인터페이스와 상태 흐름을 먼저 정하는 게 중요했다. TypeScript의 데이터 타입 명세는 이 흐름을 이해하고 수정하는 데 특히 도움이 됐다.

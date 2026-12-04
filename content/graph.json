@@ -15,6 +15,7 @@
         "to": "2026-07"
       },
       "lane": 9,
+      "team": 1,
       "links": {
         "demo": "https://jsbeep.github.io/advanced-notion-export/",
         "repo": "https://github.com/jsbeep/advanced-notion-export"
@@ -52,6 +53,7 @@
         "from": "2022-09",
         "to": "2022-11"
       },
+      "team": 4,
       "stack": [
         "Java",
         "MySQL"
@@ -67,6 +69,7 @@
         "to": "2026-07"
       },
       "lane": 6,
+      "team": 1,
       "links": {
         "repo": "https://github.com/jsbeep/blog-explorer"
       }
@@ -104,6 +107,7 @@
         "from": "2026-11"
       },
       "lane": 4,
+      "team": 1,
       "links": {
         "demo": "https://jsbeep.github.io/",
         "repo": "https://github.com/jsbeep/jsbeep.github.io"
@@ -243,6 +247,7 @@
         "to": "2026-07"
       },
       "lane": 3,
+      "team": 1,
       "links": {
         "demo": "https://jsbeep.github.io/Json-explorer/",
         "repo": "https://github.com/jsbeep/Json-explorer"
@@ -290,6 +295,7 @@
         "to": "2023-12"
       },
       "lane": 6,
+      "team": 3,
       "featured": true,
       "stack": [
         "Python",
@@ -329,6 +335,17 @@
         "to": "2026-05"
       },
       "lane": 8,
+      "team": 1,
+      "stack": [
+        "React",
+        "TypeScript",
+        "Tailwind CSS",
+        "Node.js",
+        "Express",
+        "Socket.IO",
+        "MongoDB",
+        "Axios"
+      ],
       "links": {
         "repo": "https://github.com/jsb0315/Mongolive"
       }
@@ -354,6 +371,7 @@
         "to": "2022-12"
       },
       "lane": 8,
+      "team": 2,
       "stack": [
         "Python",
         "PHP",
@@ -469,6 +487,7 @@
         "from": "2019-05",
         "to": "2019-05"
       },
+      "team": 3,
       "stack": [
         "C++"
       ]
@@ -480,6 +499,7 @@
         "to": "2026-06"
       },
       "lane": 2,
+      "team": 1,
       "links": {
         "repo": "https://github.com/jsb0315/tmi-graph"
       }
@@ -529,7 +549,8 @@
       "period": {
         "from": "2026-12"
       },
-      "lane": 6
+      "lane": 6,
+      "team": 1
     },
     {
       "id": "x-optimus",
@@ -710,6 +731,10 @@
       "from": "overfood",
       "to": "place-crawler",
       "kind": "spawn"
+    },
+    {
+      "from": "university",
+      "to": "place-crawler"
     },
     {
       "from": "ami-lab",
