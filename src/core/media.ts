@@ -39,7 +39,7 @@ export type MediaInfo = {
   bytes: number;
   /** 고친 시각(ms) — 개발 서버 주소에 붙여서 교체하면 바로 다시 받게 */
   mtime: number;
-  /** 그림만 */
+  /** 그림·영상 */
   width?: number;
   height?: number;
 };
@@ -129,4 +129,39 @@ export function imageSize(b: Uint8Array): { width: number; height: number } | un
     }
   }
   return undefined;
+}
+
+/**
+ * mp4 화면 크기 — moov › trak › tkhd에서 폭·높이가 0이 아닌 트랙 (소리 트랙은 0).
+ * 90°·270° 돌려 보이는 영상(행렬 a = 0)이면 가로세로를 바꾼다. moov가 파일 끝에 있을 수 있어서 파일 전체를 받는다
+ */
+export function videoSize(b: Uint8Array): { width: number; height: number } | undefined {
+  const view = new DataView(b.buffer, b.byteOffset, b.byteLength);
+  const tkhd = (at: number, end: number) => {
+    const base = at + 4 + (b[at] === 1 ? 32 : 20); // 판·표시 4 + 시각·트랙 번호·길이 (판 1이면 64비트)
+    if (base + 60 > end) return undefined;
+    const width = Math.round(view.getUint32(base + 52) / 65536);
+    const height = Math.round(view.getUint32(base + 56) / 65536);
+    if (!width || !height) return undefined;
+    const turned = view.getInt32(base + 16) === 0 && view.getInt32(base + 20) !== 0;
+    return turned ? { width: height, height: width } : { width, height };
+  };
+  const walk = (start: number, end: number): { width: number; height: number } | undefined => {
+    for (let at = start; at + 8 <= end; ) {
+      let size = view.getUint32(at);
+      let head = 8;
+      if (size === 1) {
+        if (at + 16 > end) return undefined;
+        size = Number(view.getBigUint64(at + 8));
+        head = 16;
+      } else if (size === 0) size = end - at;
+      if (size < head || at + size > end) return undefined;
+      const type = String.fromCharCode(...b.subarray(at + 4, at + 8));
+      const found = type === 'moov' || type === 'trak' ? walk(at + head, at + size) : type === 'tkhd' ? tkhd(at + head, at + size) : undefined;
+      if (found) return found;
+      at += size;
+    }
+    return undefined;
+  };
+  return matchesExt(b, 'mp4') ? walk(0, b.length) : undefined;
 }

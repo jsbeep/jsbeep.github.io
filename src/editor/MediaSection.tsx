@@ -12,7 +12,7 @@ type Props = {
   upload(file: File, replace?: string): Promise<string | null>;
   /** 지우기 — '안 씀' 파일에만 버튼이 있다 (서버도 저장된 글이 쓰면 거절) */
   remove(name: string): Promise<boolean>;
-  /** 본문 끝에 `![](이름)` · `[이름](이름)` */
+  /** 본문 끝에 `![](이름)`(그림·영상) · `[이름](이름)`(PDF) */
   insert(name: string): void;
   /** 대표 미디어 (지도 미리보기 카드 맨 위) — 그림·영상 하나 */
   cover?: string;
@@ -82,11 +82,9 @@ export function MediaSection({ id, files, used, upload, remove, insert, cover, o
                     {!used(name) && <b className="ml-1 font-normal text-seal">안 씀</b>}
                   </span>
                 </span>
-                {kind !== 'video' && (
-                  <button className="shrink-0 text-ink-soft hover:text-ink" onClick={() => insert(name)}>
-                    본문 끝에
-                  </button>
-                )}
+                <button className="shrink-0 text-ink-soft hover:text-ink" onClick={() => insert(name)}>
+                  본문 끝에
+                </button>
                 <button
                   className="shrink-0 text-ink-soft hover:text-ink"
                   onClick={() => {

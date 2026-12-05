@@ -36,7 +36,7 @@ const LINK_LABELS: Record<LinkKind, string> = {
 };
 
 /** 본문에 넣을 마크다운: 그림은 `![](이름)` (설명은 직접), 나머지는 링크 */
-const snippet = (name: string) => (mediaKind(name) === 'image' ? `![](${name})` : `[${name}](${name})`);
+const snippet = (name: string) => (mediaKind(name) === 'image' || mediaKind(name) === 'video' ? `![](${name})` : `[${name}](${name})`);
 
 type Props = {
   model: ContentModel;

@@ -5,6 +5,7 @@ import type { Site, SiteNode } from '../core/site';
 import { linkSite } from './linkSite';
 import { Scrollbar } from './Scrollbar';
 import { StackTags } from './StackTags';
+import { useMedia } from './useMedia';
 import type { Words } from './words';
 
 type Props = {
@@ -51,6 +52,8 @@ export function LargeView({ node, site, byId, lang, words, onClose, onSelect }: 
   const took = (from: string) => site.edges.find((e) => e.from === from && e.to === node.id)?.took[lang];
   /** 맨 위 미디어 (12-05): 영상이 있으면 영상(대표 그림은 첫 화면으로), 없으면 대표 그림·영상 */
   const heroVideo = node.video ?? (node.cover?.kind === 'video' ? node.cover.url : undefined);
+  /** 동작 줄이기를 켠 사람에겐 저절로 안 틂 (눌러서 재생) */
+  const calm = useMedia('(prefers-reduced-motion: reduce)');
   const heroImage = node.cover?.kind === 'image' ? node.cover.url : undefined;
 
   return (
@@ -78,7 +81,7 @@ export function LargeView({ node, site, byId, lang, words, onClose, onSelect }: 
       </button>
 
       <div ref={body} className="hide-scrollbar max-h-[min(88dvh,60rem)] overflow-y-auto px-6 pt-10 pb-10 sm:px-10">
-        {/* 미디어는 제목 위에 가장자리까지 꽉 차게. 영상은 열 때 앞부분(길이·첫 장면)만 받고 누르면 재생 */}
+        {/* 미디어는 제목 위에 가장자리까지 꽉 차게. 영상은 열면 소리 없이 저절로 되풀이 — 제어기능은 남겨서 소리·되감기는 직접 */}
         {(heroVideo || heroImage) && (
           <div className="-mx-6 -mt-10 mb-7 overflow-hidden border-b border-line bg-surface sm:-mx-10">
             {heroVideo ? (
@@ -87,7 +90,10 @@ export function LargeView({ node, site, byId, lang, words, onClose, onSelect }: 
                 poster={heroImage}
                 controls
                 playsInline
-                preload="metadata"
+                muted
+                loop
+                autoPlay={!calm}
+                preload={calm ? 'metadata' : 'auto'}
                 aria-label={`${t.title} — ${words.links.video}`}
                 className="block aspect-video w-full bg-black"
               />

@@ -73,15 +73,20 @@ export function build(model: ContentModel, media: MediaContext = NO_MEDIA): Buil
     return info && { info, url: media.url(id, name) };
   };
   const sizes = new Map<string, MediaInfo>();
-  const markdown = createMarkdown(sizes);
+  /** 본문에 `![](영상.mp4)`로 넣은 영상 주소 */
+  const videos = new Set<string>();
+  const markdown = createMarkdown(sizes, videos);
   const render = (id: string, body: string) => {
     const tokens = markdown.lexer(body);
     markdown.walkTokens(tokens, (t) => {
       if ((t.type !== 'image' && t.type !== 'link') || !isFileRef(t.href)) return;
       const found = file(id, t.href);
       if (!found) return;
+      if (t.type === 'image') {
+        sizes.set(found.url, found.info);
+        if (mediaKind(t.href) === 'video') videos.add(found.url);
+      }
       t.href = found.url;
-      if (t.type === 'image') sizes.set(found.url, found.info);
     });
     return markdown.parser(tokens);
   };
@@ -311,8 +316,8 @@ function checkMedia(
       lexer.walkTokens(lexer.lexer(text.body), (t) => {
         if ((t.type !== 'image' && t.type !== 'link') || !isFileRef(t.href)) return;
         if (t.type === 'link') return use(id, t.href, at);
-        use(id, t.href, at, 'image');
-        if (!t.text.trim()) warn(at, `그림 설명(alt)이 비어 있음: ${fileRefName(t.href)}`);
+        use(id, t.href, at, mediaKind(t.href) === 'video' ? 'video' : 'image');
+        if (!t.text.trim()) warn(at, `그림·영상 설명(alt)이 비어 있음: ${fileRefName(t.href)}`);
       });
     }
   }
@@ -334,7 +339,7 @@ const KIND_WORDS: Record<MediaKind, string> = { image: '그림', pdf: 'PDF', vid
  * 본문 마크다운. 그림은 크기를 미리 적고(늦게 떠도 안 덜컥거림) 보일 때만 받는다.
  * 그림만 있는 문단에서 그림을 한 줄에 띄어 쓰면(`![](a) ![](b)`) 같은 높이로 나란히 — 줄을 바꾸면 전처럼 위아래로
  */
-function createMarkdown(sizes: ReadonlyMap<string, MediaInfo>) {
+function createMarkdown(sizes: ReadonlyMap<string, MediaInfo>, videos: ReadonlySet<string>) {
   /** 나란히 문단 안 — 그림마다 가로세로 비를 적어 둔다 (CSS가 그 비로 너비를 나눠 높이가 같아짐) */
   let inRow = false;
   return new Marked({
@@ -355,6 +360,9 @@ function createMarkdown(sizes: ReadonlyMap<string, MediaInfo>) {
         const size = info?.width && info.height ? ` width="${info.width}" height="${info.height}"` : '';
         const ratio = inRow && info?.width && info.height ? ` style="--ratio:${+(info.width / info.height).toFixed(4)}"` : '';
         const tip = title ? ` title="${escapeAttr(title)}"` : '';
+        // 영상 = 움짤처럼 소리 없이 저절로 되풀이 (폰 화면 녹화 등). 설명은 aria-label로
+        if (videos.has(href))
+          return `<video src="${escapeAttr(safeUri(href))}" aria-label="${escapeAttr(alt)}"${tip}${size}${ratio} autoplay muted loop playsinline preload="metadata"></video>`;
         return `<img src="${escapeAttr(safeUri(href))}" alt="${escapeAttr(alt)}"${tip}${size}${ratio} loading="lazy" decoding="async">`;
       },
     },

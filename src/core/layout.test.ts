@@ -130,6 +130,32 @@ describe('지도 배치', () => {
     expect(school.xEnd).toBeGreaterThan(lab.xEnd);
   });
 
+  it('땅 = 구역 기간 (양끝이 시간 자와 딱 맞게) — 품은 정거장이 기간 밖이면 거기까지 넓힌다', () => {
+    const l = layoutMap(
+      {
+        nodes: [
+          node('school', '2022-03', '2023-06', { kind: 'region' }),
+          node('a', '2022-05', '2022-05'),
+          node('late', '2023-09', '2023-09'), // 기간 뒤에 시작했는데 품음
+          node('mid', '2023-03', '2023-03'), // 기간 안, 안 품음 (재학 중 개인 프로젝트)
+        ],
+        edges: [
+          { from: 'school', to: 'a' },
+          { from: 'school', to: 'late' },
+        ],
+      },
+      { ...opts, extent: () => 10 },
+    );
+    const school = l.regions[0];
+    const at = (id: string) => l.nodes.find((n) => n.id === id)!;
+    expect(school.x).toBe(l.months[2]); // 2022-03 시작
+    expect(school.xEnd).toBe(at('late').x + 12); // 기간 끝보다 늦은 정거장 + regionPad
+    expect(school.xEnd).toBeGreaterThan(l.months[18]); // 2023-07 시작 = 기간 끝
+    const mid = at('mid');
+    expect(school.x <= mid.x && mid.x <= school.xEnd).toBe(true);
+    expect(mid.lane < school.laneTop - 1 || mid.lane > school.laneBottom + 1).toBe(true); // 땅 위아래로 비킨다
+  });
+
   it('바깥 노드의 정거장은 남의 땅 안이나 가장자리에 안 떨어진다', () => {
     const l = layoutMap(
       {

@@ -194,18 +194,30 @@ describe('build — 미디어', () => {
     expect(html.match(/--ratio/g)).toHaveLength(2);
   });
 
+  it('본문 영상(![](a.mp4))은 소리 없이 되풀이하는 video — 그림과 같이 나란히도', () => {
+    const m = model([node('a')]);
+    const sized = { ...media, index: { ...media.index, a: { ...media.index.a, 'demo.mp4': { bytes: 1, mtime: 1, width: 624, height: 1280 } } } };
+    m.texts.ko.a = text('A', { body: '![게임](demo.mp4)\n\n![게임](demo.mp4) ![구조](arch.webp)' });
+    const { site, issues } = build(m, sized);
+    const html = site.nodes[0].text.ko.html;
+    expect(html).toContain('<video src="/m/a/demo.mp4" aria-label="게임" width="624" height="1280" autoplay muted loop playsinline preload="metadata"></video>');
+    expect(html).toContain('<p class="img-row"><video src="/m/a/demo.mp4" aria-label="게임" width="624" height="1280" style="--ratio:0.4875"');
+    expect(html).not.toContain('<img src="/m/a/demo.mp4"');
+    expect(issues.filter((i) => i.level === 'error')).toEqual([]);
+  });
+
   it('없는 파일 · 종류가 틀린 파일은 오류, 설명 없는 그림 · 노드 없는 폴더는 경고', () => {
     const m = model([node('a')]);
     m.graph.nodes[0].links = { slides: 'arch.webp', video: 'nope.mp4', demo: 'demo.mp4' };
-    m.texts.ko.a = text('A', { body: '![](demo.mp4)\n![](arch.webp)\n[x](gone.pdf)' });
+    m.texts.ko.a = text('A', { body: '![](slides.pdf)\n![](arch.webp)\n[x](gone.pdf)' });
     const errors = issuesOf(m, 'error').join('\n');
     expect(errors).toMatch(/node:a arch\.webp — PDF 파일이어야 함/);
     expect(errors).toMatch(/node:a 미디어 파일 없음: media\/a\/nope\.mp4/);
     expect(errors).toMatch(/node:a demo 링크가 http\(s\) 주소가 아님: demo\.mp4/);
-    expect(errors).toMatch(/text\/ko\/a\.md demo\.mp4 — 그림 파일이어야 함/);
+    expect(errors).toMatch(/text\/ko\/a\.md slides\.pdf — 그림 파일이어야 함/);
     expect(errors).toMatch(/text\/ko\/a\.md 미디어 파일 없음: media\/a\/gone\.pdf/);
     const warns = issuesOf(m, 'warn').join('\n');
-    expect(warns).toMatch(/text\/ko\/a\.md 그림 설명\(alt\)이 비어 있음: arch\.webp/);
+    expect(warns).toMatch(/text\/ko\/a\.md 그림·영상 설명\(alt\)이 비어 있음: arch\.webp/);
     expect(warns).toMatch(/media\/ghost 그래프에 없는 노드의 미디어 폴더/);
   });
 

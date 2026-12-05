@@ -64,7 +64,7 @@ export type PlacedNode = {
   reach: number;
 };
 
-/** x~xEnd는 품은 노드의 정거장(안쪽 구역 땅 포함)에 regionPad를 더한 폭. 품은 게 없으면 기간 */
+/** x~xEnd는 구역 기간. 품은 노드의 정거장(안쪽 구역 땅 포함)이 기간 밖이면 거기에 regionPad를 더한 데까지 */
 export type PlacedRegion = { id: string; x: number; xEnd: number; laneTop: number; laneBottom: number; depth: number };
 
 /**
@@ -264,26 +264,26 @@ export function layoutMap(
     else if (depth === 1) place(n, (lane) => lane >= 0);
   }
 
-  // 2) 구역의 땅: 품은 노드(안쪽 구역 것까지)의 정거장을 감싼다. 품은 게 없으면 기간.
-  //    이름표·줄기는 경계 밖으로 나가도 둔다 (지도 글씨처럼)
+  // 2) 구역의 땅: 구역 기간 (양끝이 시간 자와 딱 맞게 여백 없이) + 품은 노드(안쪽 구역 것까지)의 정거장.
+  //    기간 밖에 정거장이 있으면 거기까지 regionPad를 두고 넓힌다. 이름표·줄기는 경계 밖으로 나가도 둔다 (지도 글씨처럼)
   const members = new Map<string, string[]>();
   for (const [id, regions] of containers) for (const r of regions) members.set(r, [...(members.get(r) ?? []), id]);
   type Box = { x: number; right: number; top: number; bottom: number };
   const regionById = new Map(regionNodes.map((r) => [r.id, r]));
   const boxOf = (id: string, seen = new Set<string>()): Box => {
     const r = regionById.get(id)!;
-    const fallback = { x: xAt(month(r.period.from) ?? first) - regionPad, right: xEndOf(r.period) + regionPad, top: 0, bottom: 0 };
-    if (seen.has(id)) return fallback;
+    const period = { x: xAt(month(r.period.from) ?? first), right: xEndOf(r.period), top: 0, bottom: 0 };
+    if (seen.has(id)) return period;
     seen.add(id);
     const inside = (members.get(id) ?? []).flatMap((m): Box[] => {
       if (isRegion.has(m)) return [boxOf(m, seen)];
       const p = placed.get(m);
       return p ? [{ x: p.x, right: p.x, top: p.lane, bottom: p.lane }] : [];
     });
-    if (!inside.length) return fallback;
+    if (!inside.length) return period;
     return {
-      x: Math.min(...inside.map((b) => b.x)) - regionPad,
-      right: Math.max(...inside.map((b) => b.right)) + regionPad,
+      x: Math.min(period.x, ...inside.map((b) => b.x - regionPad)),
+      right: Math.max(period.right, ...inside.map((b) => b.right + regionPad)),
       top: Math.min(...inside.map((b) => b.top)),
       bottom: Math.max(...inside.map((b) => b.bottom)),
     };

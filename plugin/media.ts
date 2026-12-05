@@ -15,6 +15,7 @@ import {
   RAW_VIDEO_LIMIT,
   VIDEO_MAX_SIDE,
   imageSize,
+  videoSize,
   matchesExt,
   mediaExt,
   type MediaExt,
@@ -62,6 +63,7 @@ export async function readMedia(dir: string): Promise<{ media: MediaIndex; probl
       const kind = MEDIA_TYPES[mediaExt(name)!].kind;
       const info: MediaInfo = { bytes: st.size, mtime: Math.round(st.mtimeMs) };
       if (kind === 'image') Object.assign(info, imageSize(await readFile(file)));
+      if (kind === 'video') Object.assign(info, videoSize(await readFile(file)));
       if (st.size > MEDIA_LIMITS[kind]) problems.push({ level: 'warn', at, msg: `너무 큼 (${mb(st.size)}, 최대 ${mb(MEDIA_LIMITS[kind])})` });
       files[name] = info;
     }

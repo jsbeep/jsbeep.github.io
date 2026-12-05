@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fileRefName, imageSize, isFileRef, matchesExt, mediaKind, mediaName } from './media.ts';
+import { fileRefName, imageSize, isFileRef, matchesExt, mediaKind, mediaName, videoSize } from './media.ts';
 
 /** 7×5 그림 (PIL로 만든 것) */
 const SAMPLES = {
@@ -19,6 +19,37 @@ describe('미디어 규칙', () => {
       expect(imageSize(bytes(b64)), kind).toEqual({ width: 7, height: 5 });
     }
     expect(imageSize(new TextEncoder().encode('%PDF-1.4 이건 그림이 아님……………………'))).toBeUndefined();
+  });
+
+  it('mp4 화면 크기 — moov › trak › tkhd, 소리 트랙(0×0)은 건너뛰고 돌린 영상은 가로세로 바꿈', () => {
+    const box = (type: string, ...parts: Uint8Array[]) => {
+      const body = parts.reduce((n, p) => n + p.length, 0);
+      const out = new Uint8Array(8 + body);
+      new DataView(out.buffer).setUint32(0, 8 + body);
+      out.set(new TextEncoder().encode(type), 4);
+      parts.reduce((at, p) => (out.set(p, at), at + p.length), 8);
+      return out;
+    };
+    /** tkhd 판 0: 판·표시 4 + 20 + 예약 8 + 층·묶음·소리·예약 8 + 행렬 36 + 폭 4 + 높이 4 */
+    const tkhd = (w: number, h: number, turned = false) => {
+      const b = new Uint8Array(84);
+      const v = new DataView(b.buffer);
+      v.setInt32(40, turned ? 0 : 0x10000);
+      v.setInt32(44, turned ? 0x10000 : 0);
+      v.setUint32(76, w * 65536);
+      v.setUint32(80, h * 65536);
+      return box('tkhd', b);
+    };
+    const mp4 = (...tracks: Uint8Array[]) =>
+      Uint8Array.from([
+        ...box('ftyp', new TextEncoder().encode('isom')),
+        ...box('mdat', new Uint8Array(16)),
+        ...box('moov', ...tracks.map((t) => box('trak', t))),
+      ]);
+    expect(videoSize(mp4(tkhd(0, 0), tkhd(624, 1280)))).toEqual({ width: 624, height: 1280 });
+    expect(videoSize(mp4(tkhd(1280, 720, true)))).toEqual({ width: 720, height: 1280 });
+    expect(videoSize(mp4(tkhd(0, 0)))).toBeUndefined();
+    expect(videoSize(bytes(SAMPLES.png))).toBeUndefined();
   });
 
   it('확장자와 내용이 맞나', () => {
