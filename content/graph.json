@@ -69,11 +69,11 @@
       ],
       "links": {
         "repo": "https://github.com/jsbeep/2022_Java_Project_BitTetris",
-        "slides": "2.pdf",
-        "video": "demo.mp4",
+        "slides": "slides-preview-bit-tetris.pdf",
+        "video": "video-bit-tetris.mp4",
         "devlog": "https://app.notion.com/p/k-code/JAVA-PROJECT-bd851a2c812f4d309167716225369fec?source=copy_link"
       },
-      "cover": "image.webp"
+      "cover": "preview-bit-tetris.webp"
     },
     {
       "id": "blog-explorer",
@@ -349,7 +349,8 @@
       ],
       "links": {
         "demo": "https://jsbeep.github.io/mongolive/",
-        "repo": "https://github.com/jsbeep/mongolive"
+        "repo": "https://github.com/jsbeep/mongolive",
+        "devlog": "https://jsbeep.github.io/#/d/6b06edf41caa6a903f7b4ff8"
       }
     },
     {
@@ -522,8 +523,9 @@
         "C++"
       ],
       "links": {
-        "video": "demo.mp4"
-      }
+        "video": "tic-tac-toe-video.mp4"
+      },
+      "cover": "tic-tac-toe-video.mp4"
     },
     {
       "id": "tmi-graph",
