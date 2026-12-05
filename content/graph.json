@@ -138,6 +138,10 @@
       "period": {
         "from": "2023-02",
         "to": "2023-02"
+      },
+      "lane": -3,
+      "links": {
+        "slides": "https://app.notion.com/p/k-code/d5213009128b455f89a348335ae23214?source=copy_link"
       }
     },
     {
@@ -146,6 +150,7 @@
         "from": "2023-03",
         "to": "2023-06"
       },
+      "lane": 2,
       "team": 4,
       "stack": [
         "React",
@@ -182,7 +187,8 @@
       "period": {
         "from": "2023-04",
         "to": "2023-06"
-      }
+      },
+      "lane": 3
     },
     {
       "id": "group-study-2023-2",
@@ -221,9 +227,10 @@
         "JavaScript"
       ],
       "links": {
-        "slides": "slides.pdf",
-        "video": "demo.mp4"
-      }
+        "slides": "html-search.pdf",
+        "video": "html-search.mp4"
+      },
+      "cover": "html-search.mp4"
     },
     {
       "id": "industry-kg",
@@ -279,6 +286,7 @@
         "from": "2022-04",
         "to": "2022-05"
       },
+      "lane": -1,
       "stack": [
         "Python"
       ]
@@ -400,13 +408,16 @@
         "Python",
         "PHP",
         "MySQL",
-        "JavaScript"
+        "XML",
+        "JavaScript",
+        "OpenRefine"
       ],
       "links": {
         "repo": "https://github.com/jsbeep/2022_DB-Web_OverFood",
-        "slides": "slides.pdf",
-        "video": "demo.mp4"
-      }
+        "slides": "overfood.pdf",
+        "video": "overfood.mp4"
+      },
+      "cover": "overfood.webp"
     },
     {
       "id": "paper-crawler",
@@ -414,6 +425,7 @@
         "from": "2022-07",
         "to": "2022-07"
       },
+      "lane": -3,
       "team": 1,
       "stack": [
         "Python"
@@ -426,8 +438,10 @@
         "from": "2022-06",
         "to": "2022-11"
       },
+      "lane": -2,
       "stack": [
-        "MySQL"
+        "MySQL",
+        "Python"
       ],
       "links": {
         "paper": "https://www.dbpia.co.kr/journal/articleDetail?nodeId=NODE11184002"
@@ -720,10 +734,6 @@
       "to": "llm-patent-dictionary"
     },
     {
-      "from": "patent-paper",
-      "to": "llm-patent-dictionary"
-    },
-    {
       "from": "ami-lab",
       "to": "lowcode-detection-paper"
     },
@@ -752,6 +762,18 @@
       "to": "neutti-namu"
     },
     {
+      "from": "flow-planner",
+      "to": "neutti-namu"
+    },
+    {
+      "from": "patent-paper",
+      "to": "neutti-namu"
+    },
+    {
+      "from": "patent-paper",
+      "to": "overfood"
+    },
+    {
       "from": "place-crawler",
       "to": "overfood"
     },
@@ -765,6 +787,10 @@
     },
     {
       "from": "ami-lab",
+      "to": "patent-paper"
+    },
+    {
+      "from": "lab-seminar",
       "to": "patent-paper"
     },
     {

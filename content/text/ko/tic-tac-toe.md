@@ -2,7 +2,7 @@
 title: Tic-Tac-Toe
 summary: 고등학교 IT 동아리 발표용으로 만든 C++ 틱택토 게임
 context: 고등학교 IT 동아리 (프래너미)
-role: 입력값 행렬 매핑, 승패 판정 로직, CLI 출력 형태 제작
+role: 입력값 행렬 매핑 · 승패 판정 로직 · CLI 출력 형태 제작
 ---
 
 ## 왜
