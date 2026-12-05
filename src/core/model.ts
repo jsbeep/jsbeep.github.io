@@ -74,6 +74,10 @@ export type GraphNode = {
 export const hasFullView = (n: { kind?: NodeKind; unfinished?: boolean }): boolean =>
   (n.kind ?? 'project') === 'project' && !n.unfinished;
 
+/** 본문이 화면에 보이는 노드: 끝낸 프로젝트 + 활동 (12-05). 활동은 주소 없는 모달에서, 본문이 있으면 한 단계 넓게 */
+export const showsBody = (n: { kind?: NodeKind; unfinished?: boolean }): boolean =>
+  hasFullView(n) || (n.kind === 'activity' && !n.unfinished);
+
 /**
  * flow: 이어받음 (기본값). 하류가 상류에서 무언가를 가져왔다
  * spawn: 파생. 하류는 상류를 위해 만든 것 — 상류가 흐르는 중에 갈라져 나온다.

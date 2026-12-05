@@ -62,6 +62,17 @@
 .prose-ink img + img {
   margin-top: 0.75em;
 }
+/* 그림만 한 줄에 띄어 쓴 문단 — 같은 높이로 나란히. 너비를 가로세로 비(--ratio, 빌드가 적음)대로 나눠서 */
+.prose-ink .img-row {
+  display: flex;
+  gap: 0.75em;
+  align-items: flex-start;
+}
+.prose-ink .img-row img {
+  flex: var(--ratio, 1) 1 0;
+  min-width: 0;
+  margin: 0;
+}
 .prose-ink blockquote {
   border-left: 2px solid var(--color-line);
   padding-left: 1em;

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
-import { LINK_KINDS, hasFullView, type Lang } from '../core/model';
+import { LINK_KINDS, hasFullView, showsBody, type Lang } from '../core/model';
 import { formatPeriod } from '../core/month';
 import type { Site, SiteNode } from '../core/site';
 import { linkSite } from './linkSite';
@@ -42,6 +42,8 @@ export function LargeView({ node, site, byId, lang, words, onClose, onSelect }: 
 
   const t = node.text[lang];
   const full = hasFullView(node);
+  /** 본문을 보이나 — 끝낸 프로젝트 + 활동 */
+  const prose = showsBody(node) && !!t.html;
   const kind = node.unfinished ? 'unfinished' : node.kind === 'project' && node.featured ? 'featured' : node.kind;
   /** 기간 · 자리 · 인원 */
   const meta = [formatPeriod(node.period, words.ongoing), t.context, node.team && words.team(node.team)].filter(Boolean);
@@ -61,7 +63,7 @@ export function LargeView({ node, site, byId, lang, words, onClose, onSelect }: 
       }}
       onClick={(e) => e.target === e.currentTarget && onClose()}
       className={`large-view m-auto w-[calc(100vw-2rem)] overflow-hidden rounded-3xl border border-line bg-paper p-0 text-ink shadow-2xl ${
-        full ? 'max-w-3xl' : 'max-w-lg'
+        full ? 'max-w-3xl' : prose ? 'max-w-2xl' : 'max-w-lg'
       }`}
     >
       <button
@@ -130,10 +132,10 @@ export function LargeView({ node, site, byId, lang, words, onClose, onSelect }: 
           </p>
         )}
 
-        {full && t.fallback && <p className="mt-6 text-xs text-ink-faint">{words.fallback}</p>}
+        {(full || prose) && t.fallback && <p className="mt-6 text-xs text-ink-faint">{words.fallback}</p>}
         <Flow title={words.upstream} ids={node.upstream} byId={byId} lang={lang} onSelect={onSelect} note={took} />
         {/* 본문 = 내가 쓴 md를 빌드 때 HTML로 바꾼 것. 바깥 입력이 아니라 그대로 넣는다 */}
-        {full && t.html && <div className="prose-ink mt-8 border-t border-line pt-2" dangerouslySetInnerHTML={{ __html: t.html }} />}
+        {prose && <div className="prose-ink mt-8 border-t border-line pt-2" dangerouslySetInnerHTML={{ __html: t.html }} />}
         <Flow title={words.downstream} ids={node.downstream} byId={byId} lang={lang} onSelect={onSelect} />
       </div>
       {/* 브라우저 막대 대신 — 지도와 같은 알약. 닫기 버튼 아래부터 (12-05) */}

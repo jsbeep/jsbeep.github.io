@@ -1,4 +1,4 @@
-import { Marked } from 'marked';
+import { Marked, type Token } from 'marked';
 import { findCycle, flowEdges, neighbors, spawnEdges } from './dag.ts';
 import { cleanLinks, cleanStack } from './graph-file.ts';
 import { fileRefName, isFileRef, mediaKind, type MediaIndex, type MediaInfo, type MediaKind } from './media.ts';
@@ -6,7 +6,7 @@ import {
   DEFAULT_LANG,
   FILE_LINKS,
   ID_PATTERN,
-  hasFullView,
+  showsBody,
   LANGS,
   LINK_KINDS,
   MONTH_PATTERN,
@@ -254,8 +254,8 @@ function checkTexts(
         warn(at, '그래프에 없는 노드의 글 (고아 글) — 노드를 지웠다면 파일도 지우기');
         continue;
       }
-      if (!hasFullView(nodes.get(id)!) && text.body.trim()) {
-        warn(at, '크게 보기가 없는 노드(활동·미완)라 본문이 화면에 안 보임');
+      if (!showsBody(nodes.get(id)!) && text.body.trim()) {
+        warn(at, '본문이 안 보이는 노드(미완·구역)라 본문이 화면에 안 보임');
       }
       const upstream = up.get(id) ?? [];
       for (const [from, memo] of Object.entries(text.took)) {
@@ -330,17 +330,32 @@ function checkMedia(
 
 const KIND_WORDS: Record<MediaKind, string> = { image: '그림', pdf: 'PDF', video: '영상(mp4)' };
 
-/** 본문 마크다운. 그림은 크기를 미리 적고(늦게 떠도 안 덜컥거림) 보일 때만 받는다 */
+/**
+ * 본문 마크다운. 그림은 크기를 미리 적고(늦게 떠도 안 덜컥거림) 보일 때만 받는다.
+ * 그림만 있는 문단에서 그림을 한 줄에 띄어 쓰면(`![](a) ![](b)`) 같은 높이로 나란히 — 줄을 바꾸면 전처럼 위아래로
+ */
 function createMarkdown(sizes: ReadonlyMap<string, MediaInfo>) {
+  /** 나란히 문단 안 — 그림마다 가로세로 비를 적어 둔다 (CSS가 그 비로 너비를 나눠 높이가 같아짐) */
+  let inRow = false;
   return new Marked({
     gfm: true,
     renderer: {
+      paragraph({ tokens }) {
+        const blank = (t: Token) => t.type === 'text' && !t.raw.trim() && !t.raw.includes('\n');
+        const row = tokens.filter((t) => !blank(t));
+        if (row.length < 2 || !row.every((t) => t.type === 'image')) return false;
+        inRow = true;
+        const html = this.parser.parseInline(tokens);
+        inRow = false;
+        return `<p class="img-row">${html}</p>\n`;
+      },
       image({ href, title, text, tokens }) {
         const alt = tokens ? this.parser.parseInline(tokens, this.parser.textRenderer) : text;
         const info = sizes.get(href);
         const size = info?.width && info.height ? ` width="${info.width}" height="${info.height}"` : '';
+        const ratio = inRow && info?.width && info.height ? ` style="--ratio:${+(info.width / info.height).toFixed(4)}"` : '';
         const tip = title ? ` title="${escapeAttr(title)}"` : '';
-        return `<img src="${escapeAttr(safeUri(href))}" alt="${escapeAttr(alt)}"${tip}${size} loading="lazy" decoding="async">`;
+        return `<img src="${escapeAttr(safeUri(href))}" alt="${escapeAttr(alt)}"${tip}${size}${ratio} loading="lazy" decoding="async">`;
       },
     },
   });

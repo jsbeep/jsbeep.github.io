@@ -95,7 +95,7 @@ export function FollowTip({ x, y, card, children }: { x: number; y: number; card
       role="tooltip"
       className={`pointer-events-none fixed top-0 left-0 z-30 ${
         card
-          ? 'preview-in w-80 rounded-2xl border border-line bg-paper p-4 text-sm shadow-[0_16px_40px_-16px_rgb(0_0_0/0.3)]'
+          ? 'preview-in w-82 rounded-2xl border border-line bg-paper p-4 text-sm shadow-[0_16px_40px_-16px_rgb(0_0_0/0.3)]'
           : 'tip-in max-w-72 rounded-xl bg-ink px-3 py-2 text-paper shadow-lg'
       }`}
     >

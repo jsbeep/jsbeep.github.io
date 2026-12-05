@@ -6,6 +6,7 @@ import {
   LINK_KINDS,
   NODE_KINDS,
   hasFullView,
+  showsBody,
   type ContentModel,
   type Lang,
   type LinkKind,
@@ -271,9 +272,9 @@ export function NodePanel({ model, id, lang, onLang, update, onRemove, media, up
         ))}
         <Field
           label={
-            hasFullView(node)
+            showsBody(node)
               ? '본문 — 마크다운 (노션에서 복사해 붙여넣기 OK · 그림·PDF는 붙여넣기/끌어놓기)'
-              : '본문 — 크게 보기가 없는 노드라 화면에 안 보임'
+              : '본문 — 미완·구역 노드라 화면에 안 보임'
           }
           rows={18}
           mono

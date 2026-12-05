@@ -108,7 +108,7 @@ describe('build', () => {
     expect(warns).toMatch(/edge:goal→late 파생인데 상류가 끝난 뒤에/);
   });
 
-  it('인원·종류: 형식 오류, 안 적은 프로젝트는 한 줄 경고, 활동의 안 보이는 글은 경고', () => {
+  it('인원·종류: 형식 오류, 안 적은 프로젝트는 한 줄 경고, 미완의 안 보이는 글은 경고 (활동 글은 보임)', () => {
     const m = model([node('solo'), node('crowd'), node('bad'), node('lab'), node('todo')]);
     const set = (id: string, patch: Partial<GraphNode>) => Object.assign(m.graph.nodes.find((n) => n.id === id)!, patch);
     set('solo', { team: 1, stack: [' React ', ''] });
@@ -116,7 +116,8 @@ describe('build', () => {
     set('bad', { team: 1.5 });
     set('lab', { kind: 'activity' });
     set('todo', { unfinished: true });
-    m.texts.ko.lab = text('연구실', { context: 'AMI Lab.', body: '안 보이는 글' });
+    m.texts.ko.lab = text('연구실', { context: 'AMI Lab.', body: '보이는 글' });
+    m.texts.ko.todo = text('할 것', { body: '안 보이는 글' });
 
     const { site } = build(m);
     const get = (id: string) => site.nodes.find((n) => n.id === id)!;
@@ -130,7 +131,8 @@ describe('build', () => {
     expect(messages(m, 'error').join('\n')).toMatch(/node:bad 인원 "1.5"/);
     const warns = messages(m, 'warn');
     expect(warns).toContain('graph.json 인원 안 적음 (화면에 안 보임): todo');
-    expect(warns.join('\n')).toMatch(/text\/ko\/lab\.md 크게 보기가 없는 노드/);
+    expect(warns.join('\n')).toMatch(/text\/ko\/todo\.md 본문이 안 보이는 노드/);
+    expect(warns.join('\n')).not.toMatch(/text\/ko\/lab\.md/);
   });
 
   it('en 제목이 없으면 ko로 대신 + 한 줄로 묶어 경고', () => {
@@ -180,6 +182,16 @@ describe('build — 미디어', () => {
     expect(used).toEqual(['a/arch.webp', 'a/demo.mp4', 'a/slides.pdf']);
     expect(issues.filter((i) => i.level === 'error')).toEqual([]);
     expect(issues.map((i) => `${i.at} ${i.msg}`)).toContain('media/a 안 쓰는 파일 (배포에 안 들어감): spare.webp');
+  });
+
+  it('그림만 있는 문단에서 한 줄에 띄어 쓴 그림은 같은 높이로 나란히 — 줄을 바꾸면 전처럼', () => {
+    const m = model([node('a')]);
+    m.texts.ko.a = text('A', { body: '![가](arch.webp) ![나](spare.webp)\n\n![가](arch.webp)\n![나](spare.webp)\n\n글 ![가](arch.webp) ![나](spare.webp)' });
+    const html = build(m, media).site.nodes[0].text.ko.html;
+    expect(html.match(/<p class="img-row">/g)).toHaveLength(1);
+    expect(html).toContain('width="1600" height="900" style="--ratio:1.7778"');
+    expect(html).toContain('width="1" height="1" style="--ratio:1"');
+    expect(html.match(/--ratio/g)).toHaveLength(2);
   });
 
   it('없는 파일 · 종류가 틀린 파일은 오류, 설명 없는 그림 · 노드 없는 폴더는 경고', () => {
