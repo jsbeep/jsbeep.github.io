@@ -4,6 +4,7 @@ summary: 네이버 지도에서 지역 음식점 목록을 뽑아 하나씩 검�
 context: OverFood 데이터 수집용
 took:
   overfood: 추천에 쓸 음식점 데이터가 필요해서
+  paper-crawler: 크롤러 제작 경험
 ---
 
 ## 왜

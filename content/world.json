@@ -123,18 +123,21 @@
       }
     },
     {
-      "id": "2021-07",
-      "month": "2021-07",
+      "id": "2021-06",
+      "month": "2021-06",
+      "big": true,
       "text": {
         "ko": {
-          "field": "우주·기업",
-          "title": "베이조스·브랜슨 민간 우주관광 비행",
-          "why": "억만장자 우주 경쟁, 민간 우주관광 시대 개막"
+          "field": "AI",
+          "title": "GitHub Copilot 공개",
+          "why": "에디터 안에서 코드를 이어 써 주는 AI — 개발자 도구에 들어온 첫 대중적 AI",
+          "note": "기술 프리뷰, 2022년 6월 정식 출시"
         },
         "en": {
-          "field": "Space · Business",
-          "title": "Bezos and Branson fly to the edge of space",
-          "why": "The billionaire space race opens the era of space tourism"
+          "field": "AI",
+          "title": "GitHub Copilot launches",
+          "why": "AI that completes code inside the editor — the first mainstream AI in developer tools",
+          "note": "Technical preview; generally available June 2022"
         }
       }
     },
@@ -174,20 +177,93 @@
       }
     },
     {
-      "id": "2022-05",
-      "month": "2022-05",
+      "id": "2022-03",
+      "month": "2022-03",
       "text": {
         "ko": {
-          "field": "기업·금융",
-          "title": "테라·루나 폭락",
-          "why": "약 400억 달러 증발, 크립토 겨울의 시작",
-          "note": "한국 개발자 권도형 발 사태"
+          "field": "반도체",
+          "title": "엔비디아 H100 발표",
+          "why": "트랜스포머 학습에 맞춘 데이터센터 GPU — 이후 AI 붐을 떠받친 칩",
+          "note": "호퍼 아키텍처, 그해 하반기 출하"
         },
         "en": {
-          "field": "Business · Finance",
-          "title": "Terra–Luna collapse",
-          "why": "About $40B wiped out — the start of the crypto winter",
-          "note": "Founded by Korean developer Do Kwon"
+          "field": "Chips",
+          "title": "Nvidia announces the H100",
+          "why": "A data-center GPU built for training transformers — the chip that carried the AI boom",
+          "note": "Hopper architecture; shipped later that year"
+        }
+      }
+    },
+    {
+      "id": "2022-04",
+      "month": "2022-04",
+      "big": true,
+      "text": {
+        "ko": {
+          "field": "AI",
+          "title": "오픈AI DALL·E 2 공개",
+          "why": "글로 사실적인 그림을 그리는 AI — 생성 AI가 처음 대중에게 충격을 준 순간",
+          "note": "처음엔 대기 명단, 9월 누구나 사용"
+        },
+        "en": {
+          "field": "AI",
+          "title": "OpenAI unveils DALL·E 2",
+          "why": "AI that paints realistic images from text — the first time generative AI stunned the public",
+          "note": "Waitlist at first; open to everyone in September"
+        }
+      }
+    },
+    {
+      "id": "2022-07",
+      "month": "2022-07",
+      "big": true,
+      "text": {
+        "ko": {
+          "field": "AI",
+          "title": "미드저니 오픈 베타",
+          "why": "디스코드에서 누구나 쓰는 이미지 생성 — AI 그림이 SNS를 뒤덮기 시작"
+        },
+        "en": {
+          "field": "AI",
+          "title": "Midjourney opens its beta to everyone",
+          "why": "Image generation anyone could use on Discord — AI art began flooding social media"
+        }
+      }
+    },
+    {
+      "id": "2022-08",
+      "month": "2022-08",
+      "big": true,
+      "text": {
+        "ko": {
+          "field": "AI",
+          "title": "Stable Diffusion 공개",
+          "why": "누구나 내려받아 내 컴퓨터에서 돌리는 오픈 이미지 생성 모델 — 생성 AI의 오픈소스 폭발",
+          "note": "Stability AI"
+        },
+        "en": {
+          "field": "AI",
+          "title": "Stable Diffusion released",
+          "why": "An open image model anyone could download and run at home — the open-source explosion of generative AI",
+          "note": "Stability AI"
+        }
+      }
+    },
+    {
+      "id": "2022-09",
+      "month": "2022-09",
+      "text": {
+        "ko": {
+          "field": "AI·예술",
+          "title": "AI 그림이 미국 미술대회 1등",
+          "why": "미드저니로 만든 작품이 콜로라도 주 박람회 디지털 아트 부문 1위 — 'AI 그림도 예술인가' 논쟁",
+          "note": "작품 'Théâtre D'opéra Spatial'"
+        },
+        "en": {
+          "field": "AI · Art",
+          "title": "AI-generated art wins a US art contest",
+          "why": "A Midjourney piece took first in digital art at the Colorado State Fair — sparking the 'is AI art art?' debate",
+          "note": "The work: 'Théâtre D'opéra Spatial'"
         }
       }
     },
@@ -243,6 +319,25 @@
       }
     },
     {
+      "id": "2023-02",
+      "month": "2023-02",
+      "big": true,
+      "text": {
+        "ko": {
+          "field": "AI·기업",
+          "title": "구글 바드 발표",
+          "why": "ChatGPT에 맞선 구글의 첫 대답 — 시연 광고의 오답 하나로 알파벳 시총 약 1천억 달러 증발",
+          "note": "3월 미국·영국 출시, 2024년 2월 제미나이로 이름 바꿈"
+        },
+        "en": {
+          "field": "AI · Business",
+          "title": "Google announces Bard",
+          "why": "Google's first answer to ChatGPT — one wrong answer in the demo ad wiped about $100B off Alphabet",
+          "note": "Launched in the US and UK in March; renamed Gemini in February 2024"
+        }
+      }
+    },
+    {
       "id": "2023-03",
       "month": "2023-03",
       "big": true,
@@ -280,6 +375,79 @@
       }
     },
     {
+      "id": "2023-05-2",
+      "month": "2023-05",
+      "text": {
+        "ko": {
+          "field": "기술",
+          "title": "스택오버플로우 트래픽 급감 — 'ChatGPT의 희생양'",
+          "why": "개발자들이 질문을 AI에게 하기 시작 — 개발자 Q&A의 상징이 무너지기 시작",
+          "note": "10월 직원 28% 해고. 2025년 월 질문 수가 2009년 수준, 2026년 1천 개 아래"
+        },
+        "en": {
+          "field": "Tech",
+          "title": "Stack Overflow traffic plunges — a 'ChatGPT casualty'",
+          "why": "Developers started asking AI instead — the symbol of developer Q&A begins to fall",
+          "note": "28% of staff laid off in October. Monthly questions hit 2009 levels in 2025 and fell below 1,000 in 2026"
+        }
+      }
+    },
+    {
+      "id": "2023-06",
+      "month": "2023-06",
+      "text": {
+        "ko": {
+          "field": "제품",
+          "title": "애플 비전 프로 발표",
+          "why": "애플의 첫 '공간 컴퓨터' — 3,499달러 헤드셋으로 XR 시장에 들어옴",
+          "note": "2024년 2월 미국 출시"
+        },
+        "en": {
+          "field": "Product",
+          "title": "Apple announces Vision Pro",
+          "why": "Apple's first 'spatial computer' — a $3,499 headset that brought it into XR",
+          "note": "Launched in the US in February 2024"
+        }
+      }
+    },
+    {
+      "id": "2023-07",
+      "month": "2023-07",
+      "big": true,
+      "text": {
+        "ko": {
+          "field": "AI",
+          "title": "메타 Llama 2 공개",
+          "why": "상업적으로 써도 되는 첫 대형 오픈 LLM — 오픈소스 AI 붐의 시작",
+          "note": "마이크로소프트와 함께 발표"
+        },
+        "en": {
+          "field": "AI",
+          "title": "Meta releases Llama 2",
+          "why": "The first large open LLM licensed for commercial use — the start of the open-source AI boom",
+          "note": "Announced together with Microsoft"
+        }
+      }
+    },
+    {
+      "id": "2023-10",
+      "month": "2023-10",
+      "text": {
+        "ko": {
+          "field": "AI·정치",
+          "title": "바이든 AI 행정명령",
+          "why": "미국 첫 포괄적 AI 규제 — 큰 모델은 안전 시험 결과를 정부에 보고하도록",
+          "note": "바로 다음 날 영국 블레츨리 파크 AI 안전 정상회의"
+        },
+        "en": {
+          "field": "AI · Policy",
+          "title": "Biden's executive order on AI",
+          "why": "The first comprehensive US AI rules — large models must report safety test results to the government",
+          "note": "The UK AI Safety Summit at Bletchley Park opened the next day"
+        }
+      }
+    },
+    {
       "id": "2023-11",
       "month": "2023-11",
       "text": {
@@ -294,6 +462,25 @@
           "title": "OpenAI's board fires Sam Altman — he returns 5 days later",
           "why": "The clash between AI safety and commercialization goes public",
           "note": "Same month: first CRISPR therapy approved"
+        }
+      }
+    },
+    {
+      "id": "2023-12",
+      "month": "2023-12",
+      "big": true,
+      "text": {
+        "ko": {
+          "field": "AI",
+          "title": "구글 제미나이 1.0 공개",
+          "why": "처음부터 글·이미지·소리를 함께 배운 구글의 첫 멀티모달 모델",
+          "note": "Ultra·Pro·Nano 세 크기로"
+        },
+        "en": {
+          "field": "AI",
+          "title": "Google releases Gemini 1.0",
+          "why": "Google's first natively multimodal model, trained on text, images and audio together",
+          "note": "In three sizes: Ultra, Pro and Nano"
         }
       }
     },
@@ -630,6 +817,24 @@
           "title": "OpenAI and Anthropic announce an AI slowdown on the same day",
           "why": "Anthropic delayed pretraining its next model by 6+ weeks; OpenAI proposed a cap on AI capability — the leaders hitting their own brakes",
           "note": "Grew out of Amodei's September 'pace the frontier' essay. Chinese experts rejected it the next day"
+        }
+      }
+    },
+    {
+      "id": "2026-12-2",
+      "month": "2026-12",
+      "text": {
+        "ko": {
+          "field": "보안",
+          "title": "'AI가 RSA를 깼다' 소문 → 미국 정부 '당장 위협 아냐' 공동 성명",
+          "why": "NSA·CISA·백악관 국가사이버국장실이 함께 진화 — AI가 암호까지 위협한다는 공포가 정부 성명으로 번짐",
+          "note": "11/30 Anthropic 격자 암호 논문(RSA와 무관)과 겹쳐 소문 확산. RSA-2048이 깨진 공개 증거는 없음"
+        },
+        "en": {
+          "field": "Security",
+          "title": "'AI broke RSA' rumor → US government says 'no immediate threat'",
+          "why": "NSA, CISA and the Office of the National Cyber Director responded together — fear of AI breaking encryption reached a government statement",
+          "note": "Spread alongside Anthropic's Nov 30 lattice-cryptography papers (unrelated to RSA). No public evidence RSA-2048 is broken"
         }
       }
     }

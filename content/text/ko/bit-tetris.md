@@ -2,7 +2,7 @@
 title: BIT TETRIS
 summary: 비트에 맞춰 떨어지는 블록을 쌓는 리듬 테트리스 게임
 context: Java 프로그래밍 심화
-role: 팀장
+role: 팀장 | 멀티스레드 구조 설계 및 구현 · 플레이 화면 연출 · 코드 병합
 took:
   patent-paper: 연구실에서 익힌 MySQL 사용법
   university: 2학년 2학기

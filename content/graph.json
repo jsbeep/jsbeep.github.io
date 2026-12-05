@@ -14,7 +14,8 @@
       "period": {
         "from": "2023-07",
         "to": "2023-12"
-      }
+      },
+      "lane": -5
     },
     {
       "id": "advanced-notion-export",
@@ -139,7 +140,7 @@
         "from": "2023-02",
         "to": "2023-02"
       },
-      "lane": -3,
+      "lane": -4,
       "links": {
         "slides": "https://app.notion.com/p/k-code/d5213009128b455f89a348335ae23214?source=copy_link"
       }
@@ -150,7 +151,7 @@
         "from": "2023-03",
         "to": "2023-06"
       },
-      "lane": 2,
+      "lane": 0,
       "team": 4,
       "stack": [
         "React",
@@ -158,9 +159,11 @@
       ],
       "links": {
         "repo": "https://github.com/jsbeep/2023_Flow_Planner_Service",
-        "slides": "slides.pdf",
-        "video": "demo.mp4"
-      }
+        "slides": "fps.pdf",
+        "video": "fps.mp4",
+        "devlog": "https://app.notion.com/p/k-code/FPS-Flow-Planner-Service-668cf497e8a34da0bd814a9251d73a08?source=copy_link"
+      },
+      "cover": "fps-title.webp"
     },
     {
       "id": "giphytokakao",
@@ -196,7 +199,8 @@
       "period": {
         "from": "2023-09",
         "to": "2023-11"
-      }
+      },
+      "lane": 0
     },
     {
       "id": "homesweethomepage",
@@ -260,11 +264,15 @@
       "stack": [
         "React Native",
         "TypeScript",
-        "토스 앱인토스"
+        "토스 앱인토스",
+        "Figma",
+        "Expo"
       ],
       "links": {
-        "repo": "https://github.com/jsb0315/its-timing"
-      }
+        "slides": "https://stock-timing.notion.site/",
+        "video": "itstiming-preview.mp4"
+      },
+      "cover": "itstiming-preview.mp4"
     },
     {
       "id": "json-explorer",
@@ -286,7 +294,7 @@
         "from": "2022-04",
         "to": "2022-05"
       },
-      "lane": -1,
+      "lane": -2,
       "stack": [
         "Python"
       ]
@@ -295,19 +303,30 @@
       "id": "llm-dictionary-expansion",
       "kind": "activity",
       "period": {
-        "from": "2024-05",
+        "from": "2023-11",
         "to": "2024-05"
       },
-      "lane": -4
+      "lane": -4,
+      "links": {
+        "paper": "https://www.dbpia.co.kr/journal/articleDetail?nodeId=NODE11825551"
+      }
     },
     {
       "id": "llm-patent-dictionary",
       "kind": "activity",
       "period": {
-        "from": "2023-11",
-        "to": "2023-11"
+        "from": "2023-02",
+        "to": "2023-10"
       },
-      "lane": -3
+      "lane": -3,
+      "stack": [
+        "Python",
+        "MySQL",
+        "linux"
+      ],
+      "links": {
+        "paper": "https://www.dbpia.co.kr/journal/articleDetail?nodeId=NODE11652103"
+      }
     },
     {
       "id": "lowcode-detection-paper",
@@ -316,7 +335,10 @@
         "from": "2023-11",
         "to": "2023-11"
       },
-      "lane": -1
+      "lane": -1,
+      "links": {
+        "paper": "https://www.dbpia.co.kr/journal/articleDetail?nodeId=NODE11651888"
+      }
     },
     {
       "id": "magic-conch",
@@ -367,6 +389,7 @@
         "from": "2025-01",
         "to": "2026-05"
       },
+      "lane": 4,
       "team": 1,
       "stack": [
         "React",
@@ -393,9 +416,14 @@
       "stack": [
         "React",
         "Express",
-        "OpenAI API",
-        "vis-network"
-      ]
+        "OpenAI API"
+      ],
+      "links": {
+        "slides": "patree.pdf",
+        "video": "patree.mp4",
+        "devlog": "https://app.notion.com/p/k-code/e0797076354d42e29735ef4bd1e82e42?source=copy_link"
+      },
+      "cover": "patree-preview.mp4"
     },
     {
       "id": "overfood",
@@ -403,6 +431,7 @@
         "from": "2022-09",
         "to": "2022-12"
       },
+      "lane": 1,
       "team": 2,
       "stack": [
         "Python",
@@ -429,7 +458,10 @@
       "team": 1,
       "stack": [
         "Python"
-      ]
+      ],
+      "links": {
+        "devlog": "https://app.notion.com/p/k-code/cd65b6a4178c43d4a86bf1eb49f7755d?source=copy_link"
+      }
     },
     {
       "id": "patent-paper",
@@ -438,10 +470,10 @@
         "from": "2022-06",
         "to": "2022-11"
       },
-      "lane": -2,
+      "lane": -1,
       "stack": [
-        "MySQL",
-        "Python"
+        "Python",
+        "MySQL"
       ],
       "links": {
         "paper": "https://www.dbpia.co.kr/journal/articleDetail?nodeId=NODE11184002"
@@ -455,11 +487,13 @@
       },
       "team": 1,
       "stack": [
-        "Python"
+        "Python",
+        "Selenium"
       ],
       "links": {
-        "video": "demo.mp4"
-      }
+        "video": "food-crwal.mp4"
+      },
+      "cover": "food-crwal.mp4"
     },
     {
       "id": "rnd-workflow",
@@ -630,10 +664,6 @@
       "to": "andwae-inom"
     },
     {
-      "from": "patent-paper",
-      "to": "bit-tetris"
-    },
-    {
       "from": "university",
       "to": "bit-tetris"
     },
@@ -797,6 +827,10 @@
       "from": "overfood",
       "to": "place-crawler",
       "kind": "spawn"
+    },
+    {
+      "from": "paper-crawler",
+      "to": "place-crawler"
     },
     {
       "from": "university",

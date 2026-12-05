@@ -2,9 +2,9 @@
 title: OverFood
 summary: 지금 당기는 음식의 "느낌"과 비슷한 음식을 추천해 주는 웹 서비스
 context: DB 프로젝트 · 웹 프로그래밍
-role: 팀장 · 공공데이터 정제 및 라벨링 · 음식 데이터 크롤링 · DB 설계 · 프로시저/뷰/함수 제작 · 추천 알고리즘 구현
+role: 팀장 | 공공데이터 정제 및 라벨링 · 음식 데이터 크롤링 · DB 설계 · 프로시저/뷰/함수 제작 · 추천 알고리즘 구현
 took:
-  patent-paper: 연구하면서 DB 활용 강해짐
+  patent-paper: 연구실에서 익힌 MySQL 사용법
   place-crawler: 음식점 데이터 약 1000곳
   university: 2학년 2학기
 ---
