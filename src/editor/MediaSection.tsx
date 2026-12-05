@@ -10,6 +10,8 @@ type Props = {
   /** 본문·링크가 이 파일을 가리키나 (아니면 배포에 안 들어감) */
   used(name: string): boolean;
   upload(file: File, replace?: string): Promise<string | null>;
+  /** 지우기 — '안 씀' 파일에만 버튼이 있다 (서버도 저장된 글이 쓰면 거절) */
+  remove(name: string): Promise<boolean>;
   /** 본문 끝에 `![](이름)` · `[이름](이름)` */
   insert(name: string): void;
   /** 대표 미디어 (지도 미리보기 카드 맨 위) — 그림·영상 하나 */
@@ -19,8 +21,8 @@ type Props = {
 
 const ACCEPT = 'image/png,image/jpeg,image/webp,image/gif,application/pdf,video/*';
 
-/** 노드의 미디어 (content/media/<id>/) — 올리기 · 교체 · 본문에 넣기. 지우기는 파일을 직접 (에디터는 아무것도 지우지 않는다) */
-export function MediaSection({ id, files, used, upload, insert, cover, onCover }: Props) {
+/** 노드의 미디어 (content/media/<id>/) — 올리기 · 교체 · 본문에 넣기 · 지우기('안 씀' 파일만, 묻고 나서) */
+export function MediaSection({ id, files, used, upload, remove, insert, cover, onCover }: Props) {
   const add = useRef<HTMLInputElement>(null);
   const swap = useRef<HTMLInputElement>(null);
   const swapping = useRef<string | null>(null);
@@ -94,6 +96,17 @@ export function MediaSection({ id, files, used, upload, insert, cover, onCover }
                 >
                   교체
                 </button>
+                {!used(name) && (
+                  <button
+                    className="shrink-0 text-ink-soft hover:text-seal"
+                    title="안 쓰는 파일 지우기 — 되돌릴 수 없음"
+                    onClick={() => {
+                      if (window.confirm(`media/${id}/${name}을 지울까요?\n파일이 바로 지워져요 — 되돌리려면 git에서 (커밋한 적 있을 때만)`)) void remove(name);
+                    }}
+                  >
+                    지우기
+                  </button>
+                )}
               </li>
             );
           })}

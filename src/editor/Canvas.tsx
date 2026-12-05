@@ -236,10 +236,10 @@ function ChipView({ data, selected }: NodeProps<Node<ChipData, 'chip'>>) {
 function Polished() {
   return (
     <>
-      <span aria-hidden className="pointer-events-none absolute -inset-[6px] rounded-full bg-emerald-400/25 ring-[3px] ring-emerald-500" />
+      <span aria-hidden className="pointer-events-none absolute -inset-[6px] rounded-full bg-emerald-400/25 ring-[3px] ring-emerald-500 dark:bg-emerald-400/15" />
       <span
         title="손 다 봄"
-        className="absolute -top-3 -right-3 z-10 grid size-6 place-items-center rounded-full bg-emerald-500 text-sm leading-none font-bold text-white shadow"
+        className="absolute -top-3 -right-3 z-10 grid size-6 place-items-center rounded-full bg-emerald-500 text-sm leading-none font-bold text-white shadow dark:bg-emerald-600"
       >
         ✓
       </span>
@@ -257,7 +257,7 @@ function TagView({ data, selected }: NodeProps<Node<TagData, 'tag'>>) {
       }`}
     >
       <Handle type="target" position={Position.Left} />
-      {data.polished && <span className="mr-1 text-emerald-600">✓</span>}
+      {data.polished && <span className="mr-1 text-emerald-600 dark:text-emerald-400">✓</span>}
       {data.title}
       <Handle type="source" position={Position.Right} />
     </div>

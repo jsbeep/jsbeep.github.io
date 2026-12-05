@@ -12,6 +12,7 @@ const iconOf = new Map(
 /**
  * 기술 아이콘 — 글자색 하나로 (12-04 A안). 아이콘이 없는 기술은 첫 글자 칸.
  * 감싼 것에 `group/stack`을 주면 그 위에 올렸을 때만 브랜드 색 (12-04 다듬기)
+ * 어두운 테마에선 브랜드 색을 밝기 0.72 밑으로 안 내린다 — 검정 로고(Express · Vercel …)가 바탕에 묻히지 않게
  * 읽어 주는 이름은 옆 글자나 버튼이 맡는다 (aria-hidden)
  */
 export function StackIcon({ name, size = 24 }: { name: string; size?: number }) {
@@ -34,7 +35,7 @@ export function StackIcon({ name, size = 24 }: { name: string; size?: number }) 
   return (
     <span
       aria-hidden
-      className="block shrink-0 transition-colors group-hover/stack:text-(--brand) [&>svg]:size-full"
+      className="block shrink-0 transition-colors group-hover/stack:text-(--brand) dark:group-hover/stack:text-[oklch(from_var(--brand)_max(l,0.72)_c_h)] [&>svg]:size-full"
       style={{ ...box, '--brand': color } as CSSProperties}
       dangerouslySetInnerHTML={{ __html: svg }}
     />

@@ -12,11 +12,11 @@ import path from 'node:path';
 import type { Logger, Plugin } from 'vite';
 import { toAddress } from '../src/core/address.ts';
 import { build } from '../src/core/build.ts';
-import { CONTENT_API, MEDIA_API, type ApiError, type LoadResult, type MediaSaveResult, type SaveRequest } from '../src/core/content-api.ts';
+import { CONTENT_API, MEDIA_API, type ApiError, type LoadResult, type MediaDeleteResult, type MediaSaveResult, type SaveRequest } from '../src/core/content-api.ts';
 import type { MediaIndex } from '../src/core/media.ts';
 import { DEFAULT_LANG, LANGS, SITE_NAME, hasFullView, type Issue, type Lang } from '../src/core/model.ts';
 import type { Site } from '../src/core/site.ts';
-import { MediaError, copyMedia, readMedia, saveMedia, serveMedia } from './media.ts';
+import { MediaError, copyMedia, deleteMedia, readMedia, saveMedia, serveMedia } from './media.ts';
 import { readContent, writeContent } from './store.ts';
 
 const VIRTUAL_ID = 'virtual:site';
@@ -125,7 +125,7 @@ async function handleApi(dir: string, req: IncomingMessage, res: ServerResponse)
   }
 }
 
-/** `${MEDIA_API}/<id>/<파일>` — GET 보내기 · POST 새로 올리기 · PUT 교체 */
+/** `${MEDIA_API}/<id>/<파일>` — GET 보내기 · POST 새로 올리기 · PUT 교체 · DELETE 지우기 (안 쓰는 파일만) */
 async function handleMedia(dir: string, req: IncomingMessage, res: ServerResponse) {
   const fail = (status: number, message: string) => sendJson(res, status, { message } satisfies ApiError);
   try {
@@ -133,8 +133,13 @@ async function handleMedia(dir: string, req: IncomingMessage, res: ServerRespons
     if (parts.length !== 2) return fail(404, '주소는 <id>/<파일>');
     const [id, name] = parts;
     if (req.method === 'GET' || req.method === 'HEAD') return await serveMedia(dir, id, name, req, res);
-    if (req.method !== 'POST' && req.method !== 'PUT') return fail(405, 'GET·POST·PUT만');
+    if (req.method !== 'POST' && req.method !== 'PUT' && req.method !== 'DELETE') return fail(405, 'GET·POST·PUT·DELETE만');
     if (!sameOrigin(req)) return fail(403, '같은 출처에서만 쓸 수 있음');
+
+    if (req.method === 'DELETE') {
+      await deleteMedia(dir, id, name); // 저장된 글이 쓰는 파일이면 409
+      return sendJson(res, 200, { media: (await readMedia(dir)).media } satisfies MediaDeleteResult);
+    }
 
     const declaredBytes = Number(req.headers['content-length']) || undefined;
     const saved = await saveMedia(dir, id, name, req, { replace: req.method === 'PUT', declaredBytes });

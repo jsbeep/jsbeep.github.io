@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { CONTENT_API, MEDIA_API, type ApiError, type LoadResult, type MediaSaveResult, type SaveResult } from '../core/content-api';
+import { CONTENT_API, MEDIA_API, type ApiError, type LoadResult, type MediaDeleteResult, type MediaSaveResult, type SaveResult } from '../core/content-api';
 import { mediaExt, mediaKind } from '../core/media';
 import type { ContentModel } from '../core/model';
 import { kb, prepareUpload } from './media';
@@ -90,5 +90,21 @@ export function useContentFile() {
     }
   }, []);
 
-  return { state, update, save, reload, uploadMedia };
+  /** 미디어 지우기 — 바로 지워지고 되돌릴 수 없다. 저장된 글이 쓰는 파일이면 서버가 거절 (이유는 note에) */
+  const deleteMedia = useCallback(async (id: string, name: string): Promise<boolean> => {
+    try {
+      const res = await fetch(`${MEDIA_API}/${id}/${name}`, { method: 'DELETE' });
+      const body = (await res.json()) as MediaDeleteResult | ApiError;
+      if (!res.ok) throw new Error((body as ApiError).message);
+      const { media } = body as MediaDeleteResult;
+      setState((s) => (s.phase === 'ready' ? { ...s, media, note: `지움 — media/${id}/${name}` } : s));
+      return true;
+    } catch (e) {
+      const note = `못 지움 (${name}): ${e instanceof Error ? e.message : String(e)}`;
+      setState((s) => (s.phase === 'ready' ? { ...s, note } : s));
+      return false;
+    }
+  }, []);
+
+  return { state, update, save, reload, uploadMedia, deleteMedia };
 }

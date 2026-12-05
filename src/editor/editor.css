@@ -7,6 +7,11 @@
   --xy-handle-border-color-default: var(--color-paper);
   --xy-connectionline-stroke-default: var(--color-ink);
   --xy-controls-button-background-color-default: var(--color-paper);
+  --xy-controls-button-background-color-hover-default: var(--color-surface);
+  --xy-controls-button-color-default: var(--color-ink-soft);
+  --xy-controls-button-color-hover-default: var(--color-ink);
+  --xy-controls-button-border-color-default: var(--color-line);
+  --xy-attribution-background-color-default: color-mix(in srgb, var(--color-paper) 50%, transparent);
 }
 
 /* 체크박스 · 라디오: 브라우저 파랑 대신 먹색 */

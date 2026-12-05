@@ -2,7 +2,7 @@
 
 import { spawn } from 'node:child_process';
 import { createReadStream, createWriteStream, type Dirent } from 'node:fs';
-import { copyFile, mkdir, mkdtemp, readFile, readdir, rename, rm, stat } from 'node:fs/promises';
+import { copyFile, mkdir, mkdtemp, readFile, readdir, rename, rm, rmdir, stat, unlink } from 'node:fs/promises';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -21,7 +21,9 @@ import {
   type MediaIndex,
   type MediaInfo,
 } from '../src/core/media.ts';
+import { build } from '../src/core/build.ts';
 import { ID_PATTERN, type Issue } from '../src/core/model.ts';
+import { readContent } from './store.ts';
 
 export const MEDIA_DIR = 'media';
 
@@ -114,6 +116,28 @@ export async function saveMedia(
   } finally {
     await rm(tmp, { recursive: true, force: true });
   }
+}
+
+/**
+ * content/media/<id>/<name> 지우기 — 안 쓰는 파일만.
+ * 에디터는 지금(저장 전) 글로 '안 씀'을 보고, 여기선 디스크에 저장된 글(본문·링크·대표)로 한 번 더 본다 → 둘 다 안 써야 지워진다.
+ * 폴더가 비면 폴더도 (빈 폴더가 '그래프에 없는 노드의 폴더' 경고로 남지 않게)
+ */
+export async function deleteMedia(dir: string, id: string, name: string) {
+  checkTarget(id, name);
+  const { model } = await readContent(dir);
+  const { media } = await readMedia(dir);
+  if (build(model, { index: media, url: () => '' }).media.includes(`${id}/${name}`)) {
+    throw new MediaError(409, `저장된 글이 아직 ${name}을 써요 — 글에서 빼고 저장한 뒤 지우기`);
+  }
+  const folder = path.join(dir, MEDIA_DIR, id);
+  try {
+    await unlink(path.join(folder, name));
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code === 'ENOENT') throw new MediaError(404, `없는 파일: ${name}`);
+    throw e;
+  }
+  await rmdir(folder).catch(() => {}); // 안 비었으면 그대로
 }
 
 /** 개발 서버에서 파일 보내기. 영상 넘기기(seek)용 Range 요청까지 */

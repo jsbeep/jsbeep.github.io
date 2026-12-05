@@ -1,5 +1,8 @@
 @import 'tailwindcss';
 @import './tokens.css';
+
+/* dark: 유틸은 기기 설정이 아니라 data-theme을 따른다 — 안 켠 화면(배포)엔 dark:가 안 먹게 */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 @import './prose.css';
 
 html {

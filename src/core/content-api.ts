@@ -9,12 +9,16 @@ export const CONTENT_API = '/__content';
  *   GET   파일 (개발 중 화면·에디터가 보는 주소. 배포 빌드에선 <base>assets/media/<id>/<파일>)
  *   POST  새로 올리기 — 같은 이름이 있으면 -2를 붙인다 (내용까지 같으면 그 파일을 그대로 씀)
  *   PUT   있는 파일 교체 (확장자가 같아야)
+ *   DELETE 지우기 — 디스크의 content/가 쓰는 파일(본문·링크·대표)이면 409. 되돌릴 수 없다
  * 본문은 파일 그대로. 영상은 서버가 ffmpeg로 줄여서 mp4로 저장한다
  */
 export const MEDIA_API = '/__media';
 
 /** POST·PUT 응답 */
 export type MediaSaveResult = { name: string; media: MediaIndex };
+
+/** DELETE 응답 */
+export type MediaDeleteResult = { media: MediaIndex };
 
 /** GET */
 export type LoadResult = {

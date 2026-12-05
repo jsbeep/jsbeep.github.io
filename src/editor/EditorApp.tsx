@@ -1,6 +1,7 @@
 import '@xyflow/react/dist/style.css';
 import './editor.css';
 import { useEffect, useMemo, useState } from 'react';
+import { useApplyTheme, useTheme } from '../app/theme';
 import { build } from '../core/build';
 import { MEDIA_API } from '../core/content-api';
 import { DEFAULT_LANG, ID_PATTERN, RESERVED_IDS, SITE_NAME, type Lang } from '../core/model';
@@ -17,10 +18,11 @@ import { useContentFile, type Ready } from './useContentFile';
 
 /** 노드·緣 편집기 — 개발 서버 전용 (<base>/editor). 저장하면 content/에 파일로 */
 export default function EditorApp() {
-  const { state, update, save, reload, uploadMedia } = useContentFile();
+  useApplyTheme();
+  const { state, update, save, reload, uploadMedia, deleteMedia } = useContentFile();
   if (state.phase === 'loading') return <Message>불러오는 중…</Message>;
   if (state.phase === 'failed') return <Message>못 불러옴: {state.message}</Message>;
-  return <Workspace state={state} update={update} save={save} reload={reload} uploadMedia={uploadMedia} />;
+  return <Workspace state={state} update={update} save={save} reload={reload} uploadMedia={uploadMedia} deleteMedia={deleteMedia} />;
 }
 
 type WorkspaceProps = {
@@ -29,9 +31,10 @@ type WorkspaceProps = {
   save(): Promise<void>;
   reload(): Promise<void>;
   uploadMedia(id: string, file: File, replace?: string): Promise<string | null>;
+  deleteMedia(id: string, name: string): Promise<boolean>;
 };
 
-function Workspace({ state, update, save, reload, uploadMedia }: WorkspaceProps) {
+function Workspace({ state, update, save, reload, uploadMedia, deleteMedia }: WorkspaceProps) {
   const { model, saved, problems, readable, note, media } = state;
   const dirty = model !== saved;
   const [rawSelection, setSelection] = useState<Selection>(null);
@@ -108,12 +111,13 @@ function Workspace({ state, update, save, reload, uploadMedia }: WorkspaceProps)
         <button className="ml-3 shrink-0 text-xs text-ink-soft hover:text-ink" onClick={() => setSelection(null)}>
           오류 <b className={errorCount ? 'text-seal' : ''}>{errorCount}</b> · 경고 {issues.length - errorCount}
         </button>
+        <ThemeToggle />
         <a href={import.meta.env.BASE_URL} target="_blank" rel="noreferrer" className="shrink-0 text-xs font-medium text-ink-soft hover:text-ink">
           사이트 ↗
         </a>
       </header>
 
-      <div className="grid min-h-0 grid-cols-[1fr_minmax(320px,420px)]">
+      <div className="grid min-h-0 grid-cols-[1fr_minmax(320px,620px)]">
         <Canvas model={model} site={built.site} selection={selection} onSelect={setSelection} update={update} polished={polished} />
         <aside className="min-h-0 overflow-y-auto border-l border-line bg-paper">
           {selection?.kind === 'node' ? (
@@ -126,6 +130,7 @@ function Workspace({ state, update, save, reload, uploadMedia }: WorkspaceProps)
               onRemove={() => update((m) => removeNode(m, selection.id))}
               media={media}
               upload={uploadMedia}
+              removeMedia={deleteMedia}
               polished={polished.has(selection.id)}
               onPolished={(on) => setPolished(selection.id, on)}
             />
@@ -143,5 +148,33 @@ function Workspace({ state, update, save, reload, uploadMedia }: WorkspaceProps)
         </aside>
       </div>
     </div>
+  );
+}
+
+/** 밝게 ↔ 어둡게 (src/app/theme.ts) — 처음엔 기기 설정. 옆 Button들과 같은 높이의 네모 칸 */
+function ThemeToggle() {
+  const [theme, setTheme] = useTheme();
+  const next = theme === 'dark' ? 'light' : 'dark';
+  const label = next === 'dark' ? '어둡게' : '밝게';
+  return (
+    <button
+      className="grid size-8 shrink-0 place-items-center rounded-lg border border-line bg-paper text-ink-soft transition-colors hover:border-ink-faint hover:bg-surface hover:text-ink"
+      onClick={() => setTheme(next)}
+      title={label}
+      aria-label={label}
+    >
+      <svg aria-hidden viewBox="0 0 24 24" className="size-[18px]" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+        {theme === 'dark' ? (
+          // 해 — 누르면 밝게
+          <>
+            <circle cx={12} cy={12} r={4} />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+          </>
+        ) : (
+          // 달 — 누르면 어둡게
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+        )}
+      </svg>
+    </button>
   );
 }

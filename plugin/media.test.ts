@@ -4,7 +4,9 @@ import path from 'node:path';
 import { Readable } from 'node:stream';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { MEDIA_LIMITS } from '../src/core/media.ts';
-import { MediaError, copyMedia, readMedia, saveMedia } from './media.ts';
+import { emptyTexts } from '../src/core/model.ts';
+import { MediaError, copyMedia, deleteMedia, readMedia, saveMedia } from './media.ts';
+import { writeContent } from './store.ts';
 
 let dir: string;
 beforeEach(async () => {
@@ -68,6 +70,32 @@ describe('content/media/', () => {
     const { media, problems } = await readMedia(dir);
     expect(media).toEqual({});
     expect(problems.map((p) => p.at).sort()).toEqual(['media/Bad', 'media/a/Image 1.PNG']);
+  });
+
+  it('지우기: 저장된 글이 쓰는 파일(대표·링크·본문)은 409, 아무것도 안 지움', async () => {
+    const texts = emptyTexts();
+    texts.ko.a = { title: 'A', summary: '', context: '', role: '', took: {}, body: '![구조](arch.webp)' };
+    const node = { id: 'a', period: { from: '2026-01' }, cover: 'cover.webp', links: { slides: 'slides.pdf' } };
+    await writeContent(dir, { graph: { nodes: [node], edges: [] }, texts });
+    for (const name of ['arch.webp', 'cover.webp']) await save('a', name, WEBP);
+    await save('a', 'slides.pdf', PDF);
+    await save('a', 'spare.pdf', PDF);
+    for (const name of ['arch.webp', 'cover.webp', 'slides.pdf']) {
+      expect((await rejection(deleteMedia(dir, 'a', name))).status).toBe(409);
+    }
+    await deleteMedia(dir, 'a', 'spare.pdf');
+    expect((await readdir(path.join(dir, 'media/a'))).sort()).toEqual(['arch.webp', 'cover.webp', 'slides.pdf']);
+  });
+
+  it('지우기: 그 파일만 지우고, 폴더가 비면 폴더도. 없는 파일 · 규칙 밖 이름은 거부', async () => {
+    await save('a', 'arch.webp', WEBP);
+    await save('a', 'slides.pdf', PDF);
+    await deleteMedia(dir, 'a', 'slides.pdf');
+    expect(await readdir(path.join(dir, 'media/a'))).toEqual(['arch.webp']);
+    expect((await rejection(deleteMedia(dir, 'a', 'slides.pdf'))).status).toBe(404);
+    expect((await rejection(deleteMedia(dir, 'a', '../x.pdf'))).status).toBe(400);
+    await deleteMedia(dir, 'a', 'arch.webp');
+    expect(await readdir(path.join(dir, 'media'))).toEqual([]);
   });
 
   it('배포 빌드는 쓰는 파일만 assets/media/로', async () => {

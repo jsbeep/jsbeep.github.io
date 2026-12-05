@@ -47,12 +47,13 @@ type Props = {
   onRemove(): void;
   media: MediaIndex;
   upload(id: string, file: File, replace?: string): Promise<string | null>;
+  removeMedia(id: string, name: string): Promise<boolean>;
   /** 임시: 손 다 봄 (usePolished) */
   polished: boolean;
   onPolished(on: boolean): void;
 };
 
-export function NodePanel({ model, id, lang, onLang, update, onRemove, media, upload, polished, onPolished }: Props) {
+export function NodePanel({ model, id, lang, onLang, update, onRemove, media, upload, removeMedia, polished, onPolished }: Props) {
   const node = model.graph.nodes.find((n) => n.id === id);
   if (!node) return null;
 
@@ -97,7 +98,7 @@ export function NodePanel({ model, id, lang, onLang, update, onRemove, media, up
         {/* 임시 (12-05): 하나씩 다듬으며 어디까지 했나 — docs/polished.json에 저장 */}
         <label
           className={`mb-3 flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium transition-colors ${
-            polished ? 'border-emerald-500 bg-emerald-50 text-emerald-800' : 'border-line text-ink-soft hover:border-ink-faint'
+            polished ? 'border-emerald-500 bg-emerald-50 text-emerald-800 dark:border-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-300' : 'border-line text-ink-soft hover:border-ink-faint'
           }`}
         >
           <input type="checkbox" className="size-4 accent-emerald-600!" checked={polished} onChange={(e) => onPolished(e.target.checked)} />
@@ -229,6 +230,7 @@ export function NodePanel({ model, id, lang, onLang, update, onRemove, media, up
         files={files}
         used={used}
         upload={(file, replace) => upload(id, file, replace)}
+        remove={(name) => removeMedia(id, name)}
         insert={(name) => insertAt(`${snippet(name)}\n`)}
         cover={node.cover}
         onCover={(cover) => update((m) => patchNode(m, id, { cover }))}

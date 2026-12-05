@@ -23,3 +23,29 @@
   --font-sans: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, 'Noto Sans KR', sans-serif;
   --font-serif: 'Noto Serif KR', 'Nanum Myeongjo', serif; /* 에디터에 남은 곳만 */
 }
+
+/*
+ * 다크 (12-05) — <html data-theme="dark">일 때 위 값을 갈아끼운다. 켜는 쪽은 src/app/theme.ts.
+ * 지금은 에디터만 켠다. 배포 화면에 들이려면 App에서 useApplyTheme()만 부르면 된다 (기술 아이콘 브랜드 색은 그때 다시 볼 것)
+ * 이름은 그대로 두고 값만 바꾼다 — paper = 바탕, ink = 글자. 그래서 대표작(bg-ink) 칩은 밝은 칩이 된다
+ */
+[data-theme='dark'] {
+  color-scheme: dark; /* 브라우저가 그리는 것(스크롤 막대 · 기본 입력칸 · 날짜 고르기)도 어둡게 */
+
+  --color-paper: #18181b;
+  --color-ink: #ececee;
+  --color-ink-soft: #b4b4bb;
+  --color-ink-mute: #98989f; /* 바탕 6.2:1 · 안쪽 구역 땅 4.8:1 (밝을 때와 같은 기준) */
+  --color-ink-faint: #5a5a62; /* 장식·테두리용 */
+  --color-line: #303036;
+  --color-surface: #232327;
+  --color-surface-deep: #2c2c31;
+
+  /* 어두운 바탕에선 더 어두운 옆면이 안 보여서 한 톤 밝게 = 모서리 */
+  --color-chip-side: #3f3f46;
+  --color-chip-side-dark: #a1a1aa; /* 밝은 대표작 칩의 옆면 */
+
+  --color-seal: #e67b67;
+  --color-indigo: #8aa6cc;
+  --color-moss: #a3b183;
+}
