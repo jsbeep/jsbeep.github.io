@@ -329,7 +329,8 @@
         "repo": "https://github.com/A-Magic-Conch/MagicConch_Android",
         "slides": "slides.pdf",
         "video": "demo.mp4"
-      }
+      },
+      "cover": "architecture-1.webp"
     },
     {
       "id": "mongolive",
@@ -778,6 +779,10 @@
       "to": "rnd-workflow"
     },
     {
+      "from": "typechnologia",
+      "to": "rotary-dial"
+    },
+    {
       "from": "ami-lab",
       "to": "season-workshop"
     },
@@ -808,6 +813,10 @@
     {
       "from": "university",
       "to": "tutoring-2"
+    },
+    {
+      "from": "homesweethomepage",
+      "to": "typechnologia"
     },
     {
       "from": "dumpster",

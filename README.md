@@ -13,7 +13,8 @@ pnpm test && pnpm typecheck
 ### 다른 기기(Tailscale)에서 열기
 
 `.env.local`(git에 안 올라감)에 `DEV_TAILSCALE=1`을 적으면 개발 서버가 모든 네트워크에서 듣되, **이 기기와 Tailscale 주소만** 들인다 (에디터가 파일을 쓰니까 나머지는 403).
-다른 기기에서는 `http://<이 기기의 Tailscale IP>:5173/untitled/` (`tailscale ip -4`).
+다른 기기에서는 `http://<이 기기 이름>:5173/untitled/` (MagicDNS) 또는 `http://<이 기기의 Tailscale IP>:5173/untitled/` (`tailscale ip -4`).
+허용하는 호스트 이름은 이 기기 이름과 `*.ts.net` (`vite.config.ts`).
 
 ## 어디에 쓰나
 
