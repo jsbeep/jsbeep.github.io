@@ -5,6 +5,7 @@ context: 연구 시각화 개인 프로젝트
 role: 클라이언트·서버·GPT 프롬프트 설계부터 배포까지 직접 구현
 took:
   flow-planner: React, 그래프 구조 구현 경험
+  llm-patent-dictionary: GPT로 특허 문서에서 개체를 뽑는 프롬프트 설계
   patent-paper: 특허 문헌 대규모 데이터를 수집·분석해 본 경험
 ---
 

@@ -1,6 +1,8 @@
 ---
 title: Giphy To Kakao
-summary: GIPHY에서 GIF를 검색하고, 탭 한 번으로 카카오톡에 공유하는 웹 앱
+summary: GIPHY 제공 GIF를 카카오톡에 간편하게 공유하는 웹 앱
+took:
+  its-timing: 서비스 실제 배포 경험
 ---
 
 ## 왜

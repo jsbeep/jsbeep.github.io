@@ -1,10 +1,11 @@
 ---
 title: 디지털정보관 스터디룸 관리 KIOSK
 summary: 학과 스터디룸 예약부터 열쇠 수령·반납까지 처리하는 무인 대여 키오스크
-context: 4학년 2학기 캡스톤디자인
+context: 캡스톤디자인
 role: 부팀장 — 웹 클라이언트·Node.js 서버·Python 브리지·아두이노 제어까지, 웹에서 하드웨어로 이어지는 전 구간
 took:
   andwae-inom: React·MUI·Firestore 웹 + 라즈베리파이 Python ↔ 아두이노 시리얼 구조
+  university: 4학년 2학기
 ---
 
 ## 왜

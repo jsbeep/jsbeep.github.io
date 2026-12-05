@@ -1,7 +1,9 @@
 ---
 title: 안돼이놈
 summary: 가진 부품만 고르면 GPT가 실습 주제와 코드를 만들고, 웹에서 내 아두이노에 업로드·검증까지 해주는 아두이노 실습 서비스
-context: 4학년 1학기 IoT기반 모바일DevOps 수업
+context: IoT기반 모바일 DevOps
+took:
+  university: 4학년 1학기
 ---
 
 ## 왜

@@ -78,6 +78,7 @@
     },
     {
       "id": "blog-explorer",
+      "unfinished": true,
       "period": {
         "from": "2026-07",
         "to": "2026-07"
@@ -103,7 +104,8 @@
         "Figma"
       ],
       "links": {
-        "repo": "https://github.com/jsbeep/Calcularm"
+        "repo": "https://github.com/jsbeep/Calcularm",
+        "devlog": "https://www.figma.com/design/mtkaJ0BEha4S8QJjV94zxI/Calcularm?node-id=0-1&t=r1DVM1vOYLhsrv6S-1"
       }
     },
     {
@@ -121,7 +123,7 @@
       },
       "team": 1,
       "links": {
-        "demo": "https://jsbeep.github.io/",
+        "service": "https://jsbeep.github.io/",
         "repo": "https://github.com/jsbeep/jsbeep.github.io"
       }
     },
@@ -175,12 +177,13 @@
       "featured": true,
       "stack": [
         "Vercel Serverless",
-        "Redis",
-        "GIPHY API",
-        "카카오톡 공유"
+        "React",
+        "TypeScript",
+        "Tailwind CSS",
+        "Claude Code"
       ],
       "links": {
-        "demo": "https://giphytokakao.vercel.app",
+        "service": "https://giphytokakao.vercel.app",
         "repo": "https://github.com/jsbeep/giphytokakao"
       }
     },
@@ -214,7 +217,8 @@
       "stack": [
         "React",
         "Figma",
-        "Tailwind CSS"
+        "Tailwind CSS",
+        "linux"
       ]
     },
     {
@@ -282,6 +286,9 @@
       },
       "lane": 1,
       "team": 1,
+      "stack": [
+        "Claude Code"
+      ],
       "links": {
         "demo": "https://jsbeep.github.io/Json-explorer/",
         "repo": "https://github.com/jsbeep/Json-explorer"
@@ -371,11 +378,15 @@
       "team": 1,
       "featured": true,
       "stack": [
-        "TypeScript",
         "React",
+        "TypeScript",
+        "Tailwind CSS",
         "Node.js",
         "Socket.IO",
-        "MongoDB"
+        "MongoDB",
+        "linux",
+        "Figma",
+        "Claude Code"
       ],
       "links": {
         "demo": "https://jsbeep.github.io/mongolive/",
@@ -399,7 +410,7 @@
         "Express",
         "Socket.IO",
         "MongoDB",
-        "Axios"
+        "linux"
       ],
       "links": {
         "repo": "https://github.com/jsb0315/Mongolive"
@@ -515,9 +526,11 @@
       "stack": [
         "React",
         "framer-motion",
-        "zustand"
+        "zustand",
+        "TypeScript"
       ],
       "links": {
+        "demo": "https://jsbeep.github.io/inthebenningging/#/rotary-dial",
         "repo": "https://github.com/jsbeep/inthebenningging"
       }
     },
@@ -634,7 +647,10 @@
       "period": {
         "from": "2026-12"
       },
-      "team": 1
+      "team": 1,
+      "links": {
+        "service": "http://jsbin:5173/untitled/editor"
+      }
     },
     {
       "id": "x-optimus",
@@ -760,10 +776,6 @@
       "to": "llm-patent-dictionary"
     },
     {
-      "from": "neutti-namu",
-      "to": "llm-patent-dictionary"
-    },
-    {
       "from": "ami-lab",
       "to": "lowcode-detection-paper"
     },
@@ -793,6 +805,10 @@
     },
     {
       "from": "flow-planner",
+      "to": "neutti-namu"
+    },
+    {
+      "from": "llm-patent-dictionary",
       "to": "neutti-namu"
     },
     {
