@@ -18,7 +18,8 @@ import { STACK_ICON_FILES } from '../app/stack-icons/names';
 import { MediaSection } from './MediaSection';
 import { StackInput } from './StackInput';
 import { stackPool } from './stackPick';
-import { patchNode, patchPeriod, patchText, setLane, setLink, setTook, type Update } from './ops';
+import { moveLink, patchNode, patchPeriod, patchText, setLane, setLink, setTook, type Update } from './ops';
+import { SiteLinkField } from './SiteLinkField';
 import { Button, Field, INPUT, LangTabs, MonthInput, Section } from './ui';
 
 const KIND_LABELS: Record<NodeKind, string> = {
@@ -27,7 +28,8 @@ const KIND_LABELS: Record<NodeKind, string> = {
   region: '구역 (학교·연구실처럼 품는 곳)',
 };
 const LINK_LABELS: Record<LinkKind, string> = {
-  demo: '데모',
+  service: '바로가기 — 실제로 쓰라고 배포한 곳',
+  demo: '데모 — 보여 주기용',
   repo: '코드',
   paper: '논문',
   slides: '발표 자료',
@@ -211,6 +213,18 @@ export function NodePanel({ model, id, lang, onLang, update, onRemove, media, up
 
       <Section title="링크">
         {LINK_KINDS.map((kind) => {
+          // 바로가기·데모는 보통 둘 중 하나라 한 칸에서 고른다. 둘 다 들어 있으면 칸 둘로
+          const bothSites = !!node.links?.service?.trim() && !!node.links?.demo?.trim();
+          if (!bothSites && kind === 'demo') return null;
+          if (!bothSites && kind === 'service')
+            return (
+              <SiteLinkField
+                key={`site-${id}`}
+                links={node.links}
+                onChange={(kind, url) => update((m) => setLink(m, id, kind, url))}
+                onMove={(from, to) => update((m) => moveLink(m, id, from, to))}
+              />
+            );
           const fileKind = kind in FILE_LINKS ? FILE_LINKS[kind as keyof typeof FILE_LINKS] : undefined;
           return (
             <Field

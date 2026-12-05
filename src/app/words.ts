@@ -7,7 +7,7 @@ const ko = {
   ongoing: '현재',
   expand: '크게 보기',
   close: '닫기',
-  links: { demo: '데모', repo: 'GitHub', paper: '논문', slides: '발표 자료', video: '영상', devlog: '작업기' },
+  links: { service: '바로가기', demo: '데모', repo: 'GitHub', paper: '논문', slides: '발표 자료', video: '영상', devlog: '작업기' },
   team: (n: number) => (n === 1 ? '개인' : `${n}인 팀`),
   /** 노드 종류 (미리보기·크게보기 맨 위, 범례) */
   kinds: { featured: '대표', project: '프로젝트', activity: '활동', unfinished: '미완', region: '구역' },
@@ -63,7 +63,7 @@ const en: Words = {
   ongoing: 'Present',
   expand: 'Expand',
   close: 'Close',
-  links: { demo: 'Demo', repo: 'GitHub', paper: 'Paper', slides: 'Slides', video: 'Video', devlog: 'Dev Log' },
+  links: { service: 'Live', demo: 'Demo', repo: 'GitHub', paper: 'Paper', slides: 'Slides', video: 'Video', devlog: 'Dev Log' },
   team: (n: number) => (n === 1 ? 'Solo' : `Team of ${n}`),
   kinds: { featured: 'Featured', project: 'Project', activity: 'Activity', unfinished: 'Unfinished', region: 'Place' },
   mapTitle: 'Map',

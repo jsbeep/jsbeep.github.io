@@ -24,7 +24,8 @@ export const RESERVED_IDS: readonly string[] = [...LANGS, 'editor', 'assets'];
 export const MONTH_PATTERN = /^\d{4}-(?:0[1-9]|1[0-2])$/;
 
 /** 화면에 이 순서로 보인다 */
-export const LINK_KINDS = ['demo', 'repo', 'paper', 'slides', 'video', 'devlog'] as const;
+/** 버튼 순서. service = 실제로 쓰라고 배포한 곳(바로가기), demo = 보여 주기용 — 에디터에선 한 칸에서 골라 넣는다 */
+export const LINK_KINDS = ['service', 'demo', 'repo', 'paper', 'slides', 'video', 'devlog'] as const;
 export type LinkKind = (typeof LINK_KINDS)[number];
 export type Links = Partial<Record<LinkKind, string>>;
 /**

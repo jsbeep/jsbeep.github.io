@@ -24,6 +24,8 @@ export function FeaturedCards({ nodes, lang, words, onOpen }: Props) {
       {nodes.map((n) => {
         const t = n.text[lang];
         const meta = [formatPeriod(n.period, words.ongoing), n.team && words.team(n.team)].filter(Boolean).join(' · ');
+        /** 카드 오른쪽 아래 링크 하나 — 바로가기가 있으면 그것, 없으면 데모 */
+        const site = n.links.service ? 'service' : n.links.demo ? 'demo' : undefined;
         return (
           <li
             key={n.id}
@@ -40,9 +42,9 @@ export function FeaturedCards({ nodes, lang, words, onOpen }: Props) {
             <StackTags stack={n.stack.slice(0, 3)} className="mt-3" />
             <p className="mt-auto flex items-center justify-between gap-2 pt-3 text-xs text-ink-faint">
               <span>{meta}</span>
-              {n.links.demo && (
-                <a href={n.links.demo} target="_blank" rel="noreferrer" className="relative z-10 font-medium text-ink hover:underline">
-                  {words.links.demo} ↗
+              {site && (
+                <a href={n.links[site]} target="_blank" rel="noreferrer" className="relative z-10 font-medium text-ink hover:underline">
+                  {words.links[site]} ↗
                 </a>
               )}
             </p>

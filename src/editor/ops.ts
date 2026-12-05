@@ -86,6 +86,10 @@ export const patchPeriod = (m: ContentModel, id: string, patch: Partial<Period>)
 export const setLink = (m: ContentModel, id: string, kind: LinkKind, url: string) =>
   mapNode(m, id, (n) => ({ ...n, links: { ...n.links, [kind]: url || undefined } }));
 
+/** 링크 종류만 바꾼다 (데모 ↔ 바로가기). 주소는 그대로 */
+export const moveLink = (m: ContentModel, id: string, from: LinkKind, to: LinkKind) =>
+  mapNode(m, id, (n) => ({ ...n, links: { ...n.links, [from]: undefined, [to]: n.links?.[from] } }));
+
 export function patchText(m: ContentModel, lang: Lang, id: string, patch: Partial<NodeText>): ContentModel {
   const current = m.texts[lang][id] ?? blankText();
   return { ...m, texts: { ...m.texts, [lang]: { ...m.texts[lang], [id]: { ...current, ...patch } } } };

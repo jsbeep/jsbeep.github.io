@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { emptyTexts, type ContentModel } from '../core/model';
-import { addNode, connect, removeNode, setEdgeKind, setTook } from './ops';
+import { addNode, connect, moveLink, removeNode, setEdgeKind, setLink, setTook } from './ops';
 
 const empty = (): ContentModel => ({ graph: { nodes: [], edges: [] }, texts: emptyTexts() });
 
@@ -13,6 +13,13 @@ describe('에디터 변경', () => {
     expect(m.graph.edges).toEqual([]);
     expect(m.texts.ko.a).toBeDefined();
     expect(addNode(m, 'a', '2026-05').texts.ko.a).toBe(m.texts.ko.a);
+  });
+
+  it('데모 ↔ 바로가기는 주소를 그대로 두고 종류만 옮긴다', () => {
+    let m = setLink(addNode(empty(), 'a', '2026-01'), 'a', 'demo', 'https://x.y');
+    m = moveLink(m, 'a', 'demo', 'service');
+    expect(m.graph.nodes[0].links).toEqual({ service: 'https://x.y', demo: undefined });
+    expect(JSON.parse(JSON.stringify(m.graph.nodes[0].links))).toEqual({ service: 'https://x.y' });
   });
 
   it('순환·중복 緣은 안 이어진다', () => {
