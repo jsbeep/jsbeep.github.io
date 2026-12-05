@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import { hostname } from 'node:os';
 import { defineConfig, loadEnv } from 'vite';
 import { contentPlugin } from './plugin/content.ts';
+import { polishedPlugin } from './plugin/polished.ts';
 import { tailnetOnly } from './plugin/tailnet.ts';
 
 export default defineConfig(({ mode }) => {
@@ -16,7 +17,7 @@ export default defineConfig(({ mode }) => {
   return {
     // GitHub Pages: jsbeep.github.io/untitled/ — 주소별 index.html 사본이 하위 경로에 깔리므로 상대경로가 아닌 절대 base
     base: '/untitled/',
-    plugins: [react(), tailwindcss(), contentPlugin(), tailnet && tailnetOnly()],
+    plugins: [react(), tailwindcss(), contentPlugin(), polishedPlugin(), tailnet && tailnetOnly()],
     server: open,
     preview: open,
   };

@@ -40,7 +40,7 @@ const ko = {
   /** 미리보기 아래 안내 */
   clickToOpen: '눌러서 크게 보기',
   /** 첫 화면 주력 기술 (대표 아래) */
-  stacks: { title: '주력 기술', used: (n: number) => `${n}곳`, recent: '최근', others: '그 밖에' },
+  stacks: { title: '주력 기술', used: (n: number) => `${n}건`, recent: '최근', others: '그 밖에' },
   toMap: '지도 보기',
   featuredLabel: '대표',
   resume: '이력서 PDF',

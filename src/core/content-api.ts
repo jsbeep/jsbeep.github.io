@@ -41,3 +41,6 @@ export type SaveResult = {
 };
 
 export type ApiError = { message: string };
+
+/** 임시: 에디터 '손 다 봄' id 목록 (docs/polished.json). GET 목록 · PUT 목록 통째로 */
+export const POLISHED_API = '/__polished';

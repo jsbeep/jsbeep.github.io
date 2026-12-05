@@ -94,7 +94,7 @@ export function NodePanel({ model, id, lang, onLang, update, onRemove, media, up
   return (
     <div className="space-y-6 p-4">
       <header>
-        {/* 임시 (12-05): 하나씩 다듬으며 어디까지 했나 — 이 브라우저에만 저장 */}
+        {/* 임시 (12-05): 하나씩 다듬으며 어디까지 했나 — docs/polished.json에 저장 */}
         <label
           className={`mb-3 flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium transition-colors ${
             polished ? 'border-emerald-500 bg-emerald-50 text-emerald-800' : 'border-line text-ink-soft hover:border-ink-faint'
@@ -102,7 +102,7 @@ export function NodePanel({ model, id, lang, onLang, update, onRemove, media, up
         >
           <input type="checkbox" className="size-4 accent-emerald-600!" checked={polished} onChange={(e) => onPolished(e.target.checked)} />
           손 다 봄
-          <span className="ml-auto text-xs font-normal text-ink-faint">임시 · 이 브라우저에만</span>
+          <span className="ml-auto text-xs font-normal text-ink-faint">임시 · docs/polished.json</span>
         </label>
         <h2 className="text-lg font-semibold">{titleOf(id)}</h2>
         <p className="text-xs text-ink-faint">

@@ -94,7 +94,7 @@ function Workspace({ state, update, save, reload, uploadMedia }: WorkspaceProps)
         <Button onClick={onReload}>다시 불러오기</Button>
         <span className="min-w-0 truncate text-xs text-ink-faint">{note}</span>
         {/* 임시 (12-05): 손 다 본 노드 — 캔버스에 초록 ✓ */}
-        <span className="ml-auto flex shrink-0 items-center gap-2 text-xs text-ink-soft" title="손 다 본 노드 (이 브라우저에만 저장)">
+        <span className="ml-auto flex shrink-0 items-center gap-2 text-xs text-ink-soft" title="손 다 본 노드 (docs/polished.json에 저장)">
           <span className="h-1.5 w-20 overflow-hidden rounded-full bg-surface-deep">
             <span
               className="block h-full rounded-full bg-emerald-500 transition-[width]"
