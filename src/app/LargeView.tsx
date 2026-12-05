@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef } from 'react';
 import { LINK_KINDS, hasFullView, type Lang } from '../core/model';
 import { formatPeriod } from '../core/month';
 import type { Site, SiteNode } from '../core/site';
+import { linkSite } from './linkSite';
 import { Scrollbar } from './Scrollbar';
 import { StackTags } from './StackTags';
 import type { Words } from './words';
@@ -101,19 +102,31 @@ export function LargeView({ node, site, byId, lang, words, onClose, onSelect }: 
         <StackTags stack={node.stack} className="mt-4" />
         {links.length > 0 && (
           <p className="mt-5 flex flex-wrap gap-2">
-            {links.map((k, i) => (
-              <a
-                key={k}
-                href={node.links[k]}
-                target="_blank"
-                rel="noreferrer"
-                className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${
-                  i === 0 ? 'bg-ink text-paper hover:bg-ink-soft' : 'border border-line text-ink hover:border-ink-faint'
-                }`}
-              >
-                {words.links[k]} ↗
-              </a>
-            ))}
+            {links.map((k, i) => {
+              // 목적지 로고 (노션 등) — 이름만으론 어디로 가는지 모를 때 (linkSite.ts)
+              const site = linkSite(node.links[k]!);
+              return (
+                <a
+                  key={k}
+                  href={node.links[k]}
+                  target="_blank"
+                  rel="noreferrer"
+                  title={site?.name}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${
+                    i === 0 ? 'bg-ink text-paper hover:bg-ink-soft' : 'border border-line text-ink hover:border-ink-faint'
+                  }`}
+                >
+                  {site && (
+                    // 우리 repo의 svg 파일 그대로 (바깥 입력 아님)
+                    <span aria-hidden className="block size-4 shrink-0 [&>svg]:size-full" dangerouslySetInnerHTML={{ __html: site.svg }} />
+                  )}
+                  <span>
+                    {words.links[k]}
+                    {site && <span className="sr-only"> ({site.name})</span>} ↗
+                  </span>
+                </a>
+              );
+            })}
           </p>
         )}
 

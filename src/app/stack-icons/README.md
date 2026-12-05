@@ -8,6 +8,7 @@
 - `toss.svg`: [Arcticons](https://github.com/Arcticons-Team/Arcticons) `toss` (CC BY-SA 4.0, Donnnno) — 선 아이콘. 여백을 자르고(viewBox) 선을 3.5로 굵혀 다른 아이콘과 무게를 맞춤. 이 파일은 같은 CC BY-SA 4.0.
   simple-icons · devicon엔 없고, 토스 공식 SVG(static.toss.im)는 심볼이 PNG를 감싼 것이라 단색으로 못 씀
 - 없음 → 첫 글자 칸: OpenAI API(simple-icons에서 빠짐) · WebSocket(공식 로고 없음) · vis-network · zustand(devicon 것은 57KB라 뺌)
+- `notion.svg`: 기술이 아니라 **링크 목적지** 로고 (크게보기 버튼 앞, `app/linkSite.ts`). `names.ts`엔 안 넣는다 — 넣으면 기술 칩 후보에 뜬다
 - 로고는 각 회사의 상표다. 그 기술을 썼다는 표시로만 쓴다.
 
 ## 새 기술 넣기
