@@ -25,10 +25,20 @@
       },
       "lane": -2,
       "team": 1,
+      "stack": [
+        "React",
+        "TypeScript",
+        "Tailwind CSS",
+        "Github-Actions",
+        "HTML",
+        "CSS",
+        "Claude Code"
+      ],
       "links": {
         "demo": "https://jsbeep.github.io/advanced-notion-export/",
         "repo": "https://github.com/jsbeep/advanced-notion-export"
-      }
+      },
+      "cover": "ane.webp"
     },
     {
       "id": "ami-lab",
@@ -47,14 +57,19 @@
       "team": 1,
       "stack": [
         "React",
+        "JavaScript",
         "Node.js",
         "WebSocket",
         "Arduino",
         "OpenAI API"
       ],
       "links": {
-        "repo": "https://github.com/jsbeep/2024_iot_project"
-      }
+        "repo": "https://github.com/jsbeep/2024_iot_project",
+        "slides": "andwae-inom.pdf",
+        "video": "andwae-inom.mp4",
+        "devlog": "https://k-code.notion.site/2024-IoT-Project-6b779f029ffb41e2aef880115140059e"
+      },
+      "cover": "andwae-inom-preview.mp4"
     },
     {
       "id": "bit-tetris",
@@ -85,6 +100,10 @@
       },
       "lane": -1,
       "team": 1,
+      "stack": [
+        "React",
+        "TypeScript"
+      ],
       "links": {
         "repo": "https://github.com/jsbeep/blog-explorer"
       }
@@ -122,6 +141,13 @@
         "from": "2026-11"
       },
       "team": 1,
+      "stack": [
+        "React",
+        "TypeScript",
+        "Tailwind CSS",
+        "Claude Code",
+        "Github-Actions"
+      ],
       "links": {
         "service": "https://jsbeep.github.io/",
         "repo": "https://github.com/jsbeep/jsbeep.github.io"
@@ -184,8 +210,10 @@
       ],
       "links": {
         "service": "https://giphytokakao.vercel.app",
-        "repo": "https://github.com/jsbeep/giphytokakao"
-      }
+        "repo": "https://github.com/jsbeep/giphytokakao",
+        "video": "giphytokakao.mp4"
+      },
+      "cover": "giphytokakao.mp4"
     },
     {
       "id": "group-study-2023-1",
@@ -287,7 +315,11 @@
       "lane": 1,
       "team": 1,
       "stack": [
-        "Claude Code"
+        "React",
+        "TypeScript",
+        "Tailwind CSS",
+        "Claude Code",
+        "Github-Actions"
       ],
       "links": {
         "demo": "https://jsbeep.github.io/Json-explorer/",
@@ -354,7 +386,6 @@
         "to": "2023-12"
       },
       "team": 3,
-      "featured": true,
       "stack": [
         "Python",
         "Flask",
@@ -364,10 +395,10 @@
       ],
       "links": {
         "repo": "https://github.com/A-Magic-Conch/MagicConch_Android",
-        "slides": "slides.pdf",
-        "video": "demo.mp4"
+        "slides": "magic.pdf",
+        "video": "magic.mp4"
       },
-      "cover": "architecture-1.webp"
+      "cover": "magic.mp4"
     },
     {
       "id": "mongolive",
@@ -525,9 +556,10 @@
       "team": 1,
       "stack": [
         "React",
+        "TypeScript",
         "framer-motion",
         "zustand",
-        "TypeScript"
+        "Github-Actions"
       ],
       "links": {
         "demo": "https://jsbeep.github.io/inthebenningging/#/rotary-dial",
@@ -550,19 +582,24 @@
       },
       "lane": 0,
       "team": 4,
+      "featured": true,
       "stack": [
         "React",
+        "JavaScript",
         "Firebase",
         "Node.js",
         "Python",
         "Arduino",
-        "AWS"
+        "AWS",
+        "WebSocket"
       ],
       "links": {
         "repo": "https://github.com/jsbeep/Capstone-24-_Kiosk_Proj",
-        "slides": "slides.pdf",
-        "video": "demo.mp4"
-      }
+        "slides": "study-room-kiosk.pdf",
+        "video": "study-room-kiosk.mp4",
+        "devlog": "https://app.notion.com/p/k-code/10a5d60d6f1080419044cf6148853a6d?source=copy_link"
+      },
+      "cover": "study-room-kiosk-preview.mp4"
     },
     {
       "id": "sw-supporters",
@@ -590,14 +627,22 @@
     },
     {
       "id": "tmi-graph",
+      "unfinished": true,
       "period": {
         "from": "2026-06",
         "to": "2026-06"
       },
       "lane": -3,
       "team": 1,
+      "stack": [
+        "React",
+        "TypeScript",
+        "Tailwind CSS",
+        "Vercel Serverless",
+        "Claude Code"
+      ],
       "links": {
-        "repo": "https://github.com/jsb0315/tmi-graph"
+        "demo": "https://tmi-graph.vercel.app/"
       }
     },
     {
@@ -648,6 +693,13 @@
         "from": "2026-12"
       },
       "team": 1,
+      "stack": [
+        "React",
+        "TypeScript",
+        "Tailwind CSS",
+        "Claude Code",
+        "Github-Actions"
+      ],
       "links": {
         "service": "http://jsbin:5173/untitled/editor"
       }

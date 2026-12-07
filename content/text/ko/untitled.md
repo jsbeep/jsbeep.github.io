@@ -1,8 +1,8 @@
 ---
 title: untitled
-summary: ""
+summary: "오늘할일: 탐색기 삼대장 영상찍기 | 스택 정리 | 대표프로젝트 크기 키우기 | 지금 메모리 600메가먹는데 빌드해보기 | 블로그 프론트 업데이트"
 took:
-  dumpster: 원본(md·frontmatter) → 빌더(검사·연결 해석) → graph.json → 정적 화면 구조, 개발 전용 작업대, 결정 기록
+  dumpster: 로그 정리 웹사이트 제작 경험
 ---
 
 ## 왜

@@ -4,7 +4,7 @@ summary: JSON·EJSON 문서를 열 단위로 파고들고, 참조를 따라 다�
 context: 개인 프로젝트 (2026.05–07) · MongoDB 실시간 대시보드 'MongoLive'의 프론트 선행 작업
 role: 1인 — 기획·데이터 모델 설계·프론트엔드 전체, AI(Gemini·Copilot·Claude Code) 프롬프트 설계와 생성 코드 검수
 took:
-  mongolive-legacy: Firestore 패널식 재귀 JSON 탐색 — 레거시 프론트를 다시 짓는 첫 단계
+  mongolive-legacy: Firestore 패널식 재귀 JSON 탐색, 레거시 프론트를 StandAlone
   rotary-dial: GitHub Pages 정적 배포
 ---
 
