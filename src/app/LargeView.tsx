@@ -3,9 +3,11 @@ import { LINK_KINDS, hasFullView, showsBody, type Lang } from '../core/model';
 import { formatPeriod } from '../core/month';
 import type { Site, SiteNode } from '../core/site';
 import { linkSite } from './linkSite';
+import { PHONE_QUERY } from './map/PhoneMap';
 import { Scrollbar } from './Scrollbar';
 import { StackTags } from './StackTags';
 import { useMedia } from './useMedia';
+import { useSheetDrag } from './useSheetDrag';
 import type { Words } from './words';
 
 type Props = {
@@ -23,6 +25,9 @@ type Props = {
  * 크게보기 — 노드를 누르면 뜨는 모달 (<dialog>: 포커스 가두기 · Esc · 닫으면 포커스 되돌리기를 브라우저가 한다).
  * 끝낸 프로젝트 = 주소 /<base>/<id> + 본문까지. 활동·미완·구역 = 주소 없이, 앞뒤 흐름까지.
  * 바깥(어두운 곳)을 눌러도, 뒤로가기로도 닫힌다.
+ * 폰(12-08): 아래에서 올라오는 화면 가득 시트. 닫기는 엄지 닿는 아래 버튼 · 뒤로가기(왼쪽 끝 쓸기) · 위 틈(바깥) 누르기 ·
+ * 본문 맨 위에서 아래로 끌기 (useSheetDrag — 맨 위에서 시작한 손짓만이라 스크롤 · 당겨서 새로고침과 안 겹친다).
+ * 반 높이 단계 · 화면 아래쪽 손짓은 없다 (Safari 주소창 · 홈 막대와 겹쳐서). 미리보기 단계는 폰 지도의 대표 카드가 맡는다.
  * (미리보기는 지도 쪽: map/HoverPreview.tsx)
  */
 export function LargeView({ node, site, byId, lang, words, onClose, onSelect }: Props) {
@@ -55,6 +60,8 @@ export function LargeView({ node, site, byId, lang, words, onClose, onSelect }: 
   /** 동작 줄이기를 켠 사람에겐 저절로 안 틂 (눌러서 재생) */
   const calm = useMedia('(prefers-reduced-motion: reduce)');
   const heroImage = node.cover?.kind === 'image' ? node.cover.url : undefined;
+  const phone = useMedia(PHONE_QUERY);
+  useSheetDrag(phone, dialog, body, onClose);
 
   return (
     <dialog
@@ -65,29 +72,48 @@ export function LargeView({ node, site, byId, lang, words, onClose, onSelect }: 
         onClose();
       }}
       onClick={(e) => e.target === e.currentTarget && onClose()}
-      className={`large-view m-auto w-[calc(100vw-2rem)] overflow-hidden rounded-3xl border border-line bg-paper p-0 text-ink shadow-2xl ${
-        full ? 'max-w-3xl' : prose ? 'max-w-2xl' : 'max-w-lg'
+      className={`large-view overflow-hidden border-line bg-paper p-0 text-ink shadow-2xl ${
+        phone
+          ? 'sheet mx-0 mt-auto mb-0 h-[calc(100dvh-0.75rem)] max-h-none w-full max-w-none rounded-t-3xl border-t'
+          : `m-auto w-[calc(100vw-2rem)] rounded-3xl border ${full ? 'max-w-3xl' : prose ? 'max-w-2xl' : 'max-w-lg'}`
       }`}
     >
+      {/* 폰: 끌 수 있다는 손잡이 (영상 · 그림 위에서도 보이게 중간 회색) */}
+      {phone && <div aria-hidden className="pointer-events-none absolute top-2 left-1/2 z-10 h-1 w-9 -translate-x-1/2 rounded-full bg-ink-faint" />}
+      {/* 폰: 닫기 버튼 뒤로 본문이 비치지 않게 아래를 바탕색으로 흐린다 */}
+      {phone && (
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[calc(5.5rem+env(safe-area-inset-bottom))] bg-linear-to-t from-paper from-40% to-transparent" />
+      )}
       <button
         type="button"
         onClick={onClose}
-        aria-label={words.close}
-        className="absolute top-4 right-4 z-10 grid size-9 place-items-center rounded-full bg-paper/90 text-ink-soft hover:bg-surface hover:text-ink"
+        aria-label={phone ? undefined : words.close}
+        className={
+          phone
+            ? 'absolute bottom-[calc(1rem+env(safe-area-inset-bottom))] left-1/2 z-10 flex h-11 -translate-x-1/2 items-center gap-2 rounded-full bg-ink px-5 text-sm font-medium text-paper shadow-[0_8px_24px_-8px_rgb(0_0_0/0.5)] active:scale-95'
+            : 'absolute top-4 right-4 z-10 grid size-9 place-items-center rounded-full bg-paper/90 text-ink-soft hover:bg-surface hover:text-ink'
+        }
       >
-        <svg width={14} height={14} viewBox="0 0 14 14" aria-hidden>
-          <path d="M3 3 L11 11 M11 3 L3 11" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" />
+        <svg width={phone ? 12 : 14} height={phone ? 12 : 14} viewBox="0 0 14 14" aria-hidden>
+          <path d="M3 3 L11 11 M11 3 L3 11" stroke="currentColor" strokeWidth={phone ? 2 : 1.8} strokeLinecap="round" />
         </svg>
+        {phone && words.close}
       </button>
 
-      <div ref={body} className="hide-scrollbar max-h-[min(88dvh,60rem)] overflow-y-auto px-6 pt-10 pb-10 sm:px-10">
+      {/* 폰: 시트 안 스크롤이 끝에 닿아도 뒤 페이지 · 당겨서 새로고침으로 번지지 않게 (overscroll-contain). 아래는 닫기 버튼 자리 */}
+      <div
+        ref={body}
+        className={`hide-scrollbar overflow-y-auto px-6 pt-10 ${
+          phone ? 'h-full overscroll-contain pb-[calc(6rem+env(safe-area-inset-bottom))]' : 'max-h-[min(88dvh,60rem)] pb-10 sm:px-10'
+        }`}
+      >
         {/* 미디어는 제목 위에 가장자리까지 꽉 차게. 영상은 열면 소리 없이 저절로 되풀이 — 제어기능은 남겨서 소리·되감기는 직접 */}
         {(heroVideo || heroImage) && (
           <div className="-mx-6 -mt-10 mb-7 overflow-hidden border-b border-line bg-surface sm:-mx-10">
             {heroVideo ? (
               <video
                 src={heroVideo}
-                poster={heroImage}
+                poster={heroImage ?? (heroVideo === node.cover?.url ? node.cover.poster : undefined)}
                 controls
                 playsInline
                 muted
@@ -103,7 +129,7 @@ export function LargeView({ node, site, byId, lang, words, onClose, onSelect }: 
           </div>
         )}
         <p className="text-xs font-medium text-ink-faint">{words.kinds[kind]}</p>
-        <h2 className="mt-1 pr-10 text-2xl font-bold tracking-tight">{t.title}</h2>
+        <h2 className={`mt-1 text-2xl ${phone ? '' : 'pr-10'} font-bold tracking-tight`}>{t.title}</h2>
         <p className="mt-1.5 text-sm text-ink-faint">{meta.join(' · ')}</p>
         {t.summary && <p className="mt-5 text-[15px] leading-relaxed text-ink-soft">{t.summary}</p>}
         {t.role && <p className="mt-3 text-sm">{t.role}</p>}
@@ -145,7 +171,8 @@ export function LargeView({ node, site, byId, lang, words, onClose, onSelect }: 
         <Flow title={words.downstream} ids={node.downstream} byId={byId} lang={lang} onSelect={onSelect} />
       </div>
       {/* 브라우저 막대 대신 — 지도와 같은 알약. 닫기 버튼 아래부터 (12-05) */}
-      <Scrollbar scroller={body} axis="y" className="top-16 right-1 bottom-6" watch={node.id} />
+      {/* 폰은 손가락으로 쓸어 내리니 그리지 않는다 */}
+      {!phone && <Scrollbar scroller={body} axis="y" className="top-16 right-1 bottom-6" watch={node.id} />}
     </dialog>
   );
 }

@@ -1,7 +1,8 @@
 import { Marked, type Token } from 'marked';
 import { findCycle, flowEdges, neighbors, spawnEdges } from './dag.ts';
 import { cleanLinks, cleanStack } from './graph-file.ts';
-import { fileRefName, isFileRef, mediaKind, type MediaIndex, type MediaInfo, type MediaKind } from './media.ts';
+import { depthOf } from './depth.ts';
+import { fileRefName, isFileRef, mediaKind, posterName, type MediaIndex, type MediaInfo, type MediaKind } from './media.ts';
 import {
   DEFAULT_LANG,
   FILE_LINKS,
@@ -109,7 +110,9 @@ export function build(model: ContentModel, media: MediaContext = NO_MEDIA): Buil
     const name = n.cover?.trim();
     const kind = name && mediaKind(name);
     const found = name && isFileRef(name) ? file(n.id, name) : undefined;
-    return found && (kind === 'image' || kind === 'video') ? { url: found.url, kind } : undefined;
+    if (!name || !found || (kind !== 'image' && kind !== 'video')) return undefined;
+    const poster = kind === 'video' ? file(n.id, posterName(fileRefName(name))) : undefined;
+    return poster ? { url: found.url, kind, poster: poster.url } : { url: found.url, kind };
   };
 
   /** 이 언어로 보여 줄 글: 제목이 있으면 그 언어, 없으면 기본 언어로 대신 */
@@ -147,6 +150,7 @@ export function build(model: ContentModel, media: MediaContext = NO_MEDIA): Buil
       lane: n.lane,
       team: n.team,
       featured: n.featured ?? false,
+      depth: depthOf(model.texts[DEFAULT_LANG][n.id]?.body ?? ''),
       unfinished: n.unfinished ?? false,
       stack: cleanStack(n.stack) ?? [],
       ...siteLinks(n),
@@ -304,7 +308,11 @@ function checkMedia(
       const kind = mediaKind(cover);
       if (!isFileRef(cover) || (kind !== 'image' && kind !== 'video'))
         error(`node:${n.id}`, `대표 미디어는 이 노드의 그림·영상 파일 이름이어야 함: ${cover}`);
-      else use(n.id, cover, `node:${n.id}`);
+      else {
+        use(n.id, cover, `node:${n.id}`);
+        // 대표 영상의 정지 그림은 있으면 같이 쓴다 (없어도 괜찮다)
+        if (kind === 'video' && index[n.id]?.[posterName(fileRefName(cover))]) used.add(`${n.id}/${posterName(fileRefName(cover))}`);
+      }
     }
   }
 

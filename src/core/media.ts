@@ -56,6 +56,12 @@ export const mediaKind = (name: string): MediaKind | undefined => {
 };
 
 /** 본문·링크 값이 미디어 파일 이름인가 (주소·절대경로·#앵커가 아님). `./a.webp`도 받는다 */
+/**
+ * 대표 영상의 정지 그림 — 같은 폴더의 `<영상 이름>-poster.webp` (12-08).
+ * 영상을 받기 전 · 저전력 모드(자동재생 막힘)에서 이 그림이 보인다. 있으면 빌드가 대표 영상과 같이 쓰는 파일로 센다
+ */
+export const posterName = (video: string): string => video.replace(/\.mp4$/, '-poster.webp');
+
 export const isFileRef = (ref: string): boolean => !/^(?:[a-z][a-z0-9+.-]*:|\/|#|\?)/i.test(ref.trim());
 export const fileRefName = (ref: string): string => ref.trim().replace(/^\.\//, '');
 

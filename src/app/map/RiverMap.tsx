@@ -3,6 +3,7 @@ import type { Layout, PlacedEdge } from '../../core/layout';
 import type { Lang } from '../../core/model';
 import { currentMonth } from '../../core/month';
 import type { Site } from '../../core/site';
+import { lineage } from '../../core/lineage';
 import { firstStacks } from '../../core/stacks';
 import type { Words } from '../words';
 import { EdgeTip } from './EdgeTip';
@@ -606,29 +607,4 @@ function EdgeLine({ edge: e, X, Y, rowH, state, offOpacity, onEnter, onLeave }: 
       <path d={d} fill="none" stroke="transparent" strokeWidth={EDGE_HIT} pointerEvents="stroke" onMouseEnter={onEnter} onMouseLeave={onLeave} />
     </g>
   );
-}
-
-/** id의 앞(상류 전부) · 뒤(하류 전부). 구역이면 품은 것 전부 */
-function lineage(site: Site, id: string): Set<string> {
-  const node = site.nodes.find((n) => n.id === id);
-  const regions = new Set(site.nodes.filter((n) => n.kind === 'region').map((n) => n.id));
-  const edges = site.edges.filter((e) => (node?.kind === 'region' ? true : !regions.has(e.from)));
-  const walk = (dir: 'up' | 'down', onlyFromRegion: boolean) => {
-    const seen = new Set<string>();
-    const stack = [id];
-    while (stack.length) {
-      const cur = stack.pop()!;
-      for (const e of edges) {
-        if (onlyFromRegion && !regions.has(e.from)) continue;
-        const next = dir === 'down' ? (e.from === cur ? e.to : null) : e.to === cur ? e.from : null;
-        if (next && !seen.has(next)) {
-          seen.add(next);
-          stack.push(next);
-        }
-      }
-    }
-    return seen;
-  };
-  if (node?.kind === 'region') return new Set([id, ...walk('down', true)]);
-  return new Set([id, ...walk('up', false), ...walk('down', false)]);
 }

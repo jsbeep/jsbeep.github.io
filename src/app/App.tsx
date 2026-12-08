@@ -88,7 +88,7 @@ export default function App() {
         {!site.nodes.length ? (
           <p className="grid flex-1 place-items-center rounded-3xl border border-line text-ink-faint">{words.empty}</p>
         ) : phone ? (
-          <div className="overflow-hidden rounded-3xl border border-line py-2">
+          <div className="overflow-clip rounded-3xl border border-line pb-2">
             <PhoneMap site={site} lang={route.lang} words={words} selected={shown?.id} onSelect={open} />
           </div>
         ) : (

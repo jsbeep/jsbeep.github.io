@@ -15,8 +15,14 @@ const ko = {
   mapHint: '가로는 시간 (일이 몰린 때는 넓게) · 칩은 기간 · 선은 이어받은 것',
   mapLabel: '프로젝트 지도 — 가로는 시간(일이 몰린 때는 넓게), 칩은 기간, 선은 이어받은 것',
   /** 폰 지도 (세로 git graph) */
-  mapHintPhone: '위가 최근 · 선은 이어받은 것',
+  mapHintPhone: '위가 최근 · 왼쪽 점을 누르면 흘러든 것',
   mapLabelPhone: '프로젝트 지도 — 위가 최근, 선은 이어받은 것',
+  /** 폰 지도: 왼쪽 점(거터)을 누르면 그 줄 아래에 흘러든 것 */
+  trace: {
+    open: (title: string) => `${title} — 흘러든 것 펼치기`,
+    /** 흘러든 것이 없는 줄 — 누르면 계보만 */
+    focus: (title: string) => `${title} — 이어진 것 보기`,
+  },
   now: '지금',
   earlier: '이전으로',
   later: '최근으로',
@@ -69,8 +75,12 @@ const en: Words = {
   mapTitle: 'Map',
   mapHint: 'Time runs left to right (busy months get more room) · chips span the duration · lines show what carried over',
   mapLabel: 'Project map — time runs left to right (busy months get more room), chips span the duration, lines show what carried over',
-  mapHintPhone: 'Newest on top · lines show what carried over',
+  mapHintPhone: 'Newest on top · tap a dot on the left to see what it came from',
   mapLabelPhone: 'Project map — newest on top, lines show what carried over',
+  trace: {
+    open: (title: string) => `${title} — show what it came from`,
+    focus: (title: string) => `${title} — show what it connects to`,
+  },
   now: 'now',
   earlier: 'Earlier',
   later: 'Later',

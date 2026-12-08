@@ -135,6 +135,14 @@ describe('build', () => {
     expect(warns.join('\n')).not.toMatch(/text\/ko\/lab\.md/);
   });
 
+  it('글 깊이는 기본 언어(ko) 본문으로 — en 글이 짧아도 무게는 같다', () => {
+    const m = model([node('deep'), node('stub')]);
+    m.texts.ko.deep.body = '가'.repeat(600);
+    m.texts.en.deep = text('Deep', { body: 'short' });
+    const depth = Object.fromEntries(build(m).site.nodes.map((n) => [n.id, n.depth]));
+    expect(depth).toEqual({ deep: 'deep', stub: 'stub' });
+  });
+
   it('en 제목이 없으면 ko로 대신 + 한 줄로 묶어 경고', () => {
     const m = model([node('a'), node('b')]);
     m.texts.en.a = text('A in English');
@@ -219,6 +227,25 @@ describe('build — 미디어', () => {
     const warns = issuesOf(m, 'warn').join('\n');
     expect(warns).toMatch(/text\/ko\/a\.md 그림·영상 설명\(alt\)이 비어 있음: arch\.webp/);
     expect(warns).toMatch(/media\/ghost 그래프에 없는 노드의 미디어 폴더/);
+  });
+
+  it('대표 영상의 정지 그림 — <이름>-poster.webp가 있으면 주소로 넘기고 쓰는 파일로 센다', () => {
+    const files = { bytes: 1, mtime: 1 };
+    const media: MediaContext = {
+      index: { a: { 'clip.mp4': files, 'clip-poster.webp': { ...files, width: 1, height: 1 }, 'demo.mp4': files } },
+      url: (id, name) => `/m/${id}/${name}`,
+    };
+    const issuesOf = (m: ContentModel, level: 'error' | 'warn') =>
+      build(m, media).issues.filter((i) => i.level === level).map((i) => `${i.at} ${i.msg}`);
+    const m = model([node('a')]);
+    m.graph.nodes[0].cover = 'clip.mp4';
+    const { site, issues } = build(m, media);
+    expect(site.nodes[0].cover).toEqual({ url: '/m/a/clip.mp4', kind: 'video', poster: '/m/a/clip-poster.webp' });
+    expect(issues.map((i) => i.msg).join('\n')).not.toMatch(/clip-poster\.webp/);
+    // 대표가 아니면 정지 그림도 안 쓰는 파일
+    m.graph.nodes[0].cover = 'demo.mp4';
+    expect(build(m, media).site.nodes[0].cover).toEqual({ url: '/m/a/demo.mp4', kind: 'video' });
+    expect(issuesOf(m, 'warn').join('\n')).toMatch(/안 쓰는 파일.*clip-poster\.webp/);
   });
 
   it('대표 미디어 — 그림·영상은 주소로 (쓰는 파일로 셈), PDF·주소·없는 파일은 오류', () => {

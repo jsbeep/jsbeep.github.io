@@ -28,11 +28,11 @@ export const kindOf = (n: SiteNode) => (n.unfinished ? 'unfinished' : n.kind ===
  * 대표 미디어 — 카드 맨 위에 가장자리까지 꽉 차게. 16:9 고정이라 그림이 늦게 와도 카드 크기가 안 바뀐다
  * (FollowTip은 뜰 때 한 번 재서 자리를 잡는다). 영상은 소리 없이 되풀이 (12-05)
  */
-function Cover({ url, kind }: NonNullable<SiteNode['cover']>) {
+function Cover({ url, kind, poster }: NonNullable<SiteNode['cover']>) {
   return (
     <div className="-mx-4 -mt-4 mb-3 aspect-video overflow-hidden rounded-t-2xl border-b border-line bg-surface">
       {kind === 'video' ? (
-        <video src={url} className="size-full object-cover" muted autoPlay loop playsInline preload="auto" />
+        <video src={url} poster={poster} className="size-full object-cover" muted autoPlay loop playsInline preload="auto" />
       ) : (
         <img src={url} alt="" className="size-full object-cover" decoding="async" />
       )}

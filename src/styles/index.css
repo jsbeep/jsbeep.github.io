@@ -75,6 +75,17 @@ html.grabbing * {
   animation: fade-in 0.12s ease-out both;
 }
 
+/* 폰 지도: 점 → 이름 점선이 그어진다 (map/PhoneMap.tsx Tether — 마스크 안 실선, pathLength 1) */
+@keyframes tether-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+.tether-draw {
+  stroke-dashoffset: 0;
+  animation: tether-draw 0.4s cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
 /* 토스트 (Toast.tsx) */
 @keyframes toast-in {
   from {
@@ -101,8 +112,21 @@ html.grabbing * {
 .large-view[open] {
   animation: modal-in 0.2s ease-out;
 }
+/* 폰: 아래에서 올라오는 시트 (iOS 시트와 비슷한 감속) */
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+.large-view.sheet[open] {
+  animation: sheet-in 0.34s cubic-bezier(0.32, 0.72, 0, 1);
+}
 .large-view::backdrop {
   background: rgb(0 0 0 / 0.4);
+}
+/* 폰 시트를 끌어 내리는 만큼 바깥 어둠이 옅어진다 (useSheetDrag가 --sheet-drag 0–1을 건다. ::backdrop이 변수를 못 물려받는 브라우저에선 그냥 그대로) */
+.large-view.sheet::backdrop {
+  background: rgb(0 0 0 / calc(0.4 * (1 - var(--sheet-drag, 0))));
 }
 .large-view[open]::backdrop {
   animation: fade-in 0.2s ease-out;
@@ -115,8 +139,10 @@ html.grabbing * {
   .stack-pop,
   .preview-in,
   .tip-in,
+  .tether-draw,
   .toast-in,
   .large-view[open],
+  .large-view.sheet[open],
   .large-view[open]::backdrop {
     animation: none;
   }

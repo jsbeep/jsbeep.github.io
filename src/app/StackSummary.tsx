@@ -87,10 +87,14 @@ export function StackSummary({ site, lang, words, onOpen }: Props) {
                   >
                     <StackIcon name={u.name} size={18} />
                   </button>
-                  {/* 말풍선 — 읽어 주는 말은 버튼 aria-label이 맡는다 */}
+                  {/*
+                    말풍선 — 읽어 주는 말은 버튼 aria-label이 맡는다.
+                    안 보일 땐 display:none (12-08): 투명하게만 두면 화면 끝 아이콘의 말풍선이 페이지 폭을 넘어서
+                    폰에서 페이지가 옆으로 밀렸다 (오른쪽 흰 띠). 뜰 때는 tip-in으로 살짝 나타난다
+                  */}
                   <span
                     aria-hidden
-                    className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 w-max max-w-60 -translate-x-1/2 translate-y-1 rounded-xl bg-ink px-3 py-2 text-xs text-paper opacity-0 shadow-lg transition group-hover/stack:translate-y-0 group-hover/stack:opacity-100 group-has-focus-visible/stack:translate-y-0 group-has-focus-visible/stack:opacity-100"
+                    className="tip-in pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 hidden w-max max-w-60 -translate-x-1/2 rounded-xl bg-ink px-3 py-2 text-xs text-paper shadow-lg group-hover/stack:block group-has-focus-visible/stack:block"
                   >
                     <span className="font-semibold">{u.name}</span>
                     <span className="text-paper/70">

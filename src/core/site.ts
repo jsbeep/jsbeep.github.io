@@ -1,3 +1,4 @@
+import type { Depth } from './depth.ts';
 import type { EdgeKind, Lang, Links, NodeKind, Period } from './model.ts';
 
 /**
@@ -21,6 +22,8 @@ export type SiteNode = {
   /** 1 = 개인. 없으면 안 보여 줌 */
   team?: number;
   featured: boolean;
+  /** 글 깊이 — 기본 언어 본문으로 셈 (언어를 바꿔도 무게가 그대로). core/depth.ts */
+  depth: Depth;
   /** 미완 — 크게 보기·주소가 없다 */
   unfinished: boolean;
   stack: string[];
@@ -28,8 +31,8 @@ export type SiteNode = {
   links: Links;
   /** 크게 보기 안 재생기로 보일 영상 파일 주소 */
   video?: string;
-  /** 대표 미디어 — 미리보기 카드 맨 위 */
-  cover?: { url: string; kind: 'image' | 'video' };
+  /** 대표 미디어 — 미리보기 카드 맨 위. 영상이면 정지 그림(poster)이 있을 수 있다 (media.ts posterName) */
+  cover?: { url: string; kind: 'image' | 'video'; poster?: string };
   /** 因 — 흘러든 노드 id (시작 순) */
   upstream: string[];
   /** 果 — 흘러간 노드 id (시작 순) */
