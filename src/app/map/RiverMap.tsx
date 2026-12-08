@@ -9,13 +9,14 @@ import type { Words } from '../words';
 import { EdgeTip } from './EdgeTip';
 import { HoverPreview } from './HoverPreview';
 import { ALL_ON, MapFilter, applyFilter, type MapFilterState } from './MapFilter';
-import { CHIP, NodeChip, chipKind } from './NodeChip';
-import { STACK, STACK_ROW_BELOW, STACK_ROW_Y, StackRow, stackRowWidth } from './StackChip';
+import { CHIP, CHIP_SIZE, NodeChip, chipKind, chipWeight } from './NodeChip';
+import { STACK, STACK_ROW_BELOW, StackRow, stackRowWidth, stackRowY } from './StackChip';
 import { landBoxes, mapLayout } from './mapLayout';
 import { textWidth } from './text';
 import { EDGE_HINT_ATTR, edgeZoneWidth, useEdgeScroll, useSize, type EdgeZone } from './useEdgeScroll';
 import { Scrollbar } from '../Scrollbar';
 import { useGrabScroll } from './useGrabScroll';
+import { useAfterglow } from './useAfterglow';
 import { PIN, WorldPins, WorldTip } from './WorldPins';
 import worldFile from '../../../content/world.json';
 import { placeWorld, readWorld } from '../../core/world';
@@ -229,7 +230,9 @@ export function RiverMap({ site, lang, words, selected, onSelect }: Props) {
   };
   useLayoutEffect(placeTags);
 
-  const lit = hover?.id ?? selected ?? null;
+  /** 크게보기를 닫은 뒤에도 잠깐 그 노드의 계보를 진하게 (폰 지도와 같이 — useAfterglow) */
+  const glow = useAfterglow(selected);
+  const lit = hover?.id ?? glow ?? null;
   /** 아무것도 안 골랐을 때 진하게 남길 것: 대표작들의 계보 */
   const featured = useMemo(() => {
     const ids = shown.nodes.filter((n) => n.featured).map((n) => n.id);
@@ -339,10 +342,11 @@ export function RiverMap({ site, lang, words, selected, onSelect }: Props) {
             {layout.nodes.map((p) => {
               const w = drawn.get(p.id)!.width;
               const found = stacks.get(p.id);
+              const size = CHIP_SIZE[chipWeight(byId.get(p.id)!)];
               return (
                 <g key={p.id} transform={`translate(${X(p.x)},${Y(p.lane)})`} fill="black">
-                  <rect x={0} y={-CHIP.height / 2} width={w} height={CHIP.height + CHIP.depth} rx={CHIP.radius} />
-                  {found && <rect x={0} y={STACK_ROW_Y - STACK.height / 2} width={stackRowWidth(found)} height={STACK.height} rx={STACK.radius} />}
+                  <rect x={0} y={-size.height / 2} width={w} height={size.height + size.depth} rx={size.height / 2} />
+                  {found && <rect x={0} y={stackRowY(size) - STACK.height / 2} width={stackRowWidth(found)} height={STACK.height} rx={STACK.radius} />}
                 </g>
               );
             })}
@@ -373,6 +377,7 @@ export function RiverMap({ site, lang, words, selected, onSelect }: Props) {
             const n = byId.get(p.id)!;
             const { label, width: chipW } = drawn.get(p.id)!;
             const found = stacks.get(p.id);
+            const weight = chipWeight(n);
             return (
               <g
                 key={p.id}
@@ -383,6 +388,7 @@ export function RiverMap({ site, lang, words, selected, onSelect }: Props) {
               >
                 <NodeChip
                   kind={chipKind(n)}
+                  weight={weight}
                   label={label}
                   width={chipW}
                   period={p.xEnd - p.x}
@@ -391,7 +397,7 @@ export function RiverMap({ site, lang, words, selected, onSelect }: Props) {
                   lift={lifted(p.id)}
                   below={found && { width: stackRowWidth(found), height: STACK_ROW_BELOW }}
                 />
-                {found && <StackRow names={found} label={words.filter.stack} />}
+                {found && <StackRow names={found} label={words.filter.stack} y={stackRowY(CHIP_SIZE[weight])} />}
               </g>
             );
           })}

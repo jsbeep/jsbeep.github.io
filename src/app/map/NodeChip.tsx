@@ -45,6 +45,27 @@ export type ChipKind = 'featured' | 'project' | 'activity' | 'unfinished';
 export const chipKind = (n: SiteNode): ChipKind =>
   n.unfinished ? 'unfinished' : n.kind === 'activity' ? 'activity' : n.featured ? 'featured' : 'project';
 
+/**
+ * 칩 무게 = 글 깊이 (12-09, core/depth.ts). 모양(알약 + 아래 두께)은 그대로, 높이 · 두께 · 글자 굵기 · 색만 다르다.
+ * 깊게 쓴 것과 요약뿐인 것이 같은 무게로 보이지 않게. 대표는 늘 deep.
+ * 글자 크기 · 좌우 여백은 그대로 — 칩 폭이 안 바뀌어서 지도 배치(mapLayout)도 그대로다
+ */
+export type ChipWeight = 'deep' | 'brief' | 'stub';
+export const chipWeight = (n: SiteNode): ChipWeight => (chipKind(n) === 'featured' ? 'deep' : n.depth);
+
+/** 무게별 높이 · 두께 (CHIP.height · CHIP.depth는 기준값 — 에디터 캔버스가 쓴다) */
+export const CHIP_SIZE: Record<ChipWeight, { height: number; depth: number }> = {
+  deep: { height: 26, depth: 5 },
+  brief: { height: 23, depth: 3 },
+  stub: { height: 20, depth: 1.5 },
+};
+
+/** 요약뿐(stub)은 글자를 보통 굵기 · 한 톤 옅게, 테두리도 옅게 (글자는 ink-mute까지만 — 대비 기준) */
+const STUB_TONE: Partial<Record<ChipKind, Partial<(typeof KIND_STYLE)[ChipKind]>>> = {
+  project: { top: 'fill-paper stroke-line', text: 'fill-ink-soft' },
+  activity: { text: 'fill-ink-mute' },
+};
+
 /** 윗면 · 옆면 · 글자 · 실제 기간(두께 중 진한 부분) (Tailwind 클래스). edge = 윗면 테두리 */
 const KIND_STYLE: Record<ChipKind, { top: string; side: string; text: string; bar: string; edge?: 'solid' | 'dashed' }> = {
   featured: { top: 'fill-ink', side: 'fill-chip-side-dark', text: 'fill-paper font-semibold', bar: 'fill-ink-faint' },
@@ -81,6 +102,8 @@ export const chipWidth = (label: string, periodWidth: number, open = false) =>
 
 type Props = {
   kind: ChipKind;
+  /** 무게 (chipWeight) — 높이 · 두께 · 글자. 없으면 기준값 */
+  weight?: ChipWeight;
   label: string;
   width: number;
   /** 실제 기간 폭 — width보다 좁으면(이름 때문에 넓어진 칩) 두께를 이만큼만 진하게 */
@@ -99,9 +122,10 @@ type Props = {
  * (0, 0) = 칩 왼쪽 끝 · 세로 가운데. 옆면을 아래에 깔고 윗면을 얹는다.
  * 감싼 <g>에 `group` 클래스가 있어야 올렸을 때 눌린다 (RiverMap).
  */
-export function NodeChip({ kind, label, width, period, open, ring, lift, below }: Props) {
-  const { height: h, radius: r, depth } = CHIP;
-  const s = KIND_STYLE[kind];
+export function NodeChip({ kind, weight, label, width, period, open, ring, lift, below }: Props) {
+  const { height: h, depth } = weight ? CHIP_SIZE[weight] : CHIP;
+  const r = h / 2;
+  const s = weight === 'stub' ? { ...KIND_STYLE[kind], ...STUB_TONE[kind] } : KIND_STYLE[kind];
   const sideClipId = useId();
   const fadeId = useId();
   const short = period !== undefined && period < width - 1;
@@ -113,8 +137,9 @@ export function NodeChip({ kind, label, width, period, open, ring, lift, below }
       'translate-y-(--lift) transition-transform duration-200 group-hover:translate-y-(--press) group-active:translate-y-(--press-deep)',
     style: {
       '--lift': `${lift ? -CHIP.lift : 0}px`,
-      '--press': `${CHIP.press}px`,
-      '--press-deep': `${CHIP.depth - 1}px`,
+      // 눌림은 두께 안에서 (얇은 칩은 덜 눌린다)
+      '--press': `${Math.min(CHIP.press, depth * 0.6)}px`,
+      '--press-deep': `${Math.max(0.5, depth - 1)}px`,
     } as CSSProperties,
   };
   // 마우스 범위: 칩(+아래 붙은 것) 둘레로 넉넉히. 눌려 내려가는 윗면이나 칩 사이 틈에서 hover가 끊기지 않게

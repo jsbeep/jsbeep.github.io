@@ -8,6 +8,7 @@ import { StackTags } from '../StackTags';
 import { useMedia } from '../useMedia';
 import type { Words } from '../words';
 import { kindOf } from './HoverPreview';
+import { useAfterglow } from './useAfterglow';
 
 /** 이 폭 아래에선 가로 지도(RiverMap) 대신 폰 지도 */
 export const PHONE_QUERY = '(max-width: 639px)';
@@ -16,8 +17,6 @@ export const PHONE_QUERY = '(max-width: 639px)';
 const LANE_W = 13;
 const PAD_L = 16;
 const PAD_R = 12;
-/** 닫은 뒤 그 노드의 緣이 진하게 남는 시간 */
-const AFTERGLOW_MS = 1400;
 
 type Props = {
   site: Site;
@@ -103,21 +102,8 @@ export function PhoneMap({ site, lang, words, selected, onSelect }: Props) {
     if (r.top < 0 || r.bottom > window.innerHeight) el.scrollIntoView({ block: 'center', behavior: 'instant' });
   }, [selected]);
 
-  /** 연 노드 — 닫은 뒤에도 잠깐 (어디서 왔고 어디로 갔는지 한 번 더 보이게) */
-  const [after, setAfter] = useState<string | null>(null);
-  const was = useRef(selected);
-  useEffect(() => {
-    const prev = was.current;
-    was.current = selected;
-    if (!prev || selected) {
-      setAfter(null);
-      return;
-    }
-    setAfter(prev);
-    const t = window.setTimeout(() => setAfter(null), AFTERGLOW_MS);
-    return () => window.clearTimeout(t);
-  }, [selected]);
-  const focus = selected ?? after;
+  /** 연 노드 — 닫은 뒤에도 잠깐 (useAfterglow) */
+  const focus = useAfterglow(selected);
 
   /**
    * 흘러든 것 펼치기 (12-08): 거터(점·선 자리)를 누르면 그 줄 바로 아래에 흘러든 緣(어디서 · 무엇을 가져왔나)이

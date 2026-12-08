@@ -266,7 +266,7 @@
         "slides": "html-search.pdf",
         "video": "html-search.mp4"
       },
-      "cover": "html-search.mp4"
+      "cover": "html-search-preview.mp4"
     },
     {
       "id": "industry-kg",
@@ -398,7 +398,7 @@
         "slides": "magic.pdf",
         "video": "magic.mp4"
       },
-      "cover": "magic.mp4"
+      "cover": "magic-preview.mp4"
     },
     {
       "id": "mongolive",

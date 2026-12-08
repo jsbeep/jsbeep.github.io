@@ -22,7 +22,8 @@ export const STACK = {
 } as const;
 
 /** 노드 칩 가운데 → 기술 줄 가운데 */
-export const STACK_ROW_Y = CHIP.height / 2 + CHIP.depth + STACK.offset + STACK.height / 2;
+/** 기술 줄 가운데 높이 (칩 가운데 기준) — 칩 아래 두께 밑으로 offset만큼. 칩 크기는 무게마다 달라서 받아 간다 (CHIP_SIZE) */
+export const stackRowY = (chip: { height: number; depth: number } = CHIP) => chip.height / 2 + chip.depth + STACK.offset + STACK.height / 2;
 /** 기술 줄이 노드 칩 아래로 내려오는 높이 (칩 마우스 범위에 넣는다) */
 export const STACK_ROW_BELOW = STACK.offset + STACK.height;
 
@@ -32,10 +33,10 @@ export const stackRowWidth = (names: readonly string[]) =>
   names.length ? STACK.indent + names.reduce((w, n) => w + chipW(n), 0) + STACK.gap * (names.length - 1) : 0;
 
 /** (0, 0) = 노드 칩 왼쪽 끝 · 세로 가운데 */
-export function StackRow({ names, label }: { names: readonly string[]; label: string }) {
+export function StackRow({ names, label, y = stackRowY() }: { names: readonly string[]; label: string; y?: number }) {
   let x = STACK.indent;
   return (
-    <g transform={`translate(0,${STACK_ROW_Y})`} className="pointer-events-none">
+    <g transform={`translate(0,${y})`} className="pointer-events-none">
       {names.map((name, i) => {
         const w = chipW(name);
         const at = x;
