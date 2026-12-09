@@ -34,6 +34,8 @@ export const RAW_VIDEO_LIMIT = 500 * 1024 * 1024;
 export const IMAGE_MAX = { width: 1600, height: 2400 };
 /** 서버가 영상을 줄이는 크기 (긴 변). 가로 영상이면 720p */
 export const VIDEO_MAX_SIDE = 1280;
+/** '선명하게' 올린 영상 (화면 녹화 — 글자가 읽혀야 함): 1080p까지는 해상도 그대로 */
+export const SHARP_VIDEO_MAX_SIDE = 1920;
 
 export type MediaInfo = {
   bytes: number;

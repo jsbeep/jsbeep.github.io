@@ -9,7 +9,8 @@ type Props = {
   files: Record<string, MediaInfo> | undefined;
   /** 본문·링크가 이 파일을 가리키나 (아니면 배포에 안 들어감) */
   used(name: string): boolean;
-  upload(file: File, replace?: string): Promise<string | null>;
+  /** sharp = 영상을 선명하게 (화면 녹화 — 원본 해상도, 1080p까지) */
+  upload(file: File, replace?: string, sharp?: boolean): Promise<string | null>;
   /** 지우기 — '안 씀' 파일에만 버튼이 있다 (서버도 저장된 글이 쓰면 거절) */
   remove(name: string): Promise<boolean>;
   /** 본문 끝에 `![](이름)`(그림·영상) · `[이름](이름)`(PDF) */
@@ -20,18 +21,22 @@ type Props = {
 };
 
 const ACCEPT = 'image/png,image/jpeg,image/webp,image/gif,application/pdf,video/*';
+const VIDEO = 'video/*';
 
 /** 노드의 미디어 (content/media/<id>/) — 올리기 · 교체 · 본문에 넣기 · 지우기('안 씀' 파일만, 묻고 나서) */
 export function MediaSection({ id, files, used, upload, remove, insert, cover, onCover }: Props) {
   const add = useRef<HTMLInputElement>(null);
   const swap = useRef<HTMLInputElement>(null);
+  const sharpAdd = useRef<HTMLInputElement>(null);
+  const sharpSwap = useRef<HTMLInputElement>(null);
+  /** 교체할 파일 이름 — 교체 · 선명하게 교체가 같이 쓴다 */
   const swapping = useRef<string | null>(null);
   const names = Object.keys(files ?? {}).sort();
 
   return (
     <Section title="미디어">
       <p className="text-xs text-ink-faint">
-        <code>content/media/{id}/</code> — 그림은 WebP로 줄여서, 영상은 서버가 720p로 줄여서 저장돼요. 본문 칸에 붙여넣기·끌어놓기도
+        <code>content/media/{id}/</code> — 그림은 WebP로 줄여서, 영상은 서버가 720p로 줄여서 저장돼요 — 화면 녹화처럼 글자가 읽혀야 하면 <b className="font-medium">선명하게</b> (원본 해상도 1080p까지, 용량 2~3배). 본문 칸에 붙여넣기·끌어놓기도
         돼요. ★ = 대표 — 지도 미리보기 카드 맨 위에 16:9로 떠요 (그림·영상 하나).
       </p>
       {cover && !files?.[cover] && (
@@ -94,6 +99,18 @@ export function MediaSection({ id, files, used, upload, remove, insert, cover, o
                 >
                   교체
                 </button>
+                {kind === 'video' && (
+                  <button
+                    className="shrink-0 text-ink-soft hover:text-ink"
+                    title="원본 해상도(1080p까지)로 다시 줄여서 교체 — 이미 줄인 파일 말고 원본을 고르세요"
+                    onClick={() => {
+                      swapping.current = name;
+                      sharpSwap.current?.click();
+                    }}
+                  >
+                    선명하게 교체
+                  </button>
+                )}
                 {!used(name) && (
                   <button
                     className="shrink-0 text-ink-soft hover:text-seal"
@@ -110,7 +127,10 @@ export function MediaSection({ id, files, used, upload, remove, insert, cover, o
           })}
         </ul>
       )}
-      <Button onClick={() => add.current?.click()}>파일 올리기</Button>
+      <div className="flex flex-wrap gap-2">
+        <Button onClick={() => add.current?.click()}>파일 올리기</Button>
+        <Button onClick={() => sharpAdd.current?.click()}>영상 선명하게 올리기</Button>
+      </div>
       <input
         ref={add}
         type="file"
@@ -132,6 +152,29 @@ export function MediaSection({ id, files, used, upload, remove, insert, cover, o
           const file = e.target.files?.[0];
           e.target.value = '';
           if (file && swapping.current) await upload(file, swapping.current);
+        }}
+      />
+      <input
+        ref={sharpAdd}
+        type="file"
+        multiple
+        hidden
+        accept={VIDEO}
+        onChange={async (e) => {
+          const list = [...(e.target.files ?? [])];
+          e.target.value = '';
+          for (const file of list) await upload(file, undefined, true);
+        }}
+      />
+      <input
+        ref={sharpSwap}
+        type="file"
+        hidden
+        accept={VIDEO}
+        onChange={async (e) => {
+          const file = e.target.files?.[0];
+          e.target.value = '';
+          if (file && swapping.current) await upload(file, swapping.current, true);
         }}
       />
     </Section>

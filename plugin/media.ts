@@ -13,6 +13,7 @@ import {
   MEDIA_NAME_PATTERN,
   MEDIA_TYPES,
   RAW_VIDEO_LIMIT,
+  SHARP_VIDEO_MAX_SIDE,
   VIDEO_MAX_SIDE,
   imageSize,
   videoSize,
@@ -82,7 +83,7 @@ export async function saveMedia(
   id: string,
   name: string,
   body: Readable,
-  { replace = false, declaredBytes }: { replace?: boolean; declaredBytes?: number } = {},
+  { replace = false, declaredBytes, sharp = false }: { replace?: boolean; declaredBytes?: number; sharp?: boolean } = {},
 ): Promise<string> {
   const ext = checkTarget(id, name);
   const kind = MEDIA_TYPES[ext].kind;
@@ -96,7 +97,7 @@ export async function saveMedia(
     await receive(body, file, limit);
     if (kind === 'video') {
       const out = path.join(tmp, 'out.mp4');
-      await compressVideo(file, out);
+      await compressVideo(file, out, sharp);
       file = out;
     }
     const size = (await stat(file)).size;
@@ -233,13 +234,16 @@ let videoQueue: Promise<unknown> = Promise.resolve();
 
 /**
  * 영상 줄이기: 긴 변 VIDEO_MAX_SIDE(가로면 720p) · H.264 · 앞에 색인(faststart — 다 받기 전에 재생).
+ * sharp = 화면 녹화용: 긴 변 SHARP_VIDEO_MAX_SIDE(1080p면 그대로) · slow · stillimage · CRF 26 → 글자가 읽힌다, 용량 2~3배.
+ * 720p로 줄이면 CRF를 낮춰도 작은 글자가 뭉개져서 해상도를 지키는 쪽 (design.md 12-10)
  * Pi에서 개발 서버와 같이 돌아서 nice로 낮추고, 여러 개 올려도 하나씩
  */
-function compressVideo(input: string, output: string): Promise<void> {
-  const s = VIDEO_MAX_SIDE;
+function compressVideo(input: string, output: string, sharp = false): Promise<void> {
+  const s = sharp ? SHARP_VIDEO_MAX_SIDE : VIDEO_MAX_SIDE;
   const scale = `scale=w='if(gte(iw,ih),trunc(min(${s},iw)/2)*2,-2)':h='if(gte(iw,ih),-2,trunc(min(${s},ih)/2)*2)'`;
   const args = ['-n', '10', 'ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-i', input, '-vf', scale];
-  args.push('-c:v', 'libx264', '-preset', 'veryfast', '-crf', '28', '-pix_fmt', 'yuv420p');
+  args.push('-c:v', 'libx264', ...(sharp ? ['-preset', 'slow', '-tune', 'stillimage', '-crf', '26'] : ['-preset', 'veryfast', '-crf', '28']));
+  args.push('-pix_fmt', 'yuv420p');
   args.push('-c:a', 'aac', '-b:a', '96k', '-movflags', '+faststart', output);
   const run = () =>
     new Promise<void>((resolve, reject) => {

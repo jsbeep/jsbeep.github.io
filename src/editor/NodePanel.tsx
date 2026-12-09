@@ -49,7 +49,7 @@ type Props = {
   update: Update;
   onRemove(): void;
   media: MediaIndex;
-  upload(id: string, file: File, replace?: string): Promise<string | null>;
+  upload(id: string, file: File, replace?: string, sharp?: boolean): Promise<string | null>;
   removeMedia(id: string, name: string): Promise<boolean>;
   /** 임시: 손 다 봄 (usePolished) */
   polished: boolean;
@@ -244,7 +244,7 @@ export function NodePanel({ model, id, lang, onLang, update, onRemove, media, up
         id={id}
         files={files}
         used={used}
-        upload={(file, replace) => upload(id, file, replace)}
+        upload={(file, replace, sharp) => upload(id, file, replace, sharp)}
         remove={(name) => removeMedia(id, name)}
         insert={(name) => insertAt(`${snippet(name)}\n`)}
         cover={node.cover}

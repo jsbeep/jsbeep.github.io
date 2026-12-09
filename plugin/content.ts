@@ -125,11 +125,12 @@ async function handleApi(dir: string, req: IncomingMessage, res: ServerResponse)
   }
 }
 
-/** `${MEDIA_API}/<id>/<파일>` — GET 보내기 · POST 새로 올리기 · PUT 교체 · DELETE 지우기 (안 쓰는 파일만) */
+/** `${MEDIA_API}/<id>/<파일>` — GET 보내기 · POST 새로 올리기 · PUT 교체 · DELETE 지우기 (안 쓰는 파일만). 영상은 `?sharp=1`이면 선명하게 */
 async function handleMedia(dir: string, req: IncomingMessage, res: ServerResponse) {
   const fail = (status: number, message: string) => sendJson(res, status, { message } satisfies ApiError);
   try {
-    const parts = new URL(req.url ?? '/', 'http://x').pathname.split('/').filter(Boolean).map(decodeURIComponent);
+    const url = new URL(req.url ?? '/', 'http://x');
+    const parts = url.pathname.split('/').filter(Boolean).map(decodeURIComponent);
     if (parts.length !== 2) return fail(404, '주소는 <id>/<파일>');
     const [id, name] = parts;
     if (req.method === 'GET' || req.method === 'HEAD') return await serveMedia(dir, id, name, req, res);
@@ -142,7 +143,11 @@ async function handleMedia(dir: string, req: IncomingMessage, res: ServerRespons
     }
 
     const declaredBytes = Number(req.headers['content-length']) || undefined;
-    const saved = await saveMedia(dir, id, name, req, { replace: req.method === 'PUT', declaredBytes });
+    const saved = await saveMedia(dir, id, name, req, {
+      replace: req.method === 'PUT',
+      declaredBytes,
+      sharp: url.searchParams.get('sharp') === '1',
+    });
     sendJson(res, 200, { name: saved, media: (await readMedia(dir)).media } satisfies MediaSaveResult);
   } catch (e) {
     fail(e instanceof MediaError ? e.status : 400, e instanceof Error ? e.message : String(e));

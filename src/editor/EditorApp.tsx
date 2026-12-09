@@ -30,7 +30,7 @@ type WorkspaceProps = {
   update: Update;
   save(): Promise<void>;
   reload(): Promise<void>;
-  uploadMedia(id: string, file: File, replace?: string): Promise<string | null>;
+  uploadMedia(id: string, file: File, replace?: string, sharp?: boolean): Promise<string | null>;
   deleteMedia(id: string, name: string): Promise<boolean>;
 };
 

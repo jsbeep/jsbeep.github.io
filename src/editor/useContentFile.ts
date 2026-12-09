@@ -70,18 +70,18 @@ export function useContentFile() {
    * 미디어 올리기 (content/media/<id>/) → 저장된 이름. 실패하면 null이고 이유는 note에.
    * 모델과 따로 바로 저장된다 — 본문에 넣은 `![](이름)`만 저장 버튼 몫
    */
-  const uploadMedia = useCallback(async (id: string, file: File, replace?: string): Promise<string | null> => {
+  const uploadMedia = useCallback(async (id: string, file: File, replace?: string, sharp = false): Promise<string | null> => {
     const setNote = (note: string) => setState((s) => (s.phase === 'ready' ? { ...s, note } : s));
     try {
       const prepared = await prepareUpload(file, replace ? mediaExt(replace) : undefined);
       const name = replace ?? prepared.name;
-      setNote(`올리는 중 — ${name}${mediaKind(name) === 'video' ? ' (영상은 서버가 줄이느라 길이만큼 걸려요)' : ''}`);
-      const res = await fetch(`${MEDIA_API}/${id}/${name}`, { method: replace ? 'PUT' : 'POST', body: prepared.body });
+      setNote(`올리는 중 — ${name}${mediaKind(name) === 'video' ? ` (영상은 서버가 줄이느라 길이${sharp ? '의 반쯤' : '만큼'} 걸려요)` : ''}`);
+      const res = await fetch(`${MEDIA_API}/${id}/${name}${sharp ? '?sharp=1' : ''}`, { method: replace ? 'PUT' : 'POST', body: prepared.body });
       const body = (await res.json()) as MediaSaveResult | ApiError;
       if (!res.ok) throw new Error((body as ApiError).message);
       const { name: saved, media } = body as MediaSaveResult;
       const info = media[id]?.[saved];
-      const note = `${replace ? '교체' : '올림'} — media/${id}/${saved}${info ? ` (${kb(info.bytes)})` : ''}`;
+      const note = `${replace ? '교체' : '올림'}${sharp ? ' (선명하게)' : ''} — media/${id}/${saved}${info ? ` (${kb(info.bytes)})` : ''}`;
       setState((s) => (s.phase === 'ready' ? { ...s, media, note } : s));
       return saved;
     } catch (e) {
