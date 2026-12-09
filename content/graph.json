@@ -29,7 +29,7 @@
         "React",
         "TypeScript",
         "Tailwind CSS",
-        "Github-Actions",
+        "GitHub Actions",
         "HTML",
         "CSS",
         "Claude Code"
@@ -146,7 +146,7 @@
         "TypeScript",
         "Tailwind CSS",
         "Claude Code",
-        "Github-Actions"
+        "GitHub Actions"
       ],
       "links": {
         "service": "https://jsbeep.github.io/",
@@ -246,7 +246,7 @@
         "React",
         "Figma",
         "Tailwind CSS",
-        "linux"
+        "Linux"
       ]
     },
     {
@@ -319,7 +319,7 @@
         "TypeScript",
         "Tailwind CSS",
         "Claude Code",
-        "Github-Actions"
+        "GitHub Actions"
       ],
       "links": {
         "demo": "https://jsbeep.github.io/Json-explorer/",
@@ -361,7 +361,7 @@
       "stack": [
         "Python",
         "MySQL",
-        "linux"
+        "Linux"
       ],
       "links": {
         "paper": "https://www.dbpia.co.kr/journal/articleDetail?nodeId=NODE11652103"
@@ -415,7 +415,7 @@
         "Node.js",
         "Socket.IO",
         "MongoDB",
-        "linux",
+        "Linux",
         "Figma",
         "Claude Code"
       ],
@@ -441,7 +441,7 @@
         "Express",
         "Socket.IO",
         "MongoDB",
-        "linux"
+        "Linux"
       ],
       "links": {
         "repo": "https://github.com/jsb0315/Mongolive"
@@ -479,7 +479,6 @@
         "Python",
         "PHP",
         "MySQL",
-        "XML",
         "JavaScript",
         "OpenRefine"
       ],
@@ -558,8 +557,7 @@
         "React",
         "TypeScript",
         "framer-motion",
-        "zustand",
-        "Github-Actions"
+        "GitHub Actions"
       ],
       "links": {
         "demo": "https://jsbeep.github.io/inthebenningging/#/rotary-dial",
@@ -698,7 +696,7 @@
         "TypeScript",
         "Tailwind CSS",
         "Claude Code",
-        "Github-Actions"
+        "GitHub Actions"
       ],
       "links": {
         "service": "http://jsbin:5173/untitled/editor"
