@@ -140,6 +140,7 @@
       "period": {
         "from": "2026-11"
       },
+      "lane": 0,
       "team": 1,
       "stack": [
         "React",
@@ -198,7 +199,7 @@
       "period": {
         "from": "2026-06"
       },
-      "lane": -4,
+      "lane": -5,
       "team": 1,
       "featured": true,
       "stack": [
@@ -240,7 +241,7 @@
         "from": "2025-04",
         "to": "2025-06"
       },
-      "lane": -1,
+      "lane": -2,
       "team": 2,
       "stack": [
         "React",
@@ -290,7 +291,7 @@
         "from": "2025-09",
         "to": "2026-03"
       },
-      "lane": -4,
+      "lane": -5,
       "team": 1,
       "featured": true,
       "stack": [
@@ -323,8 +324,10 @@
       ],
       "links": {
         "demo": "https://jsbeep.github.io/Json-explorer/",
-        "repo": "https://github.com/jsbeep/Json-explorer"
-      }
+        "repo": "https://github.com/jsbeep/Json-explorer",
+        "video": "json-explorer.mp4"
+      },
+      "cover": "json-explorer-preview.mp4"
     },
     {
       "id": "lab-seminar",
@@ -422,8 +425,10 @@
       "links": {
         "demo": "https://jsbeep.github.io/mongolive/",
         "repo": "https://github.com/jsbeep/mongolive",
+        "video": "mongolive.mp4",
         "devlog": "https://jsbeep.github.io/#/d/6b06edf41caa6a903f7b4ff8"
-      }
+      },
+      "cover": "mongolive-2.mp4"
     },
     {
       "id": "mongolive-legacy",
@@ -431,7 +436,7 @@
         "from": "2025-01",
         "to": "2026-05"
       },
-      "lane": 4,
+      "lane": 3,
       "team": 1,
       "stack": [
         "React",
@@ -551,7 +556,7 @@
         "from": "2026-04",
         "to": "2026-05"
       },
-      "lane": -1,
+      "lane": -2,
       "team": 1,
       "stack": [
         "React",
@@ -630,7 +635,7 @@
         "from": "2026-06",
         "to": "2026-06"
       },
-      "lane": -3,
+      "lane": -4,
       "team": 1,
       "stack": [
         "React",
@@ -667,7 +672,7 @@
         "from": "2025-08",
         "to": "2026-02"
       },
-      "lane": 0,
+      "lane": -1,
       "team": 1,
       "stack": [
         "TypeScript",
@@ -690,6 +695,7 @@
       "period": {
         "from": "2026-12"
       },
+      "lane": -1,
       "team": 1,
       "stack": [
         "React",

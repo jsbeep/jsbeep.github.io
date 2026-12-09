@@ -1,5 +1,5 @@
 ---
-title: 디지털정보관 스터디룸 관리 KIOSK
+title: 학과 스터디룸 관리 KIOSK
 summary: 학과 스터디룸 예약부터 열쇠 수령, 반납까지 처리하는 무인 대여 키오스크
 context: 캡스톤디자인
 role: 부팀장 | 웹 클라이언트 · Node.js 서버 · Python 브리지 · 아두이노 제어

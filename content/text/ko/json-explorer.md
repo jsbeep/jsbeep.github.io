@@ -1,8 +1,8 @@
 ---
 title: JSON Explorer
 summary: JSON·EJSON 문서를 열 단위로 파고들고, 참조를 따라 다른 문서로 넘어가는 Miller Column 탐색기·인라인 에디터
-context: 개인 프로젝트 (2026.05–07) · MongoDB 실시간 대시보드 'MongoLive'의 프론트 선행 작업
-role: 1인 — 기획·데이터 모델 설계·프론트엔드 전체, AI(Gemini·Copilot·Claude Code) 프롬프트 설계와 생성 코드 검수
+context: MongoLive 재구축 전, 서버 없이 UI·상태 계층만 먼저 검증하려고 분리한 선행 프로젝트
+role: 데이터 모델/프론트엔드 설계 · UI 선행 검증 · AI 코딩 작업 구조 및 경계/단계별 완료 조건 설계
 took:
   mongolive-legacy: Firestore 패널식 재귀 JSON 탐색, 레거시 프론트를 StandAlone
   rotary-dial: GitHub Pages 정적 배포
