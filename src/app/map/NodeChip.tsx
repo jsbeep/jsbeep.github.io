@@ -48,16 +48,16 @@ export const chipKind = (n: SiteNode): ChipKind =>
 /**
  * 칩 무게 = 글 깊이 (12-09, core/depth.ts). 모양(알약 + 아래 두께)은 그대로, 높이 · 두께 · 글자 굵기 · 색만 다르다.
  * 깊게 쓴 것과 요약뿐인 것이 같은 무게로 보이지 않게. 대표는 늘 deep.
- * 글자 크기 · 좌우 여백은 그대로 — 칩 폭이 안 바뀌어서 지도 배치(mapLayout)도 그대로다
+ * 글자 크기는 deep만 크게 (12-09) — 칩 폭도 따라 넓어져서 지도 배치(mapLayout)가 무게별 글자 크기로 잰다
  */
 export type ChipWeight = 'deep' | 'brief' | 'stub';
 export const chipWeight = (n: SiteNode): ChipWeight => (chipKind(n) === 'featured' ? 'deep' : n.depth);
 
-/** 무게별 높이 · 두께 (CHIP.height · CHIP.depth는 기준값 — 에디터 캔버스가 쓴다) */
-export const CHIP_SIZE: Record<ChipWeight, { height: number; depth: number }> = {
-  deep: { height: 26, depth: 5 },
-  brief: { height: 23, depth: 3 },
-  stub: { height: 20, depth: 1.5 },
+/** 무게별 높이 · 두께 · 글자 크기 (CHIP.height · CHIP.depth · CHIP.fontSize는 기준값 — 에디터 캔버스가 쓴다) */
+export const CHIP_SIZE: Record<ChipWeight, { height: number; depth: number; fontSize: number }> = {
+  deep: { height: 26, depth: 5, fontSize: 14 },
+  brief: { height: 23, depth: 3, fontSize: CHIP.fontSize },
+  stub: { height: 20, depth: 1.5, fontSize: CHIP.fontSize },
 };
 
 /** 요약뿐(stub)은 글자를 보통 굵기 · 한 톤 옅게, 테두리도 옅게 (글자는 ink-mute까지만 — 대비 기준) */
@@ -90,15 +90,15 @@ const KIND_STYLE: Record<ChipKind, { top: string; side: string; text: string; ba
 export const chipLabel = (title: string) => clip(title, CHIP.labelMax);
 
 /** 그리는 이름: 기간 때문에 칩이 넉넉하면 그 안에 들어가는 만큼 더 (칩 폭은 안 바뀐다 — 기간 폭 안에서만 늘어나므로) */
-export const chipLabelIn = (title: string, periodWidth: number) =>
-  clip(title, Math.max(CHIP.labelMax, (periodWidth - CHIP.padX * 2) / CHIP.fontSize));
+export const chipLabelIn = (title: string, periodWidth: number, fontSize: number = CHIP.fontSize) =>
+  clip(title, Math.max(CHIP.labelMax, (periodWidth - CHIP.padX * 2) / fontSize));
 
 /** 이름이 들어가는 최소 폭 */
-export const chipMinWidth = (label: string) => textWidth(label, CHIP.fontSize) + CHIP.padX * 2;
+export const chipMinWidth = (label: string, fontSize: number = CHIP.fontSize) => textWidth(label, fontSize) + CHIP.padX * 2;
 
 /** 실제 그리는 폭: 기간 폭과 이름 폭 중 넓은 쪽. 흐르는 중(open)이면 이름 뒤로 열린 끝 자리를 더 둔다 */
-export const chipWidth = (label: string, periodWidth: number, open = false) =>
-  Math.max(periodWidth, chipMinWidth(label) + (open ? CHIP.openFade - CHIP.padX : 0));
+export const chipWidth = (label: string, periodWidth: number, open = false, fontSize: number = CHIP.fontSize) =>
+  Math.max(periodWidth, chipMinWidth(label, fontSize) + (open ? CHIP.openFade - CHIP.padX : 0));
 
 type Props = {
   kind: ChipKind;
@@ -123,7 +123,7 @@ type Props = {
  * 감싼 <g>에 `group` 클래스가 있어야 올렸을 때 눌린다 (RiverMap).
  */
 export function NodeChip({ kind, weight, label, width, period, open, ring, lift, below }: Props) {
-  const { height: h, depth } = weight ? CHIP_SIZE[weight] : CHIP;
+  const { height: h, depth, fontSize } = weight ? CHIP_SIZE[weight] : CHIP;
   const r = h / 2;
   const s = weight === 'stub' ? { ...KIND_STYLE[kind], ...STUB_TONE[kind] } : KIND_STYLE[kind];
   const sideClipId = useId();
@@ -201,7 +201,7 @@ export function NodeChip({ kind, weight, label, width, period, open, ring, lift,
       </g>
       {/* 글자는 마스크 밖 — 열린 끝이어도 안 흐려진다 */}
       <g {...press}>
-        <text x={CHIP.padX} y={0.5} dominantBaseline="central" fontSize={CHIP.fontSize} className={s.text}>
+        <text x={CHIP.padX} y={0.5} dominantBaseline="central" fontSize={fontSize} className={s.text}>
           {label}
         </text>
       </g>

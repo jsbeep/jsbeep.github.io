@@ -2,7 +2,7 @@ import { layoutMap, type Layout } from '../../core/layout';
 import type { Lang } from '../../core/model';
 import type { Site } from '../../core/site';
 import { firstStacks } from '../../core/stacks';
-import { chipLabel, chipLabelIn, chipWidth } from './NodeChip';
+import { CHIP_SIZE, chipLabel, chipLabelIn, chipWeight, chipWidth } from './NodeChip';
 import { stackRowWidth } from './StackChip';
 
 /**
@@ -30,18 +30,23 @@ export function mapLayout(shown: Pick<Site, 'nodes' | 'edges'>, lang: Lang, with
   /** 흐르는 중 (끝 달이 없음) — 칩 오른쪽 끝을 열어 둔다 */
   const ongoing = (id: string) => byId.get(id)?.period.to === undefined;
   const title = (id: string) => byId.get(id)?.text[lang].title ?? id;
+  /** 무게별 글자 크기 (deep은 크게) — 칩 폭이 이걸로 정해진다 */
+  const font = (id: string) => {
+    const n = byId.get(id);
+    return CHIP_SIZE[n ? chipWeight(n) : 'brief'].fontSize;
+  };
   /** 지금 보이는 노드 기준 (활동을 꺼도 프로젝트끼리 다시 센다) */
   const stacks = withStacks ? firstStacks(shown.nodes) : new Map<string, string[]>();
   const layout = layoutMap(shown, {
     now,
     // 지금 해 다음 해까지 축을 그린다 (12-04: 2026 끝에서 끊겨 보여서 2027도)
     yearsAfter: 1,
-    extent: (id) => Math.max(chipWidth(chipLabel(title(id)), 0, ongoing(id)), stackRowWidth(stacks.get(id) ?? [])) + 4,
+    extent: (id) => Math.max(chipWidth(chipLabel(title(id)), 0, ongoing(id), font(id)), stackRowWidth(stacks.get(id) ?? [])) + 4,
   });
   const drawn = new Map(
     layout.nodes.map((p) => {
-      const label = chipLabelIn(title(p.id), p.xEnd - p.x);
-      return [p.id, { label, width: chipWidth(label, p.xEnd - p.x, ongoing(p.id)) }];
+      const label = chipLabelIn(title(p.id), p.xEnd - p.x, font(p.id));
+      return [p.id, { label, width: chipWidth(label, p.xEnd - p.x, ongoing(p.id), font(p.id)) }];
     }),
   );
   return {
