@@ -151,8 +151,10 @@
       ],
       "links": {
         "service": "https://jsbeep.github.io/",
-        "repo": "https://github.com/jsbeep/jsbeep.github.io"
-      }
+        "repo": "https://github.com/jsbeep/jsbeep.github.io",
+        "devlog": "https://jsbeep.github.io/#/d/6b06ecb1d1ef0ee2989ef165"
+      },
+      "cover": "dumpster.webp"
     },
     {
       "id": "edge-cloud-workshop",

@@ -4,11 +4,3 @@ summary: Notion 내보내기 HTML을 블로그(특히 티스토리)에 통째로
 took:
   blog-explorer: 블록 파싱, HTML 내보내기 고급 설정이 필요해짐
 ---
-
-## 왜
-
-
-## 만든 것
-
-
-## 남은 것
