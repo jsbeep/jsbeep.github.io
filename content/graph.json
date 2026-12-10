@@ -115,7 +115,7 @@
         "from": "2025-03",
         "to": "2025-04"
       },
-      "lane": -3,
+      "lane": -4,
       "team": 1,
       "stack": [
         "React Native",
@@ -160,7 +160,8 @@
       "period": {
         "from": "2022-10",
         "to": "2022-10"
-      }
+      },
+      "lane": -2
     },
     {
       "id": "essay-4ir",
@@ -275,7 +276,8 @@
       "period": {
         "from": "2023-10",
         "to": "2023-10"
-      }
+      },
+      "lane": 3
     },
     {
       "id": "industry-lowcode",
@@ -283,7 +285,8 @@
       "period": {
         "from": "2024-03",
         "to": "2024-03"
-      }
+      },
+      "lane": 3
     },
     {
       "id": "its-timing",
@@ -313,7 +316,7 @@
         "from": "2026-05",
         "to": "2026-07"
       },
-      "lane": 1,
+      "lane": 0,
       "team": 1,
       "stack": [
         "React",
@@ -325,7 +328,8 @@
       "links": {
         "demo": "https://jsbeep.github.io/Json-explorer/",
         "repo": "https://github.com/jsbeep/Json-explorer",
-        "video": "json-explorer.mp4"
+        "video": "json-explorer.mp4",
+        "devlog": "https://jsbeep.github.io/#/d/6b1a7a1aa04a00c2d367e7d2"
       },
       "cover": "json-explorer-preview.mp4"
     },
@@ -434,9 +438,9 @@
       "id": "mongolive-legacy",
       "period": {
         "from": "2025-01",
-        "to": "2026-05"
+        "to": "2026-03"
       },
-      "lane": 3,
+      "lane": 2,
       "team": 1,
       "stack": [
         "React",
@@ -449,7 +453,8 @@
         "Linux"
       ],
       "links": {
-        "repo": "https://github.com/jsb0315/Mongolive"
+        "repo": "https://github.com/jsb0315/Mongolive",
+        "devlog": "https://jsbeep.github.io/#/d/6b06ed95da653526db1e0959"
       }
     },
     {
@@ -500,7 +505,7 @@
         "from": "2022-07",
         "to": "2022-07"
       },
-      "lane": -3,
+      "lane": -1,
       "team": 1,
       "stack": [
         "Python"
@@ -516,7 +521,7 @@
         "from": "2022-06",
         "to": "2022-11"
       },
-      "lane": -1,
+      "lane": -3,
       "stack": [
         "Python",
         "MySQL"
@@ -610,7 +615,8 @@
       "period": {
         "from": "2023-10",
         "to": "2023-12"
-      }
+      },
+      "lane": 2
     },
     {
       "id": "tic-tac-toe",
@@ -635,7 +641,7 @@
         "from": "2026-06",
         "to": "2026-06"
       },
-      "lane": -4,
+      "lane": -3,
       "team": 1,
       "stack": [
         "React",
@@ -714,7 +720,8 @@
       "period": {
         "from": "2023-06",
         "to": "2023-07"
-      }
+      },
+      "lane": 2
     }
   ],
   "edges": [
@@ -796,10 +803,6 @@
       "to": "industry-kg"
     },
     {
-      "from": "lowcode-detection-paper",
-      "to": "industry-lowcode"
-    },
-    {
       "from": "university",
       "to": "industry-lowcode"
     },
@@ -872,10 +875,6 @@
       "to": "neutti-namu"
     },
     {
-      "from": "patent-paper",
-      "to": "overfood"
-    },
-    {
       "from": "place-crawler",
       "to": "overfood"
     },
@@ -889,10 +888,6 @@
     },
     {
       "from": "ami-lab",
-      "to": "patent-paper"
-    },
-    {
-      "from": "lab-seminar",
       "to": "patent-paper"
     },
     {
