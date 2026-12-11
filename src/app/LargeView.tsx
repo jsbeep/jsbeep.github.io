@@ -192,7 +192,7 @@ function Flow({ title, ids, byId, lang, onSelect, note }: FlowProps) {
   return (
     <section className="mt-8">
       <h3 className="text-xs font-semibold text-ink-faint">{title}</h3>
-      <ul className="mt-2 divide-y divide-line rounded-2xl border border-line">
+      <ul className="mt-2 divide-y divide-line overflow-hidden rounded-2xl border border-line">
         {ids.map((id) => (
           <li key={id}>
             <button onClick={() => onSelect(id)} className="block w-full px-4 py-2.5 text-left text-sm hover:bg-surface">

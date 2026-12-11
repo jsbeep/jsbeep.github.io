@@ -15,8 +15,8 @@ export default defineConfig(({ mode }) => {
   const open = tailnet ? { host: true, allowedHosts: [hostname().toLowerCase(), '.ts.net'] } : {};
 
   return {
-    // GitHub Pages: jsbeep.github.io/untitled/ — 주소별 index.html 사본이 하위 경로에 깔리므로 상대경로가 아닌 절대 base
-    base: '/untitled/',
+    // GitHub Pages 사용자 사이트: jsbeep.github.io/ 바로 아래. 노드 주소는 /<id> — 주소별 index.html 사본이 하위 경로에 깔리므로 상대경로가 아닌 절대 base
+    base: '/',
     plugins: [react(), tailwindcss(), contentPlugin(), polishedPlugin(), tailnet && tailnetOnly()],
     server: open,
     preview: open,

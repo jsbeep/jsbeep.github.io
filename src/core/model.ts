@@ -6,7 +6,7 @@
 import type { MediaKind } from './media.ts';
 
 /** 사이트 이름 — 아직 미정이라 자리표시. 탭 제목·머리글에 쓴다. 배포 경로는 vite.config.ts `base` */
-export const SITE_NAME = 'untitled';
+export const SITE_NAME = 'Serendipity';
 
 /** 화면 언어. 첫 번째가 기본 언어 — 다른 언어 글이 없으면 이걸로 대신 보여 준다 */
 export const LANGS = ['ko', 'en'] as const;

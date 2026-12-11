@@ -12,7 +12,7 @@ const ko = {
   /** 노드 종류 (미리보기·크게보기 맨 위, 범례) */
   kinds: { featured: '대표', project: '프로젝트', activity: '활동', unfinished: '미완', region: '구역' },
   mapTitle: '지도',
-  mapHint: '가로는 시간 (일이 몰린 때는 넓게) · 칩은 기간 · 선은 이어받은 것',
+  mapHint: '가로 - 시간축 (일이 몰린 때는 넓게)',
   mapLabel: '프로젝트 지도 — 가로는 시간(일이 몰린 때는 넓게), 칩은 기간, 선은 이어받은 것',
   /** 폰 지도 (세로 git graph) */
   mapHintPhone: '위가 최근 · 왼쪽 점을 누르면 흘러든 것',

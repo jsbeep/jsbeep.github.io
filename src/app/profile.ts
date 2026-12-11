@@ -13,6 +13,6 @@ export const PROFILE = {
   /** 배포 경로(base) 기준. public/resume.pdf에 파일을 두면 열린다 — TODO: 아직 파일 없음 */
   resume: 'resume.pdf',
   github: 'https://github.com/jsbeep',
-  blog: 'https://jsbeep.github.io',
+  blog: 'https://jsbeep.github.io/Dumpster/',
   email: 'jsb031597@gmail.com',
 };

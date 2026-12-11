@@ -18,7 +18,7 @@
       "lane": -5
     },
     {
-      "id": "advanced-notion-export",
+      "id": "advanced-notion-export-story",
       "period": {
         "from": "2026-07",
         "to": "2026-07"
@@ -150,9 +150,9 @@
         "GitHub Actions"
       ],
       "links": {
-        "service": "https://jsbeep.github.io/",
-        "repo": "https://github.com/jsbeep/jsbeep.github.io",
-        "devlog": "https://jsbeep.github.io/#/d/6b06ecb1d1ef0ee2989ef165"
+        "service": "https://jsbeep.github.io/Dumpster/",
+        "repo": "https://github.com/jsbeep/Dumpster",
+        "devlog": "https://jsbeep.github.io/Dumpster/#/d/6b06ecb1d1ef0ee2989ef165"
       },
       "cover": "dumpster.webp"
     },
@@ -331,7 +331,7 @@
         "demo": "https://jsbeep.github.io/Json-explorer/",
         "repo": "https://github.com/jsbeep/Json-explorer",
         "video": "json-explorer.mp4",
-        "devlog": "https://jsbeep.github.io/#/d/6b1a7a1aa04a00c2d367e7d2"
+        "devlog": "https://jsbeep.github.io/Dumpster/#/d/6b1a7a1aa04a00c2d367e7d2"
       },
       "cover": "json-explorer-preview.mp4"
     },
@@ -410,7 +410,7 @@
       "cover": "magic-preview.mp4"
     },
     {
-      "id": "mongolive",
+      "id": "mongolive-story",
       "period": {
         "from": "2026-11"
       },
@@ -432,7 +432,7 @@
         "demo": "https://jsbeep.github.io/mongolive/",
         "repo": "https://github.com/jsbeep/mongolive",
         "video": "mongolive.mp4",
-        "devlog": "https://jsbeep.github.io/#/d/6b06edf41caa6a903f7b4ff8"
+        "devlog": "https://jsbeep.github.io/Dumpster/#/d/6b06edf41caa6a903f7b4ff8"
       },
       "cover": "mongolive-2.mp4"
     },
@@ -456,7 +456,7 @@
       ],
       "links": {
         "repo": "https://github.com/jsb0315/Mongolive",
-        "devlog": "https://jsbeep.github.io/#/d/6b06ed95da653526db1e0959"
+        "devlog": "https://jsbeep.github.io/Dumpster/#/d/6b06ed95da653526db1e0959"
       }
     },
     {
@@ -699,7 +699,7 @@
       }
     },
     {
-      "id": "untitled",
+      "id": "serendipity",
       "period": {
         "from": "2026-12"
       },
@@ -713,8 +713,11 @@
         "GitHub Actions"
       ],
       "links": {
-        "service": "http://jsbin:5173/untitled/editor"
-      }
+        "service": "https://jsbeep.github.io/",
+        "repo": "https://github.com/jsbeep/jsbeep.github.io",
+        "devlog": "https://jsbeep.github.io/Dumpster/#/d/6b1123b71c365e2dd8fe6bcb"
+      },
+      "cover": "serendipity.webp"
     },
     {
       "id": "x-optimus",
@@ -733,7 +736,7 @@
     },
     {
       "from": "blog-explorer",
-      "to": "advanced-notion-export",
+      "to": "advanced-notion-export-story",
       "kind": "spawn"
     },
     {
@@ -749,7 +752,7 @@
       "to": "bit-tetris"
     },
     {
-      "from": "advanced-notion-export",
+      "from": "advanced-notion-export-story",
       "to": "blog-explorer"
     },
     {
@@ -765,7 +768,7 @@
       "to": "dumpster"
     },
     {
-      "from": "mongolive",
+      "from": "mongolive-story",
       "to": "dumpster"
     },
     {
@@ -850,11 +853,11 @@
     },
     {
       "from": "json-explorer",
-      "to": "mongolive"
+      "to": "mongolive-story"
     },
     {
       "from": "mongolive-legacy",
-      "to": "mongolive"
+      "to": "mongolive-story"
     },
     {
       "from": "study-room-kiosk",
@@ -951,7 +954,7 @@
     },
     {
       "from": "dumpster",
-      "to": "untitled"
+      "to": "serendipity"
     },
     {
       "from": "university",
