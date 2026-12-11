@@ -5,8 +5,10 @@
 
 import type { MediaKind } from './media.ts';
 
-/** 사이트 이름 — 아직 미정이라 자리표시. 탭 제목·머리글에 쓴다. 배포 경로는 vite.config.ts `base` */
+/** 사이트 이름 — 탭 제목·머리글에 쓴다. 배포 경로는 vite.config.ts `base` */
 export const SITE_NAME = 'Serendipity';
+/** 배포 주소 (끝 / 없이) — 링크 미리보기(og:url · og:image)는 전체 주소여야 해서 */
+export const SITE_URL = 'https://jsbeep.github.io';
 
 /** 화면 언어. 첫 번째가 기본 언어 — 다른 언어 글이 없으면 이걸로 대신 보여 준다 */
 export const LANGS = ['ko', 'en'] as const;

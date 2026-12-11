@@ -14,7 +14,8 @@ import { toAddress } from '../src/core/address.ts';
 import { build } from '../src/core/build.ts';
 import { CONTENT_API, MEDIA_API, type ApiError, type LoadResult, type MediaDeleteResult, type MediaSaveResult, type SaveRequest } from '../src/core/content-api.ts';
 import type { MediaIndex } from '../src/core/media.ts';
-import { DEFAULT_LANG, LANGS, SITE_NAME, hasFullView, type Issue, type Lang } from '../src/core/model.ts';
+import { PROFILE } from '../src/app/profile.ts';
+import { DEFAULT_LANG, LANGS, SITE_NAME, SITE_URL, hasFullView, type Issue, type Lang } from '../src/core/model.ts';
 import type { Site } from '../src/core/site.ts';
 import { MediaError, copyMedia, deleteMedia, readMedia, saveMedia, serveMedia } from './media.ts';
 import { readContent, writeContent } from './store.ts';
@@ -76,12 +77,12 @@ export function contentPlugin(): Plugin {
       server.middlewares.use(CONTENT_API, (req, res) => void handleApi(dir, req, res));
     },
 
-    // 지도(ko) index.html의 제목도 SITE_NAME에서
-    transformIndexHtml: (html) => withHead(html, DEFAULT_LANG, SITE_NAME),
+    // 지도(ko) index.html의 제목도 SITE_NAME에서. 링크 미리보기 태그는 배포 빌드 writeShells가
+    transformIndexHtml: (html) => withHead(html, DEFAULT_LANG, { title: SITE_NAME }),
 
     async writeBundle(output) {
       if (!output.dir || !lastSite) return;
-      await writeShells(output.dir, lastSite);
+      await writeShells(output.dir, lastSite, base);
       await copyMedia(dir, output.dir, lastMedia);
     },
   };
@@ -168,28 +169,66 @@ function readBody(req: IncomingMessage, limit = 5 * 1024 * 1024): Promise<string
   });
 }
 
-/** <base>en/, <base><id>/, <base>en/<id>/ — 이력서 링크로 바로 들어와도 열리게. 활동·미완은 크게 보기가 없어 주소도 없다 */
-async function writeShells(outDir: string, site: Site) {
+/**
+ * 주소마다 index.html — <base>, <base>en/, <base><id>/, <base>en/<id>/ — 이력서 링크로 바로 들어와도 열리게.
+ * 활동·미완은 크게 보기가 없어 주소도 없다.
+ * 머리에 링크 미리보기(카톡 · 슬랙 · 링크드인 카드)용 설명 · 그림도 페이지마다 넣는다.
+ */
+async function writeShells(outDir: string, site: Site, base: string) {
   const index = await readFile(path.join(outDir, 'index.html'), 'utf8');
-  const put = async (address: string, lang: Lang, title: string) => {
-    if (!address) return; // 지도(ko)는 원래 index.html
+  const put = async (address: string, lang: Lang, meta: Meta) => {
     const file = path.join(outDir, address, 'index.html');
     await mkdir(path.dirname(file), { recursive: true });
-    await writeFile(file, withHead(index, lang, title));
+    await writeFile(file, withHead(index, lang, { ...meta, url: `${SITE_URL}${base}${address ? `${address}/` : ''}` }));
   };
+  const siteImage = `${base}og.png`;
   for (const lang of LANGS) {
-    await put(toAddress(lang, null), lang, SITE_NAME);
+    await put(toAddress(lang, null), lang, { title: SITE_NAME, description: PROFILE.headline[lang], image: siteImage });
     for (const node of site.nodes) {
       if (!hasFullView(node)) continue;
-      await put(toAddress(lang, node.id), lang, `${node.text[lang].title} · ${SITE_NAME}`);
+      const { title, summary } = node.text[lang];
+      await put(toAddress(lang, node.id), lang, {
+        title: `${title} · ${SITE_NAME}`,
+        description: summary.trim() || PROFILE.headline[lang],
+        image: coverImage(node) ?? siteImage,
+      });
     }
   }
+  // 없는 주소(오타 등)는 GitHub Pages가 404.html을 준다 → 지도 첫 화면을 그대로. 주소창은 화면(App)이 지도 주소로 고친다
+  await writeFile(path.join(outDir, '404.html'), await readFile(path.join(outDir, 'index.html'), 'utf8'));
 }
 
-const withHead = (html: string, lang: Lang, title: string) =>
-  html
+/** 링크 미리보기 그림: 대표 그림, 영상이면 그 정지 그림. 없으면 undefined (사이트 그림으로) */
+const coverImage = (node: Site['nodes'][number]) =>
+  node.cover?.kind === 'image' ? node.cover.url : node.cover?.poster;
+
+type Meta = { title: string; description?: string; image?: string; url?: string };
+
+const META_START = '<!-- meta -->';
+const META_END = '<!-- /meta -->';
+
+/** <html lang> · <title> + 설명 · 미리보기 태그 (META 표시 사이를 통째로 갈아 끼운다 — 사본을 만들 때 앞 것이 남지 않게) */
+const withHead = (html: string, lang: Lang, { title, description, image, url }: Meta) => {
+  const tags = [
+    description && `<meta name="description" content="${escapeHtml(description)}" />`,
+    `<meta property="og:type" content="website" />`,
+    `<meta property="og:site_name" content="${escapeHtml(SITE_NAME)}" />`,
+    `<meta property="og:title" content="${escapeHtml(title)}" />`,
+    description && `<meta property="og:description" content="${escapeHtml(description)}" />`,
+    url && `<meta property="og:url" content="${escapeHtml(url)}" />`,
+    image && `<meta property="og:image" content="${escapeHtml(`${SITE_URL}${image}`)}" />`,
+    `<meta property="og:locale" content="${lang === 'ko' ? 'ko_KR' : 'en_US'}" />`,
+    `<meta name="twitter:card" content="${image ? 'summary_large_image' : 'summary'}" />`,
+    url && `<link rel="canonical" href="${escapeHtml(url)}" />`,
+  ].filter(Boolean);
+  const block = `${META_START}\n    ${tags.join('\n    ')}\n    ${META_END}`;
+  const withMeta = html.includes(META_START)
+    ? html.replace(new RegExp(`${META_START}[\\s\\S]*?${META_END}`), () => block)
+    : html.replace('</head>', () => `  ${block}\n  </head>`);
+  return withMeta
     .replace(/<html lang="[^"]*">/, `<html lang="${lang}">`)
-    .replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(title)}</title>`);
+    .replace(/<title>[^<]*<\/title>/, () => `<title>${escapeHtml(title)}</title>`);
+};
 
 const escapeHtml = (s: string) =>
   s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);

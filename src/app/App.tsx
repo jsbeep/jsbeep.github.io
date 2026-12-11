@@ -51,6 +51,11 @@ export default function App() {
   /** 첫 화면(대표 카드 · 주력 기술): 지도 화면까지 내려간 다음 모달 — 공유 링크로 들어온 모습과 같게 */
   const openFromIntro = (id: string) => scrollToMap(() => open(id));
 
+  // 없는 노드 · 주소 없는 노드(활동·미완)의 주소로 들어오면 (404.html로 온 오타 주소 포함) 주소창을 그 언어 지도 주소로 고쳐 둔다
+  useEffect(() => {
+    if (route.open && !openId) go({ ...route, open: null, peek: null }, 'replace');
+  }, [route, openId, go]);
+
   // 모달이 뜨면 그 뒤를 지도 화면으로 (공유 링크·앞으로가기로 들어온 경우). 이미 지도면 그대로.
   // 지도 위쪽이 화면 아래에 있을 때만 (= 소개가 보일 때) — 폰 지도는 길어서 지도 안을 보던 중이면 끌어올리지 않는다
   useLayoutEffect(() => {

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <style>
+    .side { fill: #a1a1aa }
+    .top { fill: #18181b }
+    .label { fill: #ffffff }
+    @media (prefers-color-scheme: dark) {
+      .side { fill: #66666e }
+      .top { fill: #ececee }
+      .label { fill: #18181b }
+    }
+  </style>
+  <rect class="side" x="1" y="11" width="30" height="18" rx="9" />
+  <rect class="top" x="1" y="7" width="30" height="18" rx="9" />
+  <rect class="label" x="8" y="14" width="16" height="4" rx="2" />
+</svg>
