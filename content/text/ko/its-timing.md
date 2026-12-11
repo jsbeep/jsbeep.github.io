@@ -2,7 +2,7 @@
 title: 주식은 타이밍
 summary: 위아래로 움직이는 박스와 현재가 겹치는 순간을 노리는 원터치 미니게임
 context: 앱인토스 게임 공모전 출품
-role: 1인 개발 | 기획 · 밸런싱 · React Native 클라이언트 · 토스 SDK 연동 · 출시 · 운영
+role: 기획 · 밸런싱 · React Native 클라이언트 · 토스 SDK 연동 · 출시 · 운영
 took:
   calcularm: Expo·React Native 사용 경험
 ---

@@ -9,7 +9,7 @@
       .label { fill: #18181b }
     }
   </style>
-  <rect class="side" x="1" y="11" width="30" height="18" rx="9" />
-  <rect class="top" x="1" y="7" width="30" height="18" rx="9" />
-  <rect class="label" x="8" y="14" width="16" height="4" rx="2" />
+  <rect class="side" x="1" y="12.5" width="30" height="18" rx="9" />
+  <rect class="top" x="1" y="8.5" width="30" height="18" rx="9" />
+  <rect class="label" x="8" y="15.5" width="16" height="4" rx="2" />
 </svg>

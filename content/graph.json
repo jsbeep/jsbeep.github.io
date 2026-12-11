@@ -410,6 +410,29 @@
       "cover": "magic-preview.mp4"
     },
     {
+      "id": "mongolive-legacy",
+      "period": {
+        "from": "2025-01",
+        "to": "2026-03"
+      },
+      "lane": 2,
+      "team": 1,
+      "stack": [
+        "React",
+        "TypeScript",
+        "Tailwind CSS",
+        "Node.js",
+        "Express",
+        "Socket.IO",
+        "MongoDB",
+        "Linux"
+      ],
+      "links": {
+        "repo": "https://github.com/jsb0315/Mongolive",
+        "devlog": "https://jsbeep.github.io/Dumpster/#/d/6b06ed95da653526db1e0959"
+      }
+    },
+    {
       "id": "mongolive-story",
       "period": {
         "from": "2026-11"
@@ -435,29 +458,6 @@
         "devlog": "https://jsbeep.github.io/Dumpster/#/d/6b06edf41caa6a903f7b4ff8"
       },
       "cover": "mongolive-2.mp4"
-    },
-    {
-      "id": "mongolive-legacy",
-      "period": {
-        "from": "2025-01",
-        "to": "2026-03"
-      },
-      "lane": 2,
-      "team": 1,
-      "stack": [
-        "React",
-        "TypeScript",
-        "Tailwind CSS",
-        "Node.js",
-        "Express",
-        "Socket.IO",
-        "MongoDB",
-        "Linux"
-      ],
-      "links": {
-        "repo": "https://github.com/jsb0315/Mongolive",
-        "devlog": "https://jsbeep.github.io/Dumpster/#/d/6b06ed95da653526db1e0959"
-      }
     },
     {
       "id": "neutti-namu",
@@ -585,6 +585,27 @@
       }
     },
     {
+      "id": "serendipity",
+      "period": {
+        "from": "2026-12"
+      },
+      "lane": -1,
+      "team": 1,
+      "stack": [
+        "React",
+        "TypeScript",
+        "Tailwind CSS",
+        "Claude Code",
+        "GitHub Actions"
+      ],
+      "links": {
+        "service": "https://jsbeep.github.io/",
+        "repo": "https://github.com/jsbeep/jsbeep.github.io",
+        "devlog": "https://jsbeep.github.io/Dumpster/#/d/6b1123b71c365e2dd8fe6bcb"
+      },
+      "cover": "serendipity.webp"
+    },
+    {
       "id": "study-room-kiosk",
       "period": {
         "from": "2024-09",
@@ -697,27 +718,6 @@
         "from": "2020-03",
         "to": "2025-02"
       }
-    },
-    {
-      "id": "serendipity",
-      "period": {
-        "from": "2026-12"
-      },
-      "lane": -1,
-      "team": 1,
-      "stack": [
-        "React",
-        "TypeScript",
-        "Tailwind CSS",
-        "Claude Code",
-        "GitHub Actions"
-      ],
-      "links": {
-        "service": "https://jsbeep.github.io/",
-        "repo": "https://github.com/jsbeep/jsbeep.github.io",
-        "devlog": "https://jsbeep.github.io/Dumpster/#/d/6b1123b71c365e2dd8fe6bcb"
-      },
-      "cover": "serendipity.webp"
     },
     {
       "id": "x-optimus",
@@ -852,16 +852,16 @@
       "to": "magic-conch"
     },
     {
+      "from": "study-room-kiosk",
+      "to": "mongolive-legacy"
+    },
+    {
       "from": "json-explorer",
       "to": "mongolive-story"
     },
     {
       "from": "mongolive-legacy",
       "to": "mongolive-story"
-    },
-    {
-      "from": "study-room-kiosk",
-      "to": "mongolive-legacy"
     },
     {
       "from": "ami-lab",
@@ -921,6 +921,10 @@
       "to": "season-workshop"
     },
     {
+      "from": "dumpster",
+      "to": "serendipity"
+    },
+    {
       "from": "andwae-inom",
       "to": "study-room-kiosk"
     },
@@ -951,10 +955,6 @@
     {
       "from": "homesweethomepage",
       "to": "typechnologia"
-    },
-    {
-      "from": "dumpster",
-      "to": "serendipity"
     },
     {
       "from": "university",
