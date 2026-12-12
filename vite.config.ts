@@ -2,6 +2,7 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { hostname } from 'node:os';
 import { defineConfig, loadEnv } from 'vite';
+import { analyticsPlugin } from './plugin/analytics.ts';
 import { contentPlugin } from './plugin/content.ts';
 import { polishedPlugin } from './plugin/polished.ts';
 import { tailnetOnly } from './plugin/tailnet.ts';
@@ -17,7 +18,7 @@ export default defineConfig(({ mode }) => {
   return {
     // GitHub Pages 사용자 사이트: jsbeep.github.io/ 바로 아래. 노드 주소는 /<id> — 주소별 index.html 사본이 하위 경로에 깔리므로 상대경로가 아닌 절대 base
     base: '/',
-    plugins: [react(), tailwindcss(), contentPlugin(), polishedPlugin(), tailnet && tailnetOnly()],
+    plugins: [react(), tailwindcss(), contentPlugin(), polishedPlugin(), analyticsPlugin(), tailnet && tailnetOnly()],
     server: open,
     preview: open,
   };
