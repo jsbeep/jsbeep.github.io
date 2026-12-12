@@ -1,6 +1,6 @@
 # Serendipity
 
-프로젝트들의 인연을 그린 포트폴리오 허브 — https://jsbeep.github.io/
+프로젝트들의 흐름을 그린 포트폴리오 허브 — https://jsbeep.github.io/
 
 ```bash
 pnpm install
