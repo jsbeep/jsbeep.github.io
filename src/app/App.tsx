@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo } from 'react';
-import { LANGS, SITE_NAME, hasFullView } from '../core/model';
+import { LANGS, hasFullView } from '../core/model';
+import { PROFILE } from './profile';
 import { Intro } from './Intro';
 import { PHONE_QUERY, PhoneMap } from './map/PhoneMap';
 import { RiverMap } from './map/RiverMap';
@@ -68,7 +69,7 @@ export default function App() {
   }, [route.lang]);
 
   useEffect(() => {
-    document.title = openId && shown ? `${shown.text[route.lang].title} · ${SITE_NAME}` : SITE_NAME;
+    document.title = openId && shown ? `${shown.text[route.lang].title} · ${PROFILE.name[route.lang]}` : PROFILE.name[route.lang];
   }, [openId, shown, route.lang]);
 
   return (

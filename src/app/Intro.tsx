@@ -43,7 +43,8 @@ export function Intro({ site, lang, words, langHref, onLang, onOpen }: Props) {
   ];
   return (
     <section className="relative flex min-h-dvh flex-col">
-      <nav className="flex justify-end px-6 py-5 sm:px-10">
+      {/* 폰: 줄을 따로 차지하면 위가 비어 보여서 이름 줄 오른쪽에 띄운다 (top = 이름 줄 가운데 맞춤). sm부터는 한 줄 */}
+      <nav className="absolute top-9 right-6 z-10 sm:static sm:flex sm:justify-end sm:px-10 sm:py-5">
         <a
           href={langHref}
           onClick={(e) => {
@@ -56,8 +57,8 @@ export function Intro({ site, lang, words, langHref, onLang, onOpen }: Props) {
         </a>
       </nav>
 
-      <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-6 pb-24 sm:px-10">
-        <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">{PROFILE.name[lang]}</h1>
+      <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-6 pt-8 pb-24 sm:px-10 sm:pt-0">
+        <h1 className="pr-14 text-4xl font-bold tracking-tight sm:pr-0 sm:text-5xl">{PROFILE.name[lang]}</h1>
         <p className="mt-4 max-w-2xl text-lg leading-relaxed text-ink-soft">{PROFILE.headline[lang]}</p>
         <ul className="mt-7 flex flex-wrap gap-2">
           {links.map(({ href, label, look }) => (

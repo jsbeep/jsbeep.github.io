@@ -15,7 +15,7 @@ import { build } from '../src/core/build.ts';
 import { CONTENT_API, MEDIA_API, type ApiError, type LoadResult, type MediaDeleteResult, type MediaSaveResult, type SaveRequest } from '../src/core/content-api.ts';
 import type { MediaIndex } from '../src/core/media.ts';
 import { PROFILE } from '../src/app/profile.ts';
-import { DEFAULT_LANG, LANGS, SITE_NAME, SITE_URL, hasFullView, type Issue, type Lang } from '../src/core/model.ts';
+import { DEFAULT_LANG, LANGS, SITE_URL, hasFullView, type Issue, type Lang } from '../src/core/model.ts';
 import type { Site } from '../src/core/site.ts';
 import { MediaError, copyMedia, deleteMedia, readMedia, saveMedia, serveMedia } from './media.ts';
 import { readContent, writeContent } from './store.ts';
@@ -77,8 +77,8 @@ export function contentPlugin(): Plugin {
       server.middlewares.use(CONTENT_API, (req, res) => void handleApi(dir, req, res));
     },
 
-    // 지도(ko) index.html의 제목도 SITE_NAME에서. 링크 미리보기 태그는 배포 빌드 writeShells가
-    transformIndexHtml: (html) => withHead(html, DEFAULT_LANG, { title: SITE_NAME }),
+    // 지도(ko) index.html의 제목도 사람 이름(PROFILE.name)에서. 링크 미리보기 태그는 배포 빌드 writeShells가
+    transformIndexHtml: (html) => withHead(html, DEFAULT_LANG, { title: PROFILE.name[DEFAULT_LANG] }),
 
     async writeBundle(output) {
       if (!output.dir || !lastSite) return;
@@ -183,12 +183,12 @@ async function writeShells(outDir: string, site: Site, base: string) {
   };
   const siteImage = `${base}og.png`;
   for (const lang of LANGS) {
-    await put(toAddress(lang, null), lang, { title: SITE_NAME, description: PROFILE.headline[lang], image: siteImage });
+    await put(toAddress(lang, null), lang, { title: PROFILE.name[lang], description: PROFILE.headline[lang], image: siteImage });
     for (const node of site.nodes) {
       if (!hasFullView(node)) continue;
       const { title, summary } = node.text[lang];
       await put(toAddress(lang, node.id), lang, {
-        title: `${title} · ${SITE_NAME}`,
+        title: `${title} · ${PROFILE.name[lang]}`,
         description: summary.trim() || PROFILE.headline[lang],
         image: coverImage(node) ?? siteImage,
       });
@@ -212,7 +212,7 @@ const withHead = (html: string, lang: Lang, { title, description, image, url }: 
   const tags = [
     description && `<meta name="description" content="${escapeHtml(description)}" />`,
     `<meta property="og:type" content="website" />`,
-    `<meta property="og:site_name" content="${escapeHtml(SITE_NAME)}" />`,
+    `<meta property="og:site_name" content="${escapeHtml(PROFILE.name[lang])}" />`,
     `<meta property="og:title" content="${escapeHtml(title)}" />`,
     description && `<meta property="og:description" content="${escapeHtml(description)}" />`,
     url && `<meta property="og:url" content="${escapeHtml(url)}" />`,
