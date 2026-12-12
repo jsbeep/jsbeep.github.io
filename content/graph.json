@@ -86,8 +86,7 @@
       "links": {
         "repo": "https://github.com/jsbeep/2022_Java_Project_BitTetris",
         "slides": "slides-preview-bit-tetris.pdf",
-        "video": "video-bit-tetris.mp4",
-        "devlog": "https://app.notion.com/p/k-code/JAVA-PROJECT-bd851a2c812f4d309167716225369fec?source=copy_link"
+        "video": "video-bit-tetris.mp4"
       },
       "cover": "preview-bit-tetris.webp"
     },
@@ -192,8 +191,7 @@
       "links": {
         "repo": "https://github.com/jsbeep/2023_Flow_Planner_Service",
         "slides": "fps.pdf",
-        "video": "fps.mp4",
-        "devlog": "https://app.notion.com/p/k-code/FPS-Flow-Planner-Service-668cf497e8a34da0bd814a9251d73a08?source=copy_link"
+        "video": "fps.mp4"
       },
       "cover": "fps-title.webp"
     },
@@ -627,8 +625,7 @@
       "links": {
         "repo": "https://github.com/jsbeep/Capstone-24-_Kiosk_Proj",
         "slides": "study-room-kiosk.pdf",
-        "video": "study-room-kiosk.mp4",
-        "devlog": "https://app.notion.com/p/k-code/10a5d60d6f1080419044cf6148853a6d?source=copy_link"
+        "video": "study-room-kiosk.mp4"
       },
       "cover": "study-room-kiosk-preview.mp4"
     },
